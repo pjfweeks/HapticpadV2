@@ -1,0 +1,46 @@
+# Slack (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=Slack
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#ECB22E
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=custom
+wheel_cw=OPT+DOWN
+wheel_ccw=OPT+UP
+wheel_detents=24
+
+# button 1 - CMD+K
+btn1_label=Jump
+btn1_icon=m-search.bin
+btn1_action=CMD+K,10
+
+# button 2 - CMD+SHIFT+A: All unreads view
+btn2_label=Unread
+btn2_icon=m-unreads.bin
+btn2_action=CMD+SHIFT+A,10
+
+# button 3 - CMD+SHIFT+T: CHECK: one source only
+btn3_label=Thread
+btn3_icon=m-reply-all.bin
+btn3_action=CMD+SHIFT+T,10
+
+# button 4 - CMD+SHIFT+H: start, join or leave
+btn4_label=Huddle
+btn4_icon=m-huddle.bin
+btn4_action=CMD+SHIFT+H,10
+
+# button 5 - CMD+SHIFT+SPACE
+btn5_label=Mute
+btn5_icon=m-mute.bin
+btn5_action=CMD+SHIFT+SPACE,10
+
+# button 6 - CMD+U
+btn6_label=Upload
+btn6_icon=m-upload-file.bin
+btn6_action=CMD+U,10

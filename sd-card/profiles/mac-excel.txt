@@ -1,0 +1,44 @@
+# Excel (Mac) (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=Excel (Mac)
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#217346
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=scroll_h
+wheel_detents=24
+
+# button 1 - CMD+SHIFT+T
+btn1_label=Sum
+btn1_icon=m-autosum.bin
+btn1_action=CMD+SHIFT+T,10
+
+# button 2 - CMD+SHIFT+F: toggles AutoFilter
+btn2_label=Filter
+btn2_icon=m-filter.bin
+btn2_action=CMD+SHIFT+F,10
+
+# button 3 - SHIFT+SPACE then CTRL+SHIFT+=: CHECK: selects the row, then Insert; sources differ on Ctrl vs Cmd
+btn3_label=+Row
+btn3_icon=m-plus.bin
+btn3_action=SHIFT+SPACE,10;CTRL+SHIFT+=,10
+
+# button 4 - CMD+1: Format Cells
+btn4_label=Format
+btn4_icon=m-format.bin
+btn4_action=CMD+1,10
+
+# button 5 - CMD+D
+btn5_label=FillDn
+btn5_icon=m-fill-down.bin
+btn5_action=CMD+D,10
+
+# button 6 - CMD+Z
+btn6_label=Undo
+btn6_icon=m-arrow-left.bin
+btn6_action=CMD+Z,10

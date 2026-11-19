@@ -1,0 +1,44 @@
+# Chrome (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=Chrome
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#FBBC05
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=tabs
+wheel_detents=24
+
+# button 1 - CMD+T
+btn1_label=NewTab
+btn1_icon=m-plus.bin
+btn1_action=CMD+T,10
+
+# button 2 - CMD+SHIFT+T
+btn2_label=Reopen
+btn2_icon=m-reopen.bin
+btn2_action=CMD+SHIFT+T,10
+
+# button 3 - CMD+W
+btn3_label=Close
+btn3_icon=m-close.bin
+btn3_action=CMD+W,10
+
+# button 4 - CMD+L: focus the address bar
+btn4_label=Addr
+btn4_icon=m-address.bin
+btn4_action=CMD+L,10
+
+# button 5 - CMD+F
+btn5_label=Find
+btn5_icon=m-search.bin
+btn5_action=CMD+F,10
+
+# button 6 - CMD+Y
+btn6_label=Hist
+btn6_icon=m-history.bin
+btn6_action=CMD+Y,10

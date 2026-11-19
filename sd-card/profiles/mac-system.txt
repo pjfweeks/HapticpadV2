@@ -1,0 +1,44 @@
+# macOS (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=macOS
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#FFFFFF
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=volume
+wheel_detents=16
+
+# button 1 - CMD+SPACE
+btn1_label=Search
+btn1_icon=m-search.bin
+btn1_action=CMD+SPACE,10
+
+# button 2 - CMD+SHIFT+4: drag to select an area
+btn2_label=Shot
+btn2_icon=m-screenshot.bin
+btn2_action=CMD+SHIFT+4,10
+
+# button 3 - CTRL+UP
+btn3_label=Spaces
+btn3_icon=m-grid.bin
+btn3_action=CTRL+UP,10
+
+# button 4 - F11: macOS default Show Desktop key
+btn4_label=Desk
+btn4_icon=m-desktop.bin
+btn4_action=F11,10
+
+# button 5 - OPT+CMD+ESC: opens the Force Quit window
+btn5_label=ForceQ
+btn5_icon=m-force-quit.bin
+btn5_action=OPT+CMD+ESC,10
+
+# button 6 - CTRL+CMD+Q
+btn6_label=Lock
+btn6_icon=m-lock.bin
+btn6_action=CTRL+CMD+Q,10

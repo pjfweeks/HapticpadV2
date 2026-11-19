@@ -1,0 +1,44 @@
+# Teams (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=Teams
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#6264A7
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=volume
+wheel_detents=16
+
+# button 1 - CMD+SHIFT+M
+btn1_label=Mute
+btn1_icon=m-mute.bin
+btn1_action=CMD+SHIFT+M,10
+
+# button 2 - CMD+SHIFT+O
+btn2_label=Video
+btn2_icon=m-video.bin
+btn2_action=CMD+SHIFT+O,10
+
+# button 3 - CMD+SHIFT+E
+btn3_label=Share
+btn3_icon=m-share-screen.bin
+btn3_action=CMD+SHIFT+E,10
+
+# button 4 - CMD+SHIFT+K
+btn4_label=Hand
+btn4_icon=m-raise-hand.bin
+btn4_action=CMD+SHIFT+K,10
+
+# button 5 - CMD+2: opens the Chat section
+btn5_label=Chat
+btn5_icon=m-chat.bin
+btn5_action=CMD+2,10
+
+# button 6 - CMD+SHIFT+H: CHECK: not confirmed for the current Mac client
+btn6_label=Leave
+btn6_icon=m-leave.bin
+btn6_action=CMD+SHIFT+H,10

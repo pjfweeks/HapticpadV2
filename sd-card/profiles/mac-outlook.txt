@@ -1,0 +1,44 @@
+# Outlook (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=Outlook
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#0078D4
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=arrow
+wheel_detents=24
+
+# button 1 - CMD+N
+btn1_label=New
+btn1_icon=m-mail-new.bin
+btn1_action=CMD+N,10
+
+# button 2 - CMD+R
+btn2_label=Reply
+btn2_icon=m-reply.bin
+btn2_action=CMD+R,10
+
+# button 3 - CMD+SHIFT+R
+btn3_label=RplAll
+btn3_icon=m-reply-all.bin
+btn3_action=CMD+SHIFT+R,10
+
+# button 4 - CMD+J
+btn4_label=Fwd
+btn4_icon=m-forward.bin
+btn4_action=CMD+J,10
+
+# button 5 - CTRL+E: CHECK: sources agree on Ctrl+E, not confirmed for new Outlook
+btn5_label=Archiv
+btn5_icon=m-archive.bin
+btn5_action=CTRL+E,10
+
+# button 6 - DELETE
+btn6_label=Delete
+btn6_icon=m-trash.bin
+btn6_action=DELETE,10

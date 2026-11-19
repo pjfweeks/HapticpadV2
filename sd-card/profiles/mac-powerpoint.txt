@@ -1,0 +1,44 @@
+# PowerPoint (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=PowerPoint
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#D24726
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=page
+wheel_detents=12
+
+# button 1 - CMD+SHIFT+N
+btn1_label=+Slide
+btn1_icon=m-plus.bin
+btn1_action=CMD+SHIFT+N,10
+
+# button 2 - CMD+D: duplicates the selected slide or object
+btn2_label=Dup
+btn2_icon=m-copy.bin
+btn2_action=CMD+D,10
+
+# button 3 - CMD+SHIFT+RETURN: from the first slide
+btn3_label=Show
+btn3_icon=m-play.bin
+btn3_action=CMD+SHIFT+RETURN,10
+
+# button 4 - CMD+RETURN: from the current slide
+btn4_label=Here
+btn4_icon=m-from-here.bin
+btn4_action=CMD+RETURN,10
+
+# button 5 - B: during a show: black screen on/off
+btn5_label=Black
+btn5_icon=m-black-screen.bin
+btn5_action=B,10
+
+# button 6 - ESC
+btn6_label=End
+btn6_icon=m-force-quit.bin
+btn6_action=ESC,10

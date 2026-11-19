@@ -1,0 +1,44 @@
+# Zoom (macOS)
+# Profile format: ../../docs/profile-format.md
+# Lines marked CHECK: the shortcut differs between sources or app versions;
+# confirm it in the app before relying on it.
+
+name=Zoom
+
+# LED ring - anything omitted follows the device setting in /config.txt
+led_primary=#2D8CFF
+
+# wheel: off free clicky ratchet damped 4points
+wheel=clicky
+wheel_func=volume
+wheel_detents=16
+
+# button 1 - CMD+SHIFT+A
+btn1_label=Mute
+btn1_icon=m-mute.bin
+btn1_action=CMD+SHIFT+A,10
+
+# button 2 - CMD+SHIFT+V
+btn2_label=Video
+btn2_icon=m-video.bin
+btn2_action=CMD+SHIFT+V,10
+
+# button 3 - CMD+SHIFT+S: CHECK: some sources give Cmd+Ctrl+S
+btn3_label=Share
+btn3_icon=m-share-screen.bin
+btn3_action=CMD+SHIFT+S,10
+
+# button 4 - OPT+Y
+btn4_label=Hand
+btn4_icon=m-raise-hand.bin
+btn4_action=OPT+Y,10
+
+# button 5 - CMD+SHIFT+H: CHECK: shows/hides the chat panel
+btn5_label=Chat
+btn5_icon=m-chat.bin
+btn5_action=CMD+SHIFT+H,10
+
+# button 6 - CMD+W: asks to confirm
+btn6_label=Leave
+btn6_icon=m-leave.bin
+btn6_action=CMD+W,10
