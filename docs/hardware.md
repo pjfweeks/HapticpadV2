@@ -53,6 +53,14 @@ case tops:
   from the case edge. The custom keycap also fits it, with more play. Skip
   the custom keycaps if you use standard ones.
 
+For the bottom cover, `Macropad Bottom Cover - Corner Boss.STL` is the
+original with one addition: a 6 mm boss in the middle of the curved corner
+around the wheel, 8.3 mm tall, that rests just under the key PCB so that
+corner of the cover can't flex. It is 27 mm from the wheel centre on the
+diagonal, clear of the encoder; check nothing else (the controller board,
+wiring) sits there in your build. Print it outside face down, so the boss
+points up.
+
 **Machined version** — print everything in `STL's/` *except* `Custom
 Keycap.STL`, both `Macro Pad - Printed Version` case tops and `Menu Button
 Printed.STL`,

@@ -16,6 +16,9 @@
   18.2mm Keys.STL` widens the six key holes from 18 × 17.1 mm (shaped for the
   included custom keycap) to 18.2 × 18.2 mm with 1 mm corners, so standard
   17.5 mm low-profile keycaps move freely. The switch centres are unchanged.
+- **Bottom cover with a corner support.** `Macropad Bottom Cover - Corner
+  Boss.STL` adds a boss under the curved corner, where the cover had no
+  support and flexed; it stops 0.1 mm short of the key PCB.
 
 ### Removed
 
