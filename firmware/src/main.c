@@ -38,7 +38,7 @@
 
 #define TAG "main"
 
-#define SPLASH_MS       900
+#define SPLASH_MS      3000
 #define WATCHDOG_MS    4000
 #define CORE1_GRACE_MS 4000   /* FOC alignment on a cold start takes a moment */
 

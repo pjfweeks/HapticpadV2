@@ -49,6 +49,7 @@
   the orientation changes, and the splash waits for the settings: the panel
   stays dark until its first frame, about 0.2 s after power-on, so it never
   shows the splash in the wrong orientation or power-on noise.
+- **Splash shown for 3 s** (was 0.9 s).
 - **Documented powering the encoder from 3.3 V.** The board feeds it 5 V from
   VBUS, which its outputs then drive into the RP2040's 3.3 V pins. Also added
   how to diagnose a failed calibration.
