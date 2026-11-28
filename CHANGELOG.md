@@ -12,6 +12,10 @@
 - **`TUNE` and `SCOPE` serial commands.** `TUNE` changes the clicky-detent
   constants on the running device; `SCOPE` captures the FOC loop at up to
   4 kHz. See the serial protocol's "Tuning the wheel's feel".
+- **Printed case top for standard keycaps.** `Macro Pad - Printed Version -
+  18.2mm Keys.STL` widens the six key holes from 18 × 17.1 mm (shaped for the
+  included custom keycap) to 18.2 × 18.2 mm with 1 mm corners, so standard
+  17.5 mm low-profile keycaps move freely. The switch centres are unchanged.
 
 ### Removed
 

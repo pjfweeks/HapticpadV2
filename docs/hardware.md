@@ -42,10 +42,20 @@ Fasteners:
 ## Printing and machining
 
 **Printed version** — print everything in [`hardware/3d/STL's/`](../hardware/3d/):
-6× the keycap, 2× the menu button, 2× the PCB spacer.
+6× the keycap, 2× the menu button, 2× the PCB spacer. Print **one** of the two
+case tops:
+
+- `Macro Pad - Printed Version.STL`: key holes 18 × 17.1 mm, shaped for the
+  included `Custom Keycap.STL`.
+- `Macro Pad - Printed Version - 18.2mm Keys.STL`: key holes 18.2 × 18.2 mm
+  with 1 mm corners, for standard 17.5 × 17.5 mm low-profile (Choc) keycaps.
+  Same switch centres; the webs between keys are 1.3 mm and the plate 2.8 mm
+  from the case edge. The custom keycap also fits it, with more play. Skip
+  the custom keycaps if you use standard ones.
 
 **Machined version** — print everything in `STL's/` *except* `Custom
-Keycap.STL`, `Macro Pad - Printed Version.STL` and `Menu Button Printed.STL`,
+Keycap.STL`, both `Macro Pad - Printed Version` case tops and `Menu Button
+Printed.STL`,
 and have the `.STEP` files in [`hardware/3d/STEP/`](../hardware/3d/) machined.
 Do not include the assembly `.STEP` from the top level — it is the complete
 model, not a part. Supplying `Macro Pad Housing.pdf` with the housing lets the
