@@ -8,7 +8,7 @@ name=Excel (Mac)
 # LED ring - anything omitted follows the device setting in /config.txt
 led_primary=#217346
 
-# wheel: off free clicky ratchet damped 4points
+# wheel: off free clicky
 wheel=clicky
 wheel_func=scroll_h
 wheel_detents=24

@@ -6,8 +6,9 @@ name=Excel
 # LED ring - anything omitted follows the device setting in /config.txt
 led_primary=#00FF00
 
-# wheel: off free clicky ratchet damped 4points
-wheel=4points
+# wheel: off free clicky
+wheel=clicky
+wheel_detents=4
 wheel_func=scroll_h
 
 # button 1 - SHIFT+F12: salva

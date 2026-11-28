@@ -8,7 +8,7 @@ name=Safari
 # LED ring - anything omitted follows the device setting in /config.txt
 led_primary=#1E90FF
 
-# wheel: off free clicky ratchet damped 4points
+# wheel: off free clicky
 wheel=clicky
 wheel_func=tabs
 wheel_detents=24

@@ -11,7 +11,18 @@ import re
 BUTTON_COUNT = 6
 MAX_STEPS = 8
 
-WHEEL_MODES = ["clicky", "free", "ratchet", "damped", "4points", "off"]
+WHEEL_MODES = ["clicky", "free", "off"]
+
+# Retired or legacy wheel names -> the mode the firmware now reads them as.
+# 4points also implies four detents unless the file sets its own count.
+WHEEL_ALIASES = {
+    "ratchet": "clicky",
+    "4points": "clicky",
+    "4_points": "clicky",
+    "damped": "free",
+    "twist": "free",
+    "momentum": "free",
+}
 
 LED_MODES = ["off", "solid", "rainbow", "breath", "bands", "halo", "reactive", "profile"]
 
@@ -145,6 +156,7 @@ def parse_steps(text):
 
 def parse(text, filename=""):
     profile = Profile(filename)
+    four_points = False
 
     for raw in text.splitlines():
         line = raw.strip()
@@ -170,7 +182,10 @@ def parse(text, filename=""):
         elif key == "led_brightness":
             profile.led_brightness = value
         elif key in ("wheel", "wheel_mode"):
-            profile.wheel = value.lower()
+            mode = value.lower()
+            profile.wheel = WHEEL_ALIASES.get(mode, mode)
+            if mode in ("4points", "4_points"):
+                four_points = True
         elif key == "wheel_func":
             profile.wheel_func = value.lower()
         elif key in ("wheel_detents", "detents"):
@@ -196,6 +211,8 @@ def parse(text, filename=""):
                     continue
             profile.extra.append(raw.rstrip())
 
+    if four_points and not profile.detents:
+        profile.detents = "4"
     return profile
 
 

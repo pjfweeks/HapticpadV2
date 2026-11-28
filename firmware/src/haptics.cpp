@@ -79,16 +79,11 @@ float deadband(float v, float width) {
     return 0.0f;
 }
 
-/* The other modes, as tuned upstream.  Strength multiplies all of them. */
-constexpr float CARDINAL_GAIN   = 6.0f;
-constexpr float VISCOUS_GAIN    = 0.35f;
-constexpr float RATCHET_GAIN    = 8.0f;
 constexpr float FREE_FRICTION   = 0.02f;
 
 /* --- feel ------------------------------------------------------------ */
 
-float torque_for(const hp_haptic_cmd_t &cmd, float angle, float velocity,
-                 float &ratchet_anchor) {
+float torque_for(const hp_haptic_cmd_t &cmd, float angle, float velocity) {
     const float k = cmd.strength;
 
     switch (cmd.mode) {
@@ -112,24 +107,6 @@ float torque_for(const hp_haptic_cmd_t &cmd, float angle, float velocity,
                    - g_tune.damping * k * deadband(velocity, g_tune.deadband);
         }
 
-        case HP_HAPTIC_4POINTS:
-            return -CARDINAL_GAIN * k * _sin(_normalizeAngle(angle * 4.0f))
-                   - 0.2f * k * velocity;
-
-        case HP_HAPTIC_DAMPED:
-            /* Resistance grows with speed: the knob feels like it is turning
-             * in oil. */
-            return -VISCOUS_GAIN * k * velocity;
-
-        case HP_HAPTIC_RATCHET: {
-            /* Free in one direction; the anchor follows the wheel forwards and
-             * refuses to let it back. */
-            if (angle > ratchet_anchor) ratchet_anchor = angle;
-            float excursion = ratchet_anchor - angle;
-            if (excursion <= 0.0f) return -FREE_FRICTION * velocity;
-            return RATCHET_GAIN * k * excursion - 0.2f * k * velocity;
-        }
-
         case HP_HAPTIC_FREE:
             /* Not quite zero: a whisper of friction stops the wheel spinning
              * forever after a flick. */
@@ -147,7 +124,6 @@ float torque_for(const hp_haptic_cmd_t &cmd, float angle, float velocity,
  * wheel still has to scroll. */
 void emit_ticks(const hp_haptic_cmd_t &cmd, float angle, float &last_tick_angle) {
     uint16_t detents = cmd.detents ? cmd.detents : 24;
-    if (cmd.mode == HP_HAPTIC_4POINTS) detents = 4;
 
     /* Cached across iterations: the divide only matters when the profile
      * changes the detent count, which is roughly never. */
@@ -223,12 +199,12 @@ void run_setup() {
     motor.voltage_limit       = HP_MOT_VOLTAGE_LIMIT;
     motor.velocity_limit      = 100.0f;
 
-    /* The other modes' damping terms read shaft_velocity, so its estimate
-     * has to be both quiet and prompt.  At ~9 kHz a single encoder count
-     * between two loop passes reads as a 13 rad/s spike; differencing over at
-     * least 2 ms cuts that to 0.75 rad/s, which lets the low-pass be short
-     * (it was 10 ms).  Every millisecond of filtering is phase lag at the
-     * wheel's resonance; see Tune. */
+    /* shaft_velocity feeds free mode's light friction, the optional clicky
+     * damping and the telemetry.  At ~9 kHz a single encoder count between
+     * two loop passes reads as a 13 rad/s spike; differencing over at least
+     * 2 ms cuts that to 0.75 rad/s, which lets the low-pass be short (it was
+     * 10 ms).  Every millisecond of filtering is phase lag at the wheel's
+     * resonance; see Tune. */
     sensor.min_elapsed_time   = g_tune.vel_window;
     motor.LPF_velocity.Tf     = g_tune.lpf_tf;
     motor.PID_velocity.P      = 0.2f;
@@ -250,7 +226,6 @@ void core1_entry() {
     uint32_t calibrate_seen = cmd.calibrate_seq;
 
     float last_tick_angle = sensor.getAngle();
-    float ratchet_anchor  = last_tick_angle;
     bool  motor_enabled   = true;
 
     uint32_t loops = 0;
@@ -276,7 +251,6 @@ void core1_entry() {
             state.fault = motor.motor_status == FOCMotorStatus::motor_ready
                         ? HP_FAULT_NONE : HP_FAULT_ALIGN_FAILED;
             last_tick_angle = sensor.getAngle();
-            ratchet_anchor  = last_tick_angle;
         }
 
         if (cmd.enabled != motor_enabled) {
@@ -294,7 +268,7 @@ void core1_entry() {
         emit_ticks(cmd, angle, last_tick_angle);
 
         if (motor_enabled) {
-            motor.move(torque_for(cmd, angle, velocity, ratchet_anchor));
+            motor.move(torque_for(cmd, angle, velocity));
         }
 
         scope_task();

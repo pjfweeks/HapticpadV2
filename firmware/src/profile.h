@@ -14,7 +14,8 @@
  *   led_secondary=#0000FF   used by 'bands'
  *   led_brightness=180      0-255
  *   # anything omitted falls back to the device-wide setting
- *   wheel=clicky            clicky | free | ratchet | damped | 4points | off
+ *   wheel=clicky            clicky | free | off  (ratchet, damped, 4points:
+ *                           retired, read as clicky, free, 4 clicky detents)
  *   wheel_func=scroll_h     scroll scroll_h zoom volume page tabs history
  *                           undo_redo arrow timeline custom
  *   wheel_detents=24        detents per turn in clicky mode
@@ -97,6 +98,7 @@ const hp_profile_t *hp_profile_current(void);
 /* Name of a haptic mode, for the menu and the configurator. */
 const char *hp_haptic_mode_name(hp_haptic_mode_t mode);
 bool hp_haptic_mode_from_name(const char *name, hp_haptic_mode_t *out);
+bool hp_haptic_mode_is_4points(const char *name);   /* retired mode name */
 
 /* True when the active profile overrides that part of the LED configuration -
  * the on-device menu uses these to show that changing the global value will

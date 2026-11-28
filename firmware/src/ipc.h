@@ -30,9 +30,6 @@ typedef enum {
     HP_HAPTIC_OFF = 0,
     HP_HAPTIC_FREE,        /* free spin with simulated inertia          */
     HP_HAPTIC_CLICKY,      /* magnetic detents, detent_count per turn   */
-    HP_HAPTIC_RATCHET,     /* free one way, blocked the other           */
-    HP_HAPTIC_DAMPED,      /* viscous resistance proportional to speed  */
-    HP_HAPTIC_4POINTS,     /* four strong cardinal positions            */
     HP_HAPTIC_COUNT
 } hp_haptic_mode_t;
 

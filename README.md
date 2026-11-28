@@ -37,7 +37,7 @@ Full details in [CHANGELOG.md](CHANGELOG.md); coming from a working v1 pad, read
 - Actions: key combinations, media keys, typed text, held modifiers, mouse
   buttons and scrolling
 - 128×64 OLED with a 24×24 icon and a label per key
-- Haptic wheel: 6 feel modes (`off free clicky ratchet damped 4points`) and 12
+- Haptic wheel: 3 feel modes (`off free clicky`), any detent count, and 12
   function presets (scroll, zoom, volume, tabs, history, undo/redo, timeline…)
 - 20-LED ring: `off solid rainbow breath bands halo reactive profile`
 - Up to 32 profiles on the microSD card, switched from the keys or the menu

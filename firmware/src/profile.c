@@ -15,11 +15,12 @@ static char  s_files[HP_MAX_PROFILES][HP_PATH_LEN];
 static int   s_count;
 static int   s_active = -1;
 static hp_profile_t s_current;
+static bool         s_detents_set;   /* this file gave wheel_detents */
 
 /* --- haptic mode names -------------------------------------------------- */
 
 static const char *const k_mode_names[HP_HAPTIC_COUNT] = {
-    "off", "free", "clicky", "ratchet", "damped", "4points"
+    "off", "free", "clicky"
 };
 
 const char *hp_haptic_mode_name(hp_haptic_mode_t mode) {
@@ -30,11 +31,20 @@ bool hp_haptic_mode_from_name(const char *name, hp_haptic_mode_t *out) {
     for (int i = 0; i < HP_HAPTIC_COUNT; i++) {
         if (strcasecmp(name, k_mode_names[i]) == 0) { *out = (hp_haptic_mode_t)i; return true; }
     }
-    /* Names carried over from the original XML firmware. */
-    if (!strcasecmp(name, "twist"))    { *out = HP_HAPTIC_DAMPED; return true; }
-    if (!strcasecmp(name, "momentum")) { *out = HP_HAPTIC_FREE;   return true; }
-    if (!strcasecmp(name, "4_points")) { *out = HP_HAPTIC_4POINTS; return true; }
+    /* Retired modes, and names carried over from the original XML firmware,
+     * map to the nearest mode that remains.  ratchet, damped and 4points were
+     * dropped because their damping read a lagging velocity estimate and
+     * buzzed; 4points becomes four clicky detents (see on_key). */
+    if (!strcasecmp(name, "ratchet"))  { *out = HP_HAPTIC_CLICKY; return true; }
+    if (!strcasecmp(name, "damped") ||
+        !strcasecmp(name, "twist")    ||
+        !strcasecmp(name, "momentum")) { *out = HP_HAPTIC_FREE;   return true; }
+    if (hp_haptic_mode_is_4points(name)) { *out = HP_HAPTIC_CLICKY; return true; }
     return false;
+}
+
+bool hp_haptic_mode_is_4points(const char *name) {
+    return !strcasecmp(name, "4points") || !strcasecmp(name, "4_points");
 }
 
 /* --- scanning ----------------------------------------------------------- */
@@ -225,9 +235,13 @@ static bool on_key(const char *key, const char *value, void *ctx) {
         hp_haptic_mode_t m;
         if (hp_haptic_mode_from_name(value, &m)) s_current.wheel_mode = m;
         else HP_LOGW(TAG, "unknown wheel mode '%s'", value);
+        /* 4points was four hard stops: keep the four, unless the file sets
+         * its own detent count (in either order). */
+        if (hp_haptic_mode_is_4points(value) && !s_detents_set) s_current.detents = 4;
         return true;
     }
     if (!strcmp(key, "wheel_detents") || !strcmp(key, "detents")) {
+        s_detents_set = true;
         int32_t d = hp_ini_int(value, 24);
         s_current.detents = (uint16_t)(d < 1 ? 1 : (d > 200 ? 200 : d));
         return true;
@@ -273,6 +287,7 @@ static bool on_key(const char *key, const char *value, void *ctx) {
 /* --- loading ------------------------------------------------------------ */
 
 static void reset_profile(void) {
+    s_detents_set = false;
     memset(&s_current, 0, sizeof s_current);
     s_current.wheel_mode = HP_HAPTIC_CLICKY;
     s_current.detents    = 24;

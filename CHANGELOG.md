@@ -13,6 +13,16 @@
   constants on the running device; `SCOPE` captures the FOC loop at up to
   4 kHz. See the serial protocol's "Tuning the wheel's feel".
 
+### Removed
+
+- **The `ratchet`, `damped` and `4points` wheel modes.** Their damping read
+  the same lagging velocity estimate as the old clicky damping, and they
+  buzzed, `damped` worst of all, on quick changes of direction. Profiles that
+  still name them load as `clicky`, `free`, and `clicky` with four detents
+  (unless the file sets `wheel_detents`); the configurator reads them the same
+  way. The starter `excel.txt` now says `wheel=clicky` with
+  `wheel_detents=4`.
+
 ### Fixed
 
 - **Display chip select released early.** The driver waited a fixed 3 µs

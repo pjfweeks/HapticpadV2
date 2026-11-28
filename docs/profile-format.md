@@ -14,7 +14,7 @@ led_secondary=#0000FF   # used by 'bands'
 led_brightness=180      # 0-255
 
 # --- wheel ---
-wheel=clicky            # off free clicky ratchet damped 4points
+wheel=clicky            # off free clicky
 wheel_func=scroll_h     # preset, see the table below
 wheel_detents=24
 wheel_strength=1.5
@@ -34,7 +34,7 @@ btn1_action=CTRL+P,500;ENTER
 | `led_primary` | `#RRGGBB` or `0xRRGGBB` | also accepted as `color`, `colour`, `led_color`, `led_colour` |
 | `led_secondary` | `#RRGGBB` | used by `bands` |
 | `led_brightness` | 0–255 | |
-| `wheel` | `off free clicky ratchet damped 4points` | also accepted as `wheel_mode` |
+| `wheel` | `off free clicky` | also accepted as `wheel_mode` |
 | `wheel_func` | preset name or `custom` | see below |
 | `wheel_detents` | number of clicks per turn | also accepted as `detents` |
 | `wheel_strength` | detent torque, e.g. `1.5` | also accepted as `hap_str`, `haptic_strength` |
@@ -50,9 +50,10 @@ btn1_action=CTRL+P,500;ENTER
 | `off` | motor idle, wheel spins freely and sends nothing |
 | `free` | free spin, no detents, still reports movement |
 | `clicky` | crisp detent at every step |
-| `ratchet` | turns one way, resists the other |
-| `damped` | smooth resistance, no clicks |
-| `4points` | four hard stops per revolution |
+
+Older profiles may name `ratchet`, `damped` or `4points`. Those modes were
+retired because they buzzed, and they now load as `clicky`, `free` and
+`clicky` with four detents (unless the file sets `wheel_detents`).
 
 `wheel_strength` scales the detent torque; `wheel_detents` sets how many
 detents fill one revolution.

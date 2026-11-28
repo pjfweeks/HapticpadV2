@@ -8,7 +8,7 @@ name=PowerPoint
 # LED ring - anything omitted follows the device setting in /config.txt
 led_primary=#D24726
 
-# wheel: off free clicky ratchet damped 4points
+# wheel: off free clicky
 wheel=clicky
 wheel_func=page
 wheel_detents=12

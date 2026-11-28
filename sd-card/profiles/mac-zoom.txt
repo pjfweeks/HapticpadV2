@@ -8,7 +8,7 @@ name=Zoom
 # LED ring - anything omitted follows the device setting in /config.txt
 led_primary=#2D8CFF
 
-# wheel: off free clicky ratchet damped 4points
+# wheel: off free clicky
 wheel=clicky
 wheel_func=volume
 wheel_detents=16

@@ -172,7 +172,7 @@ led_primary=#00FF00
 led_secondary=#0000FF   # used by 'bands'
 led_brightness=180      # 0-255
 
-wheel=clicky            # clicky free ratchet damped 4points off
+wheel=clicky            # clicky free off
 wheel_func=scroll_h     # scroll scroll_h zoom volume page tabs history
                         # undo_redo arrow timeline custom
 wheel_detents=24
