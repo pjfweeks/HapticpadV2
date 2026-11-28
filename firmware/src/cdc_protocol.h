@@ -27,6 +27,8 @@
  *   DELETE <path>           remove a file
  *   MKDIR <path>            create a directory
  *   TEST <action>           perform one action, e.g. TEST CTRL+C
+ *   TUNE [<key> <value>]    list or change live haptic constants (not saved)
+ *   SCOPE <hz> | SCOPE DUMP arm a 512-sample FOC capture; dump it as base64
  *   LOG <off|error|warn|info|debug>
  *   BOOTSEL                 reboot into the USB firmware bootloader
  *   REBOOT                  restart the firmware

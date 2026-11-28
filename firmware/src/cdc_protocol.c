@@ -2,10 +2,12 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "board.h"
 #include "gfx.h"
+#include "haptics.h"
 #include "hid.h"
 #include "ini.h"
 #include "ipc.h"
@@ -414,6 +416,39 @@ static void handle_command(char *line) {
         char canonical[96];
         hp_action_format(&step, canonical, sizeof canonical);
         reply_ok("sent %s", canonical);
+    }
+    else if (!strcasecmp(verb, "TUNE")) {
+        /* TUNE              list the live haptic constants
+         * TUNE <key> <val>  change one until reboot */
+        if (arg1) {
+            char *end = NULL;
+            float v = rest ? strtof(rest, &end) : 0.0f;
+            if (!rest || end == rest || !hp_haptics_tune_set(arg1, v)) {
+                reply_err("usage: TUNE <key> <value>, see TUNE for keys");
+                return;
+            }
+        }
+        for (int i = 0; i < hp_haptics_tune_count(); i++) {
+            float v;
+            const char *name = hp_haptics_tune_get(i, &v);
+            emitf("+%s\t%.4f\r\n", name, (double)v);
+        }
+        reply_ok_plain();
+    }
+    else if (!strcasecmp(verb, "SCOPE")) {
+        /* SCOPE <hz>  arm a capture of HP_SCOPE_SAMPLES loop samples
+         * SCOPE DUMP  base64 of the samples once the capture is done */
+        if (arg1 && !strcasecmp(arg1, "DUMP")) {
+            size_t len = 0;
+            const void *data = hp_haptics_scope_data(&len);
+            if (!data) { reply_err("not captured yet"); return; }
+            b64_emit((const uint8_t *)data, len);
+            reply_ok("%u", (unsigned)len);
+            return;
+        }
+        unsigned long hz = arg1 ? strtoul(arg1, NULL, 10) : 1000ul;
+        if (!hp_haptics_scope_arm((uint32_t)hz)) { reply_err("rate 100..4000 Hz, or capture running"); return; }
+        reply_ok("armed %lu Hz, %d samples", hz, HP_SCOPE_SAMPLES);
     }
     else if (!strcasecmp(verb, "LOG")) {
         if (!arg1) { reply_err("usage: LOG <off|error|warn|info|debug>"); return; }

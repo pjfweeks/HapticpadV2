@@ -9,6 +9,9 @@
   CMake/Ninja if present (else a venv, sidestepping PEP 668), the Linux ARM
   toolchain, and the Pico SDK. It also patches SDK 2.1.1's `pioasm`, which
   does not compile on GCC 15+ without `<cstdint>`.
+- **`TUNE` and `SCOPE` serial commands.** `TUNE` changes the clicky-detent
+  constants on the running device; `SCOPE` captures the FOC loop at up to
+  4 kHz. See the serial protocol's "Tuning the wheel's feel".
 
 ### Fixed
 
@@ -22,6 +25,13 @@
   128 px panel; it now reads "Add files: /profiles".
 - **Documented the display's 3.3 V supply.** A 5 V supply makes the module's
   level shifter miss clock edges, giving a black or garbled screen.
+- **Clicky detents could lock into a buzz.** A slow pass through a detent
+  could start a sustained ~60 Hz oscillation. The damping term read a velocity
+  filtered so heavily that it lagged a quarter cycle, so it fed the
+  oscillation instead of stopping it. Clicky mode now relies on the motor's
+  back-EMF for damping. The detent shape keeps the same click at every detent
+  count without exceeding a set stiffness at the centre, and the default click
+  is softer (2.0 V peak, was 3.0 V).
 - **Documented powering the encoder from 3.3 V.** The board feeds it 5 V from
   VBUS, which its outputs then drive into the RP2040's 3.3 V pins. Also added
   how to diagnose a failed calibration.
