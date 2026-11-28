@@ -31,7 +31,10 @@ void hp_disp_task(void);
 
 void hp_disp_set_contrast(uint8_t contrast);
 void hp_disp_power(bool on);          /* panel off for the screensaver */
-void hp_disp_set_flip(bool flipped);  /* 180 degree rotation, done in the panel */
+/* 180 degree rotation, done in the panel.  Returns true if it changed, in
+ * which case the frame must be sent again: until then the old one shows
+ * mirrored. */
+bool hp_disp_set_flip(bool flipped);
 
 #ifdef __cplusplus
 }

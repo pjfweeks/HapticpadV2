@@ -12,6 +12,7 @@
 #include "profile.h"
 #include "ssd1309.h"
 #include "storage.h"
+#include "ui.h"
 
 #define TAG "cfg"
 
@@ -186,7 +187,7 @@ void hp_settings_task(void) {
 
 void hp_settings_apply(void) {
     hp_disp_set_contrast(s_cfg.contrast);
-    hp_disp_set_flip(s_cfg.flip);
+    if (hp_disp_set_flip(s_cfg.flip)) hp_ui_invalidate();
 
     hp_log_set_level((hp_log_level_t)s_cfg.log_level);
     hp_encoder_set_invert(s_cfg.encoder_invert);

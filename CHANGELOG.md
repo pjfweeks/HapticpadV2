@@ -42,6 +42,13 @@
   back-EMF for damping. The detent shape keeps the same click at every detent
   count without exceeding a set stiffness at the centre, and the default click
   is softer (2.0 V peak, was 3.0 V).
+- **Boot splash mirrored with `display_flip=0`.** The splash is drawn before
+  the settings load, and when the setting changes the orientation, the
+  panel's COM scan direction applies to what is already on screen while its
+  segment remap only affects later writes. The frame is now redrawn whenever
+  the orientation changes, and the splash waits for the settings: the panel
+  stays dark until its first frame, about 0.2 s after power-on, so it never
+  shows the splash in the wrong orientation or power-on noise.
 - **Documented powering the encoder from 3.3 V.** The board feeds it 5 V from
   VBUS, which its outputs then drive into the RP2040's 3.3 V pins. Also added
   how to diagnose a failed calibration.

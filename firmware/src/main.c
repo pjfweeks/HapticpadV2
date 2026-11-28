@@ -114,8 +114,7 @@ int main(void) {
     hp_macro_init();
     hp_wheel_init();
 
-    hp_ui_init();
-    hp_ui_task();                       /* paint the splash immediately */
+    hp_ui_init();                       /* splash is drawn once settings are in */
 
     HP_LOGI(TAG, "%s %s starting", HP_FW_NAME, HP_FW_VERSION);
 
@@ -128,6 +127,8 @@ int main(void) {
     }
 
     hp_settings_apply();
+    hp_ui_invalidate();
+    hp_ui_task();                       /* splash, now in the right orientation */
 
     /* Core 1 takes over the motor from here and never comes back. */
     hp_haptics_start();

@@ -16,6 +16,10 @@
 static int  s_dma = -1;
 static uint s_offset;
 static bool s_flipped = HP_DISP_FLIP;
+/* The panel stays dark from init until the first whole frame has landed, so
+ * neither power-on RAM garbage nor a frame drawn before the settings (and
+ * with them the orientation) are loaded is ever seen. */
+static bool s_power_on_pending = true;
 
 /* --- low level ---------------------------------------------------------- */
 
@@ -48,7 +52,11 @@ static void cmd2(uint8_t c, uint8_t a)        { uint8_t b[2] = {c, a}; send_byte
 
 static void apply_orientation(void) {
     /* Segment remap and COM scan direction together give the 180 degree flip,
-     * for free, inside the panel - no framebuffer transformation needed. */
+     * for free, inside the panel - no framebuffer transformation needed.
+     * But they take effect differently: the COM scan direction applies to
+     * what is already on the glass, while the segment remap only changes
+     * how later writes land in display RAM.  After a change, whatever is on
+     * screen shows mirrored until the next frame - hence the bool. */
     cmd(s_flipped ? 0xa0 : 0xa1);
     cmd(s_flipped ? 0xc0 : 0xc8);
 }
@@ -90,7 +98,7 @@ void hp_disp_init(void) {
     };
     send_bytes(init_seq, sizeof init_seq, false);
     apply_orientation();
-    cmd(0xaf);             /* display on */
+    /* Display on (0xaf) waits for the first frame: see hp_disp_task. */
 
     s_dma = dma_claim_unused_channel(true);
     dma_channel_config c = dma_channel_get_default_config((uint)s_dma);
@@ -119,6 +127,11 @@ void hp_disp_task(void) {
          * register.  Releasing CS now would cut it off. */
         wait_idle();
         gpio_put(HP_DISP_CS, 1);
+
+        if (s_power_on_pending) {
+            s_power_on_pending = false;
+            cmd(0xaf);     /* first frame is in RAM: display on */
+        }
     }
 }
 
@@ -143,10 +156,14 @@ bool hp_disp_flush(const uint8_t *fb) {
 
 void hp_disp_set_contrast(uint8_t contrast) { cmd2(0x81, contrast); }
 
-void hp_disp_power(bool on) { cmd(on ? 0xaf : 0xae); }
+void hp_disp_power(bool on) {
+    s_power_on_pending = false;   /* an explicit request wins */
+    cmd(on ? 0xaf : 0xae);
+}
 
-void hp_disp_set_flip(bool flipped) {
-    if (flipped == s_flipped) return;
+bool hp_disp_set_flip(bool flipped) {
+    if (flipped == s_flipped) return false;
     s_flipped = flipped;
     apply_orientation();
+    return true;
 }
