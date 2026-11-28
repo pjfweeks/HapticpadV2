@@ -22,6 +22,9 @@
   128 px panel; it now reads "Add files: /profiles".
 - **Documented the display's 3.3 V supply.** A 5 V supply makes the module's
   level shifter miss clock edges, giving a black or garbled screen.
+- **Documented powering the encoder from 3.3 V.** The board feeds it 5 V from
+  VBUS, which its outputs then drive into the RP2040's 3.3 V pins. Also added
+  how to diagnose a failed calibration.
 
 ## 2.0.0
 

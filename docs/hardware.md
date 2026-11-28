@@ -106,6 +106,15 @@ missed at random: the screen stays black on some boots, shows only garbled
 fragments on others, and gets worse while the motor and LEDs are drawing
 current. At 3.3 V the same signals clear the threshold comfortably.
 
+**Mind the display's orientation.** The OLED panel is not centred between the
+module's mounting holes, so mounted the wrong way round the case covers part
+of it. Fit the module so the whole panel shows through the window, then set
+`display_flip` (menu, configurator, or `config.txt`) until the text reads the
+right way up. The starter `config.txt` ships with `display_flip=1`; with the
+Waveshare 2.42" module in the correct position the right value is `0`. The
+buttons need no change: turning the panel and the image 180° together keeps
+every label over the same key.
+
 The two boards join with wires, label to label. Messy compared with a ribbon
 cable, deliberately, to keep the build approachable.
 
@@ -116,3 +125,15 @@ software with `encoder_invert`.
 
 The four encoder connections are labelled; the remaining pins on the encoder
 board are unused.
+
+**Power the encoder from 3.3 V too.** The controller board's encoder supply
+pad (TP24) is wired to VBUS, 5 V. The MT6701 runs on either, but its A and B
+outputs swing to its supply, so at 5 V they drive 5 V into GP26 and GP27,
+which are 3.3 V pins. Take the encoder's VCC from 3.3 V instead.
+
+If calibration logs `zero angle -12345.000, direction 0`, the motor turned
+but the encoder saw nothing. Check, in order: that the magnet is fitted and
+centred; that A and B each settle at about 0 V or 3.3 V and change as the
+wheel turns; and that neither is shorted to ground. On one build, a break in
+the solder mask under the RP2040-Plus's pad 31 (GP26) shorted B to the ground
+pour.
