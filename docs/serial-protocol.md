@@ -67,6 +67,11 @@ The authoritative list is the comment block at the top of
 queue depth, and how many reports or encoder ticks have been dropped — which
 turns "my macro didn't fire" into a number.
 
+`loop_gap_max_us` is the longest gap between two motor-loop passes since the
+previous `STATUS`. Idle it is about 0.1 ms. A flash write parks the motor
+loop while a sector is erased, so a save shows up as one gap of 40–55 ms on
+the prototype's chip, however many files it writes.
+
 ### Tuning the wheel's feel
 
 `TUNE` lists the clicky-detent constants and `TUNE <key> <value>` changes one

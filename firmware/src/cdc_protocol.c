@@ -272,6 +272,7 @@ static void cmd_status(void) {
     emitf("+velocity\t%.4f\r\n", (double)st.velocity);
     emitf("+voltage_q\t%.4f\r\n", (double)st.voltage_q);
     emitf("+foc_hz\t%lu\r\n", (unsigned long)st.loop_hz);
+    emitf("+loop_gap_max_us\t%lu\r\n", (unsigned long)hp_haptics_gap_take());
     emitf("+foc_ready\t%d\r\n", (int)st.ready);
     emitf("+foc_fault\t%u\r\n", st.fault);
     emitf("+ticks_cw\t%lu\r\n", (unsigned long)hp_wheel_ticks_cw());

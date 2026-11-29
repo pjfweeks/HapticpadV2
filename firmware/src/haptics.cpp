@@ -279,6 +279,14 @@ float tone_sample(float room) {
     return amp * env * _sin((float)g_tone.phase * (_2PI / 4294967296.0f));
 }
 
+/* --- loop gaps ------------------------------------------------------- */
+
+/* The longest time between two loop passes, for STATUS: it shows how long
+ * a flash write parks this core.  Core 0 reads it and asks for a reset;
+ * core 1 does the reset itself, so only one side ever writes the value. */
+volatile uint32_t g_gap_max_us;
+volatile bool     g_gap_reset;
+
 /* --- core 1 ---------------------------------------------------------- */
 
 void run_setup() {
@@ -341,7 +349,15 @@ void core1_entry() {
     hp_haptic_state_t state = {};
     state.ready = true;
 
+    uint32_t last_pass_us = time_us_32();
+
     for (;;) {
+        uint32_t now_us = time_us_32();
+        uint32_t gap = now_us - last_pass_us;
+        last_pass_us = now_us;
+        if (g_gap_reset) { g_gap_max_us = 0; g_gap_reset = false; }
+        else if (gap > g_gap_max_us) g_gap_max_us = gap;
+
         motor.loopFOC();
 
         hp_ipc_cmd_get(&cmd);
@@ -459,6 +475,12 @@ extern "C" const void *hp_haptics_scope_data(size_t *len) {
     __dmb();
     *len = sizeof g_scope;
     return g_scope;
+}
+
+extern "C" uint32_t hp_haptics_gap_take(void) {
+    uint32_t v = g_gap_max_us;
+    g_gap_reset = true;
+    return v;
 }
 
 extern "C" bool hp_haptics_tone(float hz, float volts, uint32_t ms) {

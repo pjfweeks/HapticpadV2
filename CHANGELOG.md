@@ -59,6 +59,9 @@
   `FACTORY YES` goes back to the starter set, and `READ`/`LIST` take
   `sd:` paths to look at the card directly. FatFs now uses code page 437,
   which keeps 59 KB of Japanese conversion tables out of the firmware.
+- **`STATUS` reports the longest motor-loop gap** (`loop_gap_max_us`, since
+  the previous `STATUS`). Measured on the prototype: 0.1 ms idle, and
+  40–55 ms for any flash write, from one settings save to a 49-file import.
 - **The motor loop runs from RAM, at about 11 kHz.** SimpleFOC, the loop and
   the float routines it uses are placed in RAM by
   `firmware/memmap_hapticpad.ld`. From flash the loop ran at 6.4 to 8.7 kHz,
