@@ -33,6 +33,7 @@ add_executable(hapticpad
     src/encoder.c
     src/wheel.c
     src/haptics.cpp
+    src/sound.c
 )
 
 target_include_directories(hapticpad PRIVATE

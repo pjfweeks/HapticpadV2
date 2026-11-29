@@ -34,6 +34,8 @@ typedef struct {
     float    haptic_strength;
     uint16_t haptic_detents;
     bool     encoder_invert;
+    uint8_t  sound_volume;         /* 0..100, motor chimes; 0 is silent */
+    uint8_t  boot_chime;           /* 1..10, boot chime; default 6, wake */
 
     /* system */
     uint8_t  log_level;
