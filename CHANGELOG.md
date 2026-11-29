@@ -19,6 +19,11 @@
   under Node require the browser modules to give the Python version's
   results on the same inputs. Kitty mode's `cat.gif` and `cat.rtttl` moved
   into `hp/webui/` so both versions serve them.
+- **The browser version's tests run on GitHub.** The configurator workflow
+  gains a job that runs `configurator/tests/` with Node 22, Python and
+  Chrome, including a new test that opens the page in headless Chrome:
+  the page loading as plain files, and imported images converting to
+  Python's icons through the browser's own decoder.
 
 ## 2.1.0
 

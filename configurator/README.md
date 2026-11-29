@@ -137,7 +137,7 @@ web API including the token enforcement. No hardware needed.
 The browser version's code has its own tests, run with Node 18 or later:
 
 ```bash
-node --test tests/
+node --test tests/*.test.mjs
 ```
 
 ## The browser version
@@ -165,7 +165,12 @@ python3 -m http.server 8766 --bind 127.0.0.1 -d hp/webui
 The tests in `tests/` run the browser modules under Node and check them
 against this Python version on the same inputs (they need `python3`):
 profiles parsed and saved, the screen preview's pixels, icon conversion,
-the font, Kitty mode's files and backup zips must all come out identical.
+the vocabulary, the font, Kitty mode's files and backup zips must all come
+out identical. `browser.test.mjs` also opens the page in headless Chrome or
+Chromium (`$CHROME`, else whichever is installed; skipped without one) to
+cover what Node cannot: the page loading as plain files, and the browser's
+own image decoding. GitHub Actions runs them all, with Chrome, on every push
+that touches the configurator.
 
 ## Talking to the pad without any of this
 

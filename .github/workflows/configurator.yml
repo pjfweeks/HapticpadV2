@@ -5,6 +5,7 @@ on:
     paths: ['configurator/**', 'sd-card/**', 'assets/**', '.github/workflows/configurator.yml']
   pull_request:
     paths: ['configurator/**', 'sd-card/**', 'assets/**']
+  workflow_dispatch:
 
 jobs:
   selftest:
@@ -21,3 +22,21 @@ jobs:
       - name: Self-test
         run: python3 selftest.py
         working-directory: configurator
+
+  # The browser version: its modules under Node, checked against this Python
+  # version on the same inputs, and the page itself in headless Chrome.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'        # the oldest with a built-in WebSocket
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'    # the tests compare against the Python version
+      - name: Tests
+        run: node --test configurator/tests/*.test.mjs
+        env:
+          CHROME: google-chrome     # preinstalled on GitHub's Ubuntu runners
+          REQUIRE_BROWSER: '1'      # a missing browser fails, not skips

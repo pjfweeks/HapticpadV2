@@ -63,6 +63,17 @@ def task_kitty():
             "frames": [{"delay": d, "rgba": b64(bytes(c for px in img.pixels for c in px))} for img, d in frames]}
 
 
+def task_vocabulary():
+    # The same reply webserver.py gives for /api/vocabulary.
+    return {
+        "wheel_modes": model.WHEEL_MODES,
+        "wheel_funcs": [{"name": n, "cw": cw, "ccw": ccw, "help": model.WHEEL_FUNC_HELP.get(n, "")}
+                        for n, (cw, ccw) in model.WHEEL_FUNCS.items()],
+        "led_modes": [{"name": n, "help": model.LED_MODE_HELP.get(n, "")} for n in model.LED_MODES],
+        "max_steps": model.MAX_STEPS, "buttons": model.BUTTON_COUNT, "icon_modes": list(images.MODES),
+    }
+
+
 def task_zip_read(path):
     return {k: b64(v) for k, v in backup.read_zip(open(path, "rb").read()).items()}
 

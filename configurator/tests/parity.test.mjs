@@ -89,6 +89,11 @@ test("icon conversion gives Python's 72 bytes in every mode", () => {
   }
 });
 
+test("the vocabulary (wheel functions, LED modes, limits) matches the Python version's", async () => {
+  const {LocalBackend} = await import("../hp/webui/local.js");
+  assert.deepEqual(await new LocalBackend().api("/api/vocabulary"), py("vocabulary"));
+});
+
 test("the font matches the Python copy", () => {
   assert.equal(toBase64(FONT), py("font").font);
 });
