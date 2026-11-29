@@ -21,8 +21,8 @@
   q axis, 20–2000 Hz at up to 2.8 V (1 s) or 2 V (5 s), as a test of whether
   the wheel can beep. See the serial protocol's "Tones (experimental)".
 - **Experimental motor chimes.** With `sound_volume` above 0 the pad plays a
-  startup chime when the motor is ready (one of ten, chosen with
-  `boot_chime`) and a two-note blip on a profile change. Off by default.
+  startup chime when the motor is ready, one of ten chosen with
+  `boot_chime`. Off by default.
 - **Tunes through the motor.** `configurator/hp/song.py` plays RTTTL
   ringtones on the pad, one `TONE` per note:
   `python3 -m hp.song "name:d=8,o=5,b=150:c,e,g,2c6"`.

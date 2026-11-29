@@ -456,13 +456,13 @@ static void handle_command(char *line) {
          * TONE OFF                    stop early */
         if (arg1 && !strcasecmp(arg1, "CHIME")) {
             /* TONE CHIME <name> [<volume 1..100>]
-             * names: boot (the selected one), boot1..boot10, next, prev */
+             * names: boot (the selected one), boot1..boot10 or rise..shimmer */
             char *name = rest, *vol = NULL;
             if (name && (vol = strchr(name, ' '))) *vol++ = '\0';
             long pct = vol ? strtol(vol, NULL, 10) : 50;
             if (pct < 1 || pct > 100) { reply_err("volume 1..100"); return; }
             if (!name || !hp_sound_preview(name, (float)pct)) {
-                reply_err("usage: TONE CHIME <boot|boot1..boot10|next|prev> [<volume>]");
+                reply_err("usage: TONE CHIME <boot|boot1..boot10> [<volume>]");
                 return;
             }
             reply_ok("%s at %ld%%", name, pct);

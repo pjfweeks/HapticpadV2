@@ -18,8 +18,6 @@ extern "C" {
 
 typedef enum {
     HP_SOUND_BOOT = 0,     /* played once, when the motor is first ready */
-    HP_SOUND_PROFILE_NEXT,
-    HP_SOUND_PROFILE_PREV,
     HP_SOUND_COUNT
 } hp_sound_t;
 
@@ -31,7 +29,7 @@ void hp_sound_play(hp_sound_t id);
 
 /* Plays a chime by name at volume_pct whatever sound_volume is, for the
  * TONE CHIME preview: boot (the selected one), boot1..boot10 or a chime's
- * own name (rise, bloom, ...), next, prev.  False if the name is unknown. */
+ * own name (rise, bloom, ...).  False if the name is unknown. */
 bool hp_sound_preview(const char *name, float volume_pct);
 
 /* Name of boot chime n, 1..HP_BOOT_CHIME_COUNT; NULL outside that. */

@@ -49,7 +49,7 @@ OK
 | `TUNE [<key> <value>]` | list or change the live haptic constants; not saved |
 | `SCOPE <hz>` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz, then read it back |
 | `TONE <hz> [<volts> [<ms>]]` / `TONE OFF` | experimental: play a tone through the motor |
-| `TONE CHIME <name> [<volume>]` | experimental: preview a chime (`boot`, `boot1`–`boot10`, `next`, `prev`), volume 1–100 |
+| `TONE CHIME <name> [<volume>]` | experimental: preview a startup chime (`boot`, `boot1`–`boot10`), volume 1–100 |
 | `LOG <off\|error\|warn\|info\|debug>` | verbosity of the `#` stream |
 | `BOOTSEL` | reboot into the USB firmware bootloader |
 | `REBOOT` | restart the firmware |
@@ -112,9 +112,8 @@ grows.
 `TONE CHIME <name>` plays a chime at a given volume, default 50, whatever
 `sound_volume` is set to. `boot` is the one `boot_chime` selects; `boot1` to
 `boot10` (or their names, `rise` to `shimmer`) are the ten startup chimes,
-about a second each; `next` and `prev` are the profile-change blips. The firmware
-plays them by itself at boot and on a profile change once `sound_volume` is
-above 0.
+about a second each. The firmware plays the selected one by itself at boot
+once `sound_volume` is above 0.
 
 The tone is a torque, so the wheel buzzes under a finger and clicky detents
 feel gritty while it plays. It is added before SimpleFOC's voltage limit, so

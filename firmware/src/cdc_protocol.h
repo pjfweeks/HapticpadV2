@@ -30,7 +30,7 @@
  *   TUNE [<key> <value>]    list or change live haptic constants (not saved)
  *   SCOPE <hz> | SCOPE DUMP arm a 512-sample FOC capture; dump it as base64
  *   TONE <hz> [<v> [<ms>]]  experimental: sine on the motor q axis; TONE OFF
- *   TONE CHIME <name> [<%>] preview a chime: boot, boot1..boot10, next, prev
+ *   TONE CHIME <name> [<%>] preview a startup chime: boot, boot1..boot10
  *   LOG <off|error|warn|info|debug>
  *   BOOTSEL                 reboot into the USB firmware bootloader
  *   REBOOT                  restart the firmware

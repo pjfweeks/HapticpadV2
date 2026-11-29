@@ -63,10 +63,6 @@ static const note_t k_boot9[]  = { { E5, 160, 30 }, { D5, 160, 30 }, { G5, 600, 
 static const note_t k_boot10[] = { { C5, 120, 10 }, { E5, 120, 10 }, { G5, 120, 10 }, { B5, 120, 10 },
                                    { E6, 460, 0 } };
 
-/* Profile changes: a short blip up or down. */
-static const note_t k_next[]   = { { C5, 110, 10 }, { G5, 200, 0 } };
-static const note_t k_prev[]   = { { G5, 110, 10 }, { C5, 200, 0 } };
-
 #define N(a) a, (uint8_t)(sizeof a / sizeof a[0])
 typedef struct { const char *name; const note_t *notes; uint8_t count; } chime_t;
 
@@ -76,8 +72,6 @@ static const chime_t k_boot_chimes[HP_BOOT_CHIME_COUNT] = {
     { "dusk",    N(k_boot7) }, { "bounce",  N(k_boot8) }, { "answer",   N(k_boot9) },
     { "shimmer", N(k_boot10) },
 };
-static const chime_t k_next_chime = { "next", N(k_next) };
-static const chime_t k_prev_chime = { "prev", N(k_prev) };
 
 static const note_t *s_notes;
 static uint8_t  s_count, s_index;
@@ -93,10 +87,8 @@ static const chime_t *boot_chime(void) {
 
 static const chime_t *chime_for(hp_sound_t id) {
     switch (id) {
-        case HP_SOUND_BOOT:         return boot_chime();
-        case HP_SOUND_PROFILE_NEXT: return &k_next_chime;
-        case HP_SOUND_PROFILE_PREV: return &k_prev_chime;
-        default:                    return NULL;
+        case HP_SOUND_BOOT: return boot_chime();
+        default:            return NULL;
     }
 }
 
@@ -119,8 +111,6 @@ const char *hp_sound_boot_chime_name(int n) {
 bool hp_sound_preview(const char *name, float pct) {
     const chime_t *c = NULL;
     if      (!strcasecmp(name, "boot")) c = boot_chime();
-    else if (!strcasecmp(name, "next")) c = &k_next_chime;
-    else if (!strcasecmp(name, "prev")) c = &k_prev_chime;
     else if (!strncasecmp(name, "boot", 4) && name[4]) {
         char *end;
         long n = strtol(name + 4, &end, 10);
