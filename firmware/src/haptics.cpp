@@ -9,6 +9,7 @@
 #include "log.h"
 
 #include "hardware/sync.h"
+#include "pico/flash.h"
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
 
@@ -195,7 +196,7 @@ void scope_task() {
  * Core 0 writes the request fields and then bumps seq; core 1 re-reads seq
  * after copying them and retries on the next pass if it moved. */
 constexpr float    TONE_MIN_HZ  = 20.0f;
-constexpr float    TONE_MAX_HZ  = 2000.0f;   /* ~8 kHz loop: keep well under Nyquist */
+constexpr float    TONE_MAX_HZ  = 2000.0f;   /* ~11 kHz loop: well under Nyquist */
 /* Space-vector PWM is linear only up to Vdc/sqrt(3), 2.89 V from 5 V.  Past
  * that the driver clamps each phase to the rails and the sine is flattened,
  * which sounds raspy.  Keep the total q voltage a little under it. */
@@ -299,8 +300,8 @@ void run_setup() {
     motor.velocity_limit      = 100.0f;
 
     /* shaft_velocity feeds free mode's light friction, the optional clicky
-     * damping and the telemetry.  At ~9 kHz a single encoder count between
-     * two loop passes reads as a 13 rad/s spike; differencing over at least
+     * damping and the telemetry.  At ~11 kHz a single encoder count between
+     * two loop passes reads as a 17 rad/s spike; differencing over at least
      * 2 ms cuts that to 0.75 rad/s, which lets the low-pass be short (it was
      * 10 ms).  Every millisecond of filtering is phase lag at the wheel's
      * resonance; see Tune. */
@@ -318,6 +319,11 @@ void run_setup() {
 }
 
 void core1_entry() {
+    /* First thing, before any of the setup that runs from flash: let core 0
+     * park this core while it erases or programs flash (storage.c).  Core 0
+     * waits for this in hp_haptics_start, so no write can catch us mid-way. */
+    flash_safe_execute_core_init();
+
     run_setup();
 
     hp_haptic_cmd_t cmd;
@@ -403,6 +409,7 @@ void core1_entry() {
 
 extern "C" void hp_haptics_start(void) {
     multicore_launch_core1(core1_entry);
+    while (!multicore_lockout_victim_is_initialized(1)) tight_loop_contents();
 }
 
 /* --- tuning and scope, called from core 0 ------------------------------ */

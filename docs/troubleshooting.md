@@ -61,7 +61,7 @@ Set `encoder_invert=1` in `config.txt`, or flip it in the menu.
   detent torque.
 - A wheel that hums while idle usually means the motor wires are in an order
   the startup alignment resolved oddly — swap two of the U/V/W wires.
-- `STATUS`'s FOC rate should be around 6.8 kHz with the motor live. Much lower
+- `STATUS`'s FOC rate should be around 11 kHz with the motor live. Much lower
   means core 1 is being starved; open an issue with what you changed.
 
 ## The screen is black or garbled, but the LEDs work

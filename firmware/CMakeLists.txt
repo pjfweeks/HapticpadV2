@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(PICO_BOARD pico CACHE STRING "Target board")
+# The 16 MB Waveshare RP2040-Plus is required: profiles and settings live in
+# the flash after the firmware (see src/storage.c), 15 MB of it.
+set(PICO_BOARD waveshare_rp2040_plus_16mb CACHE STRING "Target board")
 include(pico_sdk_import.cmake)
 
 project(hapticpad C CXX ASM)
@@ -61,7 +63,9 @@ target_link_libraries(hapticpad
     hardware_sync
     tinyusb_device
     tinyusb_board
+    pico_flash
     pico_fatfs
+    littlefs
     simplefoc
 )
 
@@ -80,4 +84,16 @@ if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif ()
 
+# Core 1's motor loop runs from RAM: see memmap_hapticpad.ld.  The float
+# routines it leans on (the M0+ has no FPU) go to RAM with it.
+pico_set_linker_script(hapticpad ${CMAKE_CURRENT_LIST_DIR}/memmap_hapticpad.ld)
+target_compile_definitions(hapticpad PRIVATE PICO_FLOAT_IN_RAM=1)
+
 pico_add_extra_outputs(hapticpad)   # .uf2, .hex, .bin, .dis, .elf.map
+
+# The filesystem starts 1 MB into flash.  A program that grew past that would
+# be written over the profiles by the next update, so refuse to build it.
+add_custom_command(TARGET hapticpad POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -DBIN=$<TARGET_FILE_DIR:hapticpad>/hapticpad.bin
+            -DLIMIT=1048576 -P ${CMAKE_CURRENT_LIST_DIR}/cmake/check_size.cmake
+    VERBATIM)

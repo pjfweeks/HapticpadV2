@@ -45,10 +45,11 @@ grab the same state machine. `pio0/sm0` is left free as headroom.
 
 ## Measured on hardware
 
-With the motor live the FOC loop runs at about **6.8 kHz**, and about **81 kHz**
-while the screensaver has the motor parked. That is comfortable for haptics on
-a 125 MHz Cortex-M0+ with no floating-point unit; v1's claim of 20–30 kHz was
-never achievable on this part.
+With the motor live the FOC loop runs at about **11 kHz**, and much faster
+while the screensaver has the motor parked. The loop's code runs from RAM
+(`firmware/memmap_hapticpad.ld`): run through the 16 KB flash cache it managed
+6.4 to 8.7 kHz, depending on where the linker happened to place it. That is
+comfortable for haptics on a 125 MHz Cortex-M0+ with no floating-point unit.
 
 `STATUS` reports the live figure, so you can see the cost of any change you
 make to the wheel's feel.

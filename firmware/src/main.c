@@ -125,7 +125,8 @@ int main(void) {
         hp_settings_load();
         load_startup_profile();
     } else {
-        HP_LOGW(TAG, "continuing without a card: defaults only, no profiles");
+        HP_LOGW(TAG, "storage unavailable (%s): defaults only, no profiles",
+                 hp_storage_last_error());
     }
 
     hp_settings_apply();

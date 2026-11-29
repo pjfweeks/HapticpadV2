@@ -222,19 +222,27 @@ static void cmd_info(void) {
     char uid[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
     pico_get_unique_board_id_string(uid, sizeof uid);
 
-    uint64_t freeb = 0, totalb = 0;
+    uint64_t freeb = 0, totalb = 0, card_free = 0, card_total = 0;
     hp_storage_stat_fs(&freeb, &totalb);
+    hp_storage_card_stat(&card_free, &card_total);
 
     emitf("+name\t%s\r\n", HP_FW_NAME);
     emitf("+version\t%s\r\n", HP_FW_VERSION);
     emitf("+protocol\t%d\r\n", HP_PROTO_VERSION);
     emitf("+uid\t%s\r\n", uid);
-    emitf("+sd\t%s\r\n", hp_storage_ready() ? "ok" : "missing");
+    emitf("+storage\t%s\r\n", hp_storage_ready() ? "flash" : "none");
     if (hp_storage_last_error()[0]) {
-        emitf("+sd_error\t%s\r\n", hp_storage_last_error());
+        emitf("+storage_error\t%s\r\n", hp_storage_last_error());
     }
-    emitf("+sd_free\t%llu\r\n", (unsigned long long)freeb);
-    emitf("+sd_total\t%llu\r\n", (unsigned long long)totalb);
+    emitf("+flash_chip\t%lu\r\n", (unsigned long)hp_storage_flash_chip_bytes());
+    emitf("+flash_free\t%llu\r\n", (unsigned long long)freeb);
+    emitf("+flash_total\t%llu\r\n", (unsigned long long)totalb);
+    /* The card is optional: present only for import and export. */
+    emitf("+sd\t%s\r\n", hp_storage_card_ready() ? "ok" : "missing");
+    if (hp_storage_card_ready()) {
+        emitf("+sd_free\t%llu\r\n", (unsigned long long)card_free);
+        emitf("+sd_total\t%llu\r\n", (unsigned long long)card_total);
+    }
     emitf("+profiles\t%d\r\n", hp_profile_count());
     emitf("+active\t%s\r\n", hp_profile_current()->file);
     emitf("+buttons\t%d\r\n", HP_MACRO_COUNT);

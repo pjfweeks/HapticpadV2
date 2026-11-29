@@ -1,8 +1,16 @@
-/* storage.h - microSD access.
+/* storage.h - the pad's files: profiles, icons, settings.
  *
- * Every write goes through a temp-file-then-rename dance so that yanking USB
- * power mid-save leaves the previous version intact rather than a truncated
- * config.  Reads are bounded and never allocate.
+ * They live in a littlefs filesystem in the on-board flash, 1 MB in, which
+ * needs the 16 MB RP2040-Plus.  littlefs survives power loss mid-write: a
+ * file is either its old or its new contents, never half of each.  Reads
+ * are bounded and never allocate.
+ *
+ * Paths are matched without regard to case when the exact spelling is not
+ * there, as they were on the FAT card: profiles name icons however their
+ * authors typed them.
+ *
+ * The microSD card is optional.  When one is fitted it is mounted too, for
+ * importing and exporting files (hp_storage_card_*); nothing else reads it.
  */
 #ifndef HP_STORAGE_H
 #define HP_STORAGE_H
@@ -31,7 +39,7 @@ typedef bool (*hp_dir_cb)(const hp_dirent_t *entry, void *ctx);
 
 bool hp_storage_init(void);
 bool hp_storage_ready(void);
-/* Re-runs card detection and mounting; used by the configurator's RESCAN. */
+/* Re-mounts the flash filesystem and re-detects the card; RESCAN. */
 bool hp_storage_remount(void);
 const char *hp_storage_last_error(void);
 
@@ -43,8 +51,15 @@ bool hp_storage_delete(const char *path);
 bool hp_storage_mkdir(const char *path);
 bool hp_storage_list(const char *dir, hp_dir_cb cb, void *ctx);
 
-/* Free/total bytes, for the configurator's status panel. */
+/* Free/total bytes of the flash filesystem, for INFO. */
 bool hp_storage_stat_fs(uint64_t *free_bytes, uint64_t *total_bytes);
+
+/* Size of the flash chip in bytes, read from its ID at start-up. */
+uint32_t hp_storage_flash_chip_bytes(void);
+
+/* The optional card. */
+bool hp_storage_card_ready(void);
+bool hp_storage_card_stat(uint64_t *free_bytes, uint64_t *total_bytes);
 
 #ifdef __cplusplus
 }

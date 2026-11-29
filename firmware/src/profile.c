@@ -68,7 +68,7 @@ void hp_profile_scan(void) {
     s_count = 0;
 
     if (!hp_storage_ready()) {
-        HP_LOGW(TAG, "no card - running with no profiles");
+        HP_LOGW(TAG, "no storage - running with no profiles");
         return;
     }
     if (!hp_storage_exists(PROFILE_DIR)) hp_storage_mkdir(PROFILE_DIR);

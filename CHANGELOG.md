@@ -43,6 +43,19 @@
 
 ### Changed
 
+- **Profiles and settings live in flash.** A littlefs filesystem in the
+  RP2040-Plus's own flash, 1 MB to 16 MB, replaces the SD card as the pad's
+  storage; the 16 MB board is now required, and the build targets it. The
+  card is optional: when fitted it is detected, for import and export in a
+  later step. The pad checks the chip's size at start-up and will not use a
+  smaller one, where a write would wrap round onto the firmware. Saves
+  pause the motor loop for about 50 ms. `INFO` reports `storage`,
+  `flash_free` and `flash_total`; `sd`, `sd_free` and `sd_total` now
+  describe the optional card.
+- **The motor loop runs from RAM, at about 11 kHz.** SimpleFOC, the loop and
+  the float routines it uses are placed in RAM by
+  `firmware/memmap_hapticpad.ld`. From flash the loop ran at 6.4 to 8.7 kHz,
+  depending on where the linker put things.
 - **A simpler configurator.** The page is now a drawing of the pad: click a
   key, the wheel or the light ring and the side panel shows only that part's
   settings. Shortcuts are recorded by pressing them instead of typed; macros

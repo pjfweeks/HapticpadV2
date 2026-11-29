@@ -17,6 +17,31 @@ FetchContent_Declare(pico_fatfs
 FetchContent_MakeAvailable(pico_fatfs)
 
 # --------------------------------------------------------------------------
+# littlefs: the filesystem in on-board flash.  Power-loss safe and wear
+# levelling, which FAT on raw flash is not.  Built without malloc: every
+# buffer is static, in src/storage.c.
+# --------------------------------------------------------------------------
+FetchContent_Declare(littlefs
+    GIT_REPOSITORY https://github.com/littlefs-project/littlefs.git
+    GIT_TAG        v2.11.3
+    GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(littlefs)
+
+add_library(littlefs STATIC
+    ${littlefs_SOURCE_DIR}/lfs.c
+    ${littlefs_SOURCE_DIR}/lfs_util.c
+)
+target_include_directories(littlefs PUBLIC ${littlefs_SOURCE_DIR})
+target_compile_definitions(littlefs PUBLIC
+    LFS_NO_MALLOC                   # files are opened with our own buffers
+    LFS_NO_DEBUG
+    LFS_NO_WARN
+    LFS_NO_ERROR
+)
+target_compile_options(littlefs PRIVATE -w)
+
+# --------------------------------------------------------------------------
 # SimpleFOC, compiled as a plain static library against the Pico SDK.
 #
 # We build only the files the haptic engine needs.  Everything Arduino-shaped
