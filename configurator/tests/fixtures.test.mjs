@@ -15,6 +15,7 @@ import * as profiles from "../hp/webui/profiles.js";
 import {toIcon, iconCoverage, MODES} from "../hp/webui/icons.js";
 import {renderProfile} from "../hp/webui/preview.js";
 import {FONT} from "../hp/webui/font5x7.js";
+import {SMALL_FONT} from "../hp/webui/font3x5.js";
 import * as kitty from "../hp/webui/kitty.js";
 import {parseRtttl} from "../hp/webui/song.js";
 import {writeZip, readZip} from "../hp/webui/backup.js";
@@ -67,6 +68,7 @@ test("the vocabulary is as recorded", async () => {
 
 test("the font is as recorded", () => {
   assert.equal(sha256(FONT), EXPECTED.font_sha256, HINT);
+  assert.equal(sha256(SMALL_FONT), EXPECTED.small_font_sha256, HINT);
 });
 
 test("Kitty mode's tune and files are as recorded", () => {

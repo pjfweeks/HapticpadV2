@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from hp import images, preview, profiles
+from hp import font3x5, images, preview, profiles
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -130,6 +130,17 @@ def test_preview():
     lit = sum(sum(1 for v in row if v) for row in canvas.rows)
     check("preview renders %d lit pixels" % lit,
           preview.WIDTH * 8 < lit < preview.WIDTH * preview.HEIGHT)
+
+
+def test_small_font():
+    """The firmware's 3x5 label font is the one the preview draws."""
+    import re
+    header = open(os.path.join(REPO, "firmware", "src", "font3x5.h")).read()
+    table = header[header.index("hp_font3x5["):]
+    data = bytes(int(v, 16) for v in re.findall(r"0x([0-9a-f]{2})", table[:table.index("};")]))
+    latin1 = re.search(r'HP_FONT3X5_LATIN1 "([^"]*)"', header).group(1)
+    check("3x5 font matches firmware/src/font3x5.h",
+          data == font3x5.FONT and latin1 == font3x5.LATIN1)
 
 
 def test_chime_command():
@@ -345,6 +356,7 @@ def main():
     test_step_parsing()
     test_icons()
     test_preview()
+    test_small_font()
     test_chime_command()
     test_active_file()
     test_kitty()

@@ -23,7 +23,7 @@ CONFIGURATOR = os.path.dirname(HERE)
 REPO = os.path.dirname(CONFIGURATOR)
 sys.path.insert(0, CONFIGURATOR)
 
-from hp import backup, font5x7, images, kitty, preview, song  # noqa: E402
+from hp import backup, font3x5, font5x7, images, kitty, preview, song  # noqa: E402
 from hp import profiles as model  # noqa: E402
 from hp.webserver import profile_to_json  # noqa: E402
 
@@ -115,6 +115,7 @@ def build():
     }
 
     out["font_sha256"] = sha256(font5x7.FONT)
+    out["small_font_sha256"] = sha256(font3x5.FONT)
 
     gif_bytes, rtttl = kitty.load_assets()
     _, notes = song.parse_rtttl(rtttl)
