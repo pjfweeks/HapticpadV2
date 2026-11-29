@@ -57,9 +57,9 @@ see [profile-format.md](profile-format.md#inheritance).
 wheel or the navigation keys move and change values; key 1 selects or enters
 edit mode. A value the active profile has taken over is shown in brackets.
 
-**From the configurator.** The **Device settings** tab. **Apply** takes effect
-immediately, so you can feel a change before committing it; **Save to card**
-makes it survive a power cycle.
+**From the configurator.** The **Pad settings** button at the top right.
+Every change takes effect immediately, so you can feel it, and is written to
+the card a moment after you stop changing things.
 
 **From a terminal.**
 

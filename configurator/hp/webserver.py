@@ -34,6 +34,44 @@ ICON_DIRS = ["/profiles/icons", "/icons"]
 
 MAX_BODY = 8 * 1024 * 1024          # generous enough for an imported image
 
+# Interface preferences live in a file, not the browser: the server picks a new
+# port each launch, and the browser keeps storage per port, so anything it
+# remembered would be forgotten the next time.
+PREF_KEYS = ("screenColour", "tipsDismissed")
+
+
+def prefs_path():
+    base = (os.environ.get("APPDATA") or os.environ.get("XDG_CONFIG_HOME")
+            or os.path.join(os.path.expanduser("~"), ".config"))
+    return os.path.join(base, "hapticpad", "configurator.json")
+
+
+def load_prefs():
+    try:
+        with open(prefs_path(), "r") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in data.items() if k in PREF_KEYS and isinstance(v, str)}
+
+
+def save_prefs(changes):
+    prefs = load_prefs()
+    for key, value in changes.items():
+        if key not in PREF_KEYS:
+            continue
+        if value is None:
+            prefs.pop(key, None)
+        else:
+            prefs[key] = str(value)[:64]
+    path = prefs_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as handle:
+        json.dump(prefs, handle, indent=2)
+    os.replace(tmp, path)
+    return prefs
+
 
 class Session(object):
     """Owns the link to the pad.  One at a time, guarded by a lock."""
@@ -300,7 +338,7 @@ class Handler(BaseHTTPRequestHandler):
 
         client = None
         if path not in ("/api/ports", "/api/connect", "/api/disconnect", "/api/preview",
-                        "/api/icon/convert", "/api/vocabulary"):
+                        "/api/icon/convert", "/api/vocabulary", "/api/prefs"):
             client = session.require()
 
         # --- device ---------------------------------------------------
@@ -367,6 +405,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/rescan":
             client.rescan()
             return {"ok": True}
+
+        # --- interface preferences (no device needed) ----------------
+        if path == "/api/prefs":
+            if payload:
+                return {"prefs": save_prefs(payload)}
+            return {"prefs": load_prefs()}
 
         # --- preview (no device needed) -------------------------------
         if path == "/api/preview":

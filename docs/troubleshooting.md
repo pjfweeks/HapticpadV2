@@ -44,8 +44,8 @@ questions below into a number instead of a guess.
 ## The icons are blank
 
 Almost certainly icons carried over from a v1 card: they were 72 bytes of zeros
-there too. Re-import them from the configurator's **Icons** tab, which previews
-the conversion and warns when the result is empty. See
+there too. Pick new ones in the configurator, or drop the original images onto
+the keys to re-import them; it warns when a conversion comes out empty. See
 [migration-from-v1.md](migration-from-v1.md#4-regenerate-your-icons).
 
 Also check that the file is exactly 72 bytes and that `btnN_icon=` names it

@@ -1,395 +1,273 @@
-/* HapticPad configurator - browser front end.
+/* HapticPad configurator - the page.
  *
- * All device access goes through the local Python server; this file never
- * touches a serial port itself.  Every request carries the token the server
- * injected into the page, which is what keeps some other page you have open
- * from driving your keyboard.
+ * The interface is a drawing of the pad.  Clicking a key, the wheel or the
+ * light ring opens that part's settings in the side panel, and every change
+ * is written to the pad a moment later - there is no Save button.  Choosing a
+ * profile also makes it the active one on the pad, so whatever you edit is
+ * what the pad is doing, and wheel changes can be felt straight away.
+ *
+ * Everything goes through the local server's JSON API (webserver.py); the
+ * server owns the serial link and the profile parser.
  */
-
 "use strict";
 
 const TOKEN = window.HP_TOKEN;
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const esc = (text) => String(text == null ? "" : text).replace(/[&<>"']/g,
+  (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
-const ACTION_CATALOGUE = [
-  ["Clipboard",  ["CTRL+C", "CTRL+V", "CTRL+X", "CTRL+Z", "CTRL+Y"]],
-  ["Files",      ["CTRL+S", "CTRL+O", "CTRL+N", "CTRL+P", "CTRL+W", "CTRL+Q"]],
-  ["Editing",    ["CTRL+A", "CTRL+F", "CTRL+B", "CTRL+I", "CTRL+U",
-                  "DELETE", "BACKSPACE", "ENTER", "TAB", "ESC"]],
-  ["Navigation", ["UP", "DOWN", "LEFT", "RIGHT", "HOME", "END", "PGUP", "PGDN",
-                  "ALT+LEFT", "ALT+RIGHT", "CTRL+TAB", "CTRL+SHIFT+TAB"]],
-  ["Function",   Array.from({length: 12}, (_, i) => "F" + (i + 1))],
-  ["Media",      ["VOL_UP", "VOL_DOWN", "MUTE", "PLAY", "NEXT", "PREV",
-                  "BRIGHT_UP", "BRIGHT_DOWN"]],
-  ["Mouse",      ["MOUSE_LEFT", "MOUSE_RIGHT", "MOUSE_MIDDLE",
-                  "SCROLL_UP", "SCROLL_DOWN", "SCROLL_LEFT", "SCROLL_RIGHT"]],
-  ["Advanced",   ["TEXT:type this", "HOLD:CTRL", "RELEASE", "WAIT"]],
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+const MAX_PROFILES = 32;        // HP_MAX_PROFILES in firmware/src/board.h
+const NAME_MAX = 19;            // HP_NAME_LEN - 1
+const LABEL_MAX = 11;           // HP_LABEL_LEN - 1
+const ICON_PAGE = 40;
+const LIB_PREFIX = "px-";       // Pixelarticons are stored on the card as px-<name>.bin
+const SAVE_DELAY = 700;
+
+/* --- vocabulary ------------------------------------------------------ */
+
+const PRETTY = {
+  CTRL: "Ctrl", CONTROL: "Ctrl", SHIFT: "Shift", ALT: IS_MAC ? "Option" : "Alt", OPT: "Option",
+  GUI: IS_MAC ? "Cmd" : "Win", CMD: "Cmd", WIN: "Win",
+  ENTER: "Enter", RETURN: "Enter", ESC: "Esc", ESCAPE: "Esc", TAB: "Tab", SPACE: "Space",
+  BACKSPACE: "Backspace", DELETE: "Delete", DEL: "Delete", INSERT: "Insert",
+  UP: "↑", DOWN: "↓", LEFT: "←", RIGHT: "→", PGUP: "Page Up", PGDN: "Page Down",
+  HOME: "Home", END: "End", PRTSC: "Print Screen", PAUSE: "Pause", MENU: "Menu",
+  VOL_UP: "Volume up", VOL_DOWN: "Volume down", MUTE: "Mute", PLAY: "Play / pause",
+  NEXT: "Next track", PREV: "Previous track", STOP: "Stop",
+  BRIGHT_UP: "Brightness up", BRIGHT_DOWN: "Brightness down",
+  MOUSE_LEFT: "Left click", MOUSE_RIGHT: "Right click", MOUSE_MIDDLE: "Middle click",
+  MOUSE_BACK: "Mouse back", MOUSE_FWD: "Mouse forward",
+  SCROLL_UP: "Scroll up", SCROLL_DOWN: "Scroll down",
+  SCROLL_LEFT: "Scroll left", SCROLL_RIGHT: "Scroll right",
+};
+
+// Actions you cannot press on a keyboard, offered as a list instead.
+const SPECIALS = ["VOL_UP", "VOL_DOWN", "MUTE", "PLAY", "NEXT", "PREV",
+                  "BRIGHT_UP", "BRIGHT_DOWN", "MOUSE_LEFT", "MOUSE_RIGHT",
+                  "MOUSE_MIDDLE", "SCROLL_UP", "SCROLL_DOWN", "TEXT:", "BY_NAME"];
+
+const WHEEL_FUNC_TEXT = {
+  scroll: ["Scroll", "Up and down"],
+  scroll_h: ["Scroll sideways", "Columns, timelines"],
+  zoom: ["Zoom", "In and out"],
+  volume: ["Volume", "System volume"],
+  page: ["Page up / down", "Documents"],
+  tabs: ["Switch tabs", "Browsers, editors"],
+  history: ["Back / forward", "Browser history"],
+  undo_redo: ["Undo / redo", "Step through changes"],
+  arrow: ["Arrow keys", "Up and down"],
+  timeline: ["Frame by frame", "Left and right arrows"],
+  custom: ["Your own…", "Any two shortcuts"],
+};
+
+const FEELS = [
+  ["off", "Off", "The wheel spins freely and sends nothing."],
+  ["free", "Smooth", "No clicks: smooth, continuous turning."],
+  ["clicky", "Clicky", "A crisp click at every step."],
 ];
 
-const SETTING_FIELDS = {
-  led: [
-    ["led_mode", "Mode", "select",
-     ["off", "solid", "rainbow", "breath", "bands", "halo", "reactive", "profile"],
-     "'profile' follows each profile's own colour"],
-    ["led_brightness", "Brightness", "number", [0, 255, 1], "0 to 255"],
-    ["led_primary", "Primary colour", "colour", null, "#RRGGBB"],
-    ["led_secondary", "Secondary colour", "colour", null, "used by 'bands'"],
-  ],
-  wheel: [
-    ["haptic_strength", "Force", "number", [0.2, 5, 0.2], "how hard the detents pull"],
-    ["haptic_detents", "Detents per turn", "number", [2, 100, 1],
-     "default when a profile does not say"],
-    ["encoder_invert", "Invert direction", "select", ["0", "1"],
-     "set to 1 if the wheel turns the wrong way"],
-  ],
-  display: [
-    ["contrast", "Contrast", "number", [0, 255, 1], "0 to 255"],
-    ["display_flip", "Rotate 180 degrees", "select", ["0", "1"], "for an upside-down panel"],
-    ["screensaver_sec", "Screensaver", "number", [0, 900, 30],
-     "seconds of inactivity; 0 disables it"],
-  ],
-  system: [
-    ["log_level", "Log level", "select", ["error", "warn", "info", "debug"], ""],
-  ],
+const EFFECT_TEXT = {
+  off: "Off", solid: "Solid", breath: "Breathing", rainbow: "Rainbow",
+  bands: "Two colours", halo: "Halo", reactive: "Reacts to speed",
+  profile: "Each profile's colour",
 };
+
+const COLOURS = [
+  ["#FF0000", "Red"], ["#FF6A00", "Orange"], ["#FFD000", "Yellow"], ["#00FF00", "Green"],
+  ["#00E5FF", "Cyan"], ["#0040FF", "Blue"], ["#A000FF", "Purple"], ["#FFFFFF", "White"],
+];
+
+const SAVER_OPTIONS = [[0, "Never"], [60, "After 1 min"], [120, "After 2 min"],
+                       [300, "After 5 min"], [900, "After 15 min"]];
 
 const STATUS_FIELDS = [
   ["foc_hz", "FOC loop"], ["foc_ready", "FOC ready"], ["foc_fault", "Fault"],
   ["angle", "Wheel angle"], ["velocity", "Wheel speed"], ["voltage_q", "Motor Uq"],
   ["ticks_cw", "Detents CW"], ["ticks_ccw", "Detents CCW"], ["ticks_lost", "Detents lost"],
   ["hid_ready", "USB ready"], ["hid_queued", "HID queue"], ["hid_dropped", "HID dropped"],
-  ["log_dropped", "Log dropped"], ["cdc_dropped", "Serial dropped"],
-  ["uptime_ms", "Uptime (ms)"],
+  ["log_dropped", "Log dropped"], ["cdc_dropped", "Serial dropped"], ["uptime_ms", "Uptime (ms)"],
 ];
 
-/* --- state --------------------------------------------------------- */
+const ICON_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg>';
+const ICON_PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+const ICON_PREV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+const ICON_NEXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const ICON_UPLOAD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4 M7 9l5-5 5 5 M4 20h16"/></svg>';
+const ICON_CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg>';
+// The drawing's screen colour; the 2.42" panels come in white, blue and yellow.
+const SCREEN_COLOURS = {white: ["#f2f5f7", "White"], blue: ["#3fe0e8", "Blue"], yellow: ["#ffd34d", "Yellow"]};
+
+/* Interface preferences are kept by the server in a file (see webserver.py),
+ * because the browser's own storage is per port and the port changes. */
+let prefs = {};
+function stored(key, fallback) {
+  return prefs[key] || fallback;
+}
+function store(key, value) {
+  if (value === null) delete prefs[key];
+  else prefs[key] = value;
+  api("/api/prefs", {[key]: value}).catch(() => { /* kept for this session at least */ });
+}
+
+const NONE_D = "M4 18h2v2H4zM6 16h2v2H6zM8 14h2v2H8zM10 12h2v2h-2zM12 10h2v2h-2zM14 8h2v2h-2zM16 6h2v2h-2zM18 4h2v2h-2z";
+
+/* --- state ----------------------------------------------------------- */
 
 const state = {
+  vocab: null,
   connected: false,
-  deviceSettings: {},
-  vocabulary: null,
-  profiles: [],
-  selectedProfile: null,
-  profile: null,
-  icons: [],
-  selectedIcon: null,
-  pendingIcon: null,
+  connecting: false,
+  manualOff: false,          // the user pressed Disconnect: stop reconnecting
+  failedPorts: {},           // port -> time of the last failed attempt
+  device: "",
+  greeting: "",
+  ports: [],
+  settings: {},
+  profiles: [],              // [{index, file, active}] in the pad's order
+  names: {},                 // file -> name shown on screen
+  cache: {},                 // file -> last profile read or written
+  activeFile: null,
+  profile: null,             // the profile being edited
+  sel: null,                 // {kind: "key", i} | {kind: "wheel"} | {kind: "ring"}
+  rec: null,                 // "k<step>" | "cw" | "ccw" while recording a shortcut
+  rawEdit: null,             // step index being typed by name
+  specialOpen: false,
+  iconQuery: "",
+  iconPage: 0,
+  library: {},               // Pixelarticons name -> SVG path
+  libNames: [],
+  cardNames: [],             // icon files on the card
+  cardIcons: {},             // card icon file -> SVG path built from its pixels
+  uploadFor: null,
+  save: "idle",              // idle | pending | saving | saved | error
+  saveError: "",
+  saveTimer: null,
+  saveChain: Promise.resolve(),
   previewTimer: null,
+  settingsSaveTimer: null,
+  drawer: false,
+  advanced: false,
+  diag: false,
+  loading: false,
+  stepsToEnd: false,        // scroll the macro list to its last step on the next draw
+  screenColour: "white",     // both read from the preferences file in init()
+  tipsDismissed: false,
+  briefTips: "idle",         // idle | showing | fading | done, once dismissed
+  briefTimer: null,
+  keyTab: "action",        // "action" | "look" in the key panel
 };
 
-const $ = (id) => document.getElementById(id);
-
-/* --- server calls -------------------------------------------------- */
+/* --- server ---------------------------------------------------------- */
 
 async function api(path, body) {
-  const options = {
-    method: body === undefined ? "GET" : "POST",
-    headers: {"X-HapticPad-Token": TOKEN},
-  };
+  const options = {method: body === undefined ? "GET" : "POST", headers: {"X-HapticPad-Token": TOKEN}};
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-
   const response = await fetch(path, options);
   const text = await response.text();
-
   let payload;
   try {
     payload = JSON.parse(text);
   } catch (err) {
     throw new Error("the server said: " + text.slice(0, 200));
   }
-  if (!response.ok || payload.error) {
-    throw new Error(payload.error || ("HTTP " + response.status));
-  }
+  if (!response.ok || payload.error) throw new Error(payload.error || "HTTP " + response.status);
   return payload;
 }
 
+let toastTimer = null;
 function say(message, isError) {
-  const bar = $("statusbar");
-  bar.textContent = message;
-  bar.classList.toggle("error", !!isError);
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.toggle("error", !!isError);
+  toast.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add("hidden"), isError ? 6000 : 2800);
+  if (isError) appendLog("! " + message);
 }
 
-/* Runs a device call and reports failure in the status bar rather than
- * throwing into the console where nobody looks. */
-async function guarded(fn, successMessage) {
+async function guarded(fn) {
   try {
-    const result = await fn();
-    if (successMessage) say(successMessage);
-    return result;
+    return await fn();
   } catch (err) {
     say(err.message, true);
-    appendLog("! " + err.message);
     return null;
   }
 }
 
-/* --- connection ---------------------------------------------------- */
+/* --- actions: parsing and describing --------------------------------- */
 
-async function refreshPorts() {
-  const data = await guarded(() => api("/api/ports"));
-  if (!data) return;
-
-  const select = $("port-select");
-  select.innerHTML = "";
-  for (const port of data.ports) {
-    const option = document.createElement("option");
-    option.value = port.device;
-    option.textContent = port.device +
-      (port.description ? "  (" + port.description + ")" : "") +
-      (port.likely ? "  ← likely" : "");
-    select.appendChild(option);
-  }
-
-  if (!data.ports.length) {
-    const option = document.createElement("option");
-    option.textContent = "no serial ports found";
-    option.disabled = true;
-    select.appendChild(option);
-    say("No serial ports found - is the pad plugged in?");
-  } else {
-    say(data.ports.length + " serial port(s) found");
-  }
+function tokens(action) {
+  if (!action) return [];
+  if (action === "+") return ["+"];
+  if (action.endsWith("++")) return action.slice(0, -2).split("+").filter(Boolean).concat(["+"]);
+  return action.split("+");
 }
 
-async function toggleConnection() {
-  if (state.connected) {
-    await guarded(() => api("/api/disconnect", {}), "Disconnected");
-    setConnected(false, "");
-    return;
-  }
-
-  const port = $("port-select").value;
-  if (!port) { say("Choose a port first."); return; }
-
-  const data = await guarded(() => api("/api/connect", {port}));
-  if (!data) return;
-
-  setConnected(true, data.greeting);
-  appendLog("connected to " + data.device + " - " + data.greeting);
-
-  await reloadProfiles();
-  await reloadIcons();
-  await readSettings();
-  say("Connected");
+function capLabels(action) {
+  if (!action) return [];
+  const upper = action.toUpperCase();
+  if (upper.startsWith("TEXT:")) return ["Types “" + action.slice(5) + "”"];
+  if (upper === "WAIT" || upper === "DELAY") return ["Wait"];
+  if (upper.startsWith("RELEASE")) return ["Release held keys"];
+  let prefix = "";
+  let rest = action;
+  if (upper.startsWith("HOLD:")) { prefix = "Hold "; rest = action.slice(5); }
+  const labels = tokens(rest).map((t) => PRETTY[t.toUpperCase()] || (t.length === 1 ? t.toUpperCase() : t));
+  if (prefix && labels.length) labels[0] = prefix + labels[0];
+  return labels;
 }
 
-function setConnected(connected, greeting) {
-  state.connected = connected;
-  $("btn-connect").textContent = connected ? "Disconnect" : "Connect";
-  const label = $("device-label");
-  label.textContent = connected ? greeting : "not connected";
-  label.classList.toggle("connected", connected);
-  label.classList.toggle("muted", !connected);
+function describe(action) {
+  return capLabels(action).join(" + ") || "nothing yet";
 }
 
-/* --- profiles ------------------------------------------------------ */
-
-async function reloadProfiles() {
-  const data = await guarded(() => api("/api/profiles"));
-  if (!data) return;
-
-  state.profiles = data.profiles;
-  const list = $("profile-list");
-  list.innerHTML = "";
-
-  for (const entry of data.profiles) {
-    const item = document.createElement("li");
-    item.textContent = entry.file;
-    item.dataset.file = entry.file;
-    if (entry.active) {
-      const badge = document.createElement("span");
-      badge.className = "badge";
-      badge.textContent = "active";
-      item.appendChild(badge);
-    }
-    item.addEventListener("click", () => selectProfile(entry.file));
-    list.appendChild(item);
-  }
-
-  if (data.profiles.length) {
-    await selectProfile(state.selectedProfile &&
-      data.profiles.some(p => p.file === state.selectedProfile)
-        ? state.selectedProfile : data.profiles[0].file);
-  }
-  say(data.profiles.length + " profile(s) on the card");
+function capsHtml(action) {
+  return capLabels(action).map((label, i) =>
+    (i ? '<span class="plus">+</span>' : "") + '<span class="cap">' + esc(label) + "</span>").join("");
 }
 
-async function selectProfile(file) {
-  const data = await guarded(() => api("/api/profile?file=" + encodeURIComponent(file)));
-  if (!data) return;
+const CODE_KEYS = {
+  Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", IntlBackslash: "\\",
+  Semicolon: ";", Quote: "'", Backquote: "`", Comma: ",", Period: ".", Slash: "/",
+  Space: "SPACE", Enter: "ENTER", NumpadEnter: "ENTER", Escape: "ESC", Tab: "TAB",
+  Backspace: "BACKSPACE", Delete: "DELETE", Insert: "INSERT", Home: "HOME", End: "END",
+  PageUp: "PGUP", PageDown: "PGDN", ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT",
+  ArrowRight: "RIGHT", PrintScreen: "PRTSC", Pause: "PAUSE", ContextMenu: "MENU",
+  NumpadAdd: "+", NumpadSubtract: "-", NumpadMultiply: "*", NumpadDivide: "/", NumpadDecimal: ".",
+};
 
-  state.selectedProfile = file;
-  state.profile = data.profile;
-
-  for (const item of $("profile-list").children) {
-    item.classList.toggle("selected", item.dataset.file === file);
-  }
-  profileToForm();
+/* Turns a keydown into the pad's action text, e.g. "CTRL+SHIFT+T".  Returns
+ * null while only modifiers are held, and "" for a key the pad cannot send. */
+function comboFromEvent(event) {
+  if (["Control", "Shift", "Alt", "Meta", "AltGraph", "OS", "Hyper", "Super", "Fn"].includes(event.key)) return null;
+  const code = event.code || "";
+  let main = null;
+  if (/^Key[A-Z]$/.test(code)) main = code.slice(3);
+  else if (/^Digit\d$/.test(code)) main = code.slice(5);
+  else if (/^Numpad\d$/.test(code)) main = code.slice(6);
+  else if (/^F\d{1,2}$/.test(code) && +code.slice(1) <= 24) main = code;
+  else if (code in CODE_KEYS) main = CODE_KEYS[code];
+  if (!main) return "";
+  const mods = [];
+  if (event.ctrlKey) mods.push("CTRL");
+  if (event.altKey) mods.push("ALT");
+  if (event.shiftKey) mods.push("SHIFT");
+  if (event.metaKey) mods.push("GUI");
+  return mods.concat([main]).join("+");
 }
 
-function profileToForm() {
-  const p = state.profile;
-  $("p-filename").value = p.filename || "";
-  $("p-name").value = p.name || "";
-  $("p-led-mode").value = p.led_mode || "";
-  $("p-led-primary").value = p.led_primary || "";
-  $("p-led-secondary").value = p.led_secondary || "";
-  $("p-led-brightness").value = p.led_brightness || "";
-  $("p-wheel").value = p.wheel || "clicky";
-  $("p-wheel-func").value = p.wheel_func || "scroll";
-  $("p-detents").value = p.detents || "";
-  $("p-strength").value = p.strength || "";
-  $("p-cw").value = p.wheel_cw || "";
-  $("p-ccw").value = p.wheel_ccw || "";
+/* --- colours --------------------------------------------------------- */
 
-  syncColourPickers();
-  updateLedRing();
-  updateWheelHelp();
-  renderButtonCards();
-  schedulePreview();
-}
-
-function formToProfile() {
-  const p = state.profile;
-  if (!p) return null;
-
-  p.filename = $("p-filename").value.trim();
-  p.name = $("p-name").value.trim();
-  p.led_mode = $("p-led-mode").value;
-  p.led_primary = $("p-led-primary").value.trim();
-  p.led_secondary = $("p-led-secondary").value.trim();
-  p.led_brightness = $("p-led-brightness").value.trim();
-  p.wheel = $("p-wheel").value;
-  p.wheel_func = $("p-wheel-func").value;
-  p.detents = $("p-detents").value.trim();
-
-  const strength = $("p-strength").value.trim();
-  p.strength = (strength === "" || Number(strength) === 0) ? "" : strength;
-
-  p.wheel_cw = $("p-cw").value.trim();
-  p.wheel_ccw = $("p-ccw").value.trim();
-
-  p.buttons.forEach((button, index) => {
-    button.label = $("k-label-" + index).value.trim();
-    button.icon = $("k-icon-" + index).value.trim();
-    const text = $("k-action-" + index).value.trim();
-    if (text !== button.action) {
-      // Typed by hand: let the server re-split it into steps on save.
-      button.action = text;
-      button.steps = null;
-    }
-  });
-  return p;
-}
-
-function renderButtonCards() {
-  const grid = $("button-grid");
-  grid.innerHTML = "";
-
-  state.profile.buttons.forEach((button, index) => {
-    const card = document.createElement("div");
-    card.className = "key-card";
-    card.innerHTML = `
-      <h3>Button ${index + 1}</h3>
-      <div class="grid">
-        <label>Label<input id="k-label-${index}" type="text" maxlength="11"></label>
-        <label>Icon<select id="k-icon-${index}"></select></label>
-      </div>
-      <label class="full">Macro
-        <span class="with-button">
-          <input id="k-action-${index}" type="text" placeholder="CTRL+S">
-          <button class="ghost small" id="k-steps-${index}">Steps</button>
-          <button class="ghost small" id="k-test-${index}">Test</button>
-        </span>
-      </label>`;
-    grid.appendChild(card);
-
-    $("k-label-" + index).value = button.label || "";
-    $("k-action-" + index).value = button.action || "";
-    fillIconSelect($("k-icon-" + index), button.icon);
-
-    $("k-label-" + index).addEventListener("input", schedulePreview);
-    $("k-icon-" + index).addEventListener("change", schedulePreview);
-    $("k-steps-" + index).addEventListener("click", (e) => {
-      e.preventDefault();
-      openStepEditor(index);
-    });
-    $("k-test-" + index).addEventListener("click", async (e) => {
-      e.preventDefault();
-      formToProfile();
-      const text = $("k-action-" + index).value.trim();
-      for (const part of text.split(";")) {
-        const action = part.split(",")[0].trim();
-        if (action) await guarded(() => api("/api/test", {action}));
-      }
-      say("Sent button " + (index + 1));
-    });
-  });
-}
-
-function fillIconSelect(select, current) {
-  select.innerHTML = "";
-  const none = document.createElement("option");
-  none.value = "";
-  none.textContent = "(none)";
-  select.appendChild(none);
-
-  const names = state.icons.slice();
-  if (current && !names.includes(current)) names.push(current + "  (missing)");
-
-  for (const name of names) {
-    const option = document.createElement("option");
-    option.value = name.replace(/\s+\(missing\)$/, "");
-    option.textContent = name;
-    select.appendChild(option);
-  }
-  select.value = current || "";
-}
-
-function updateWheelHelp() {
-  const func = $("p-wheel-func").value;
-  const entry = (state.vocabulary.wheel_funcs || []).find(f => f.name === func);
-  $("wheel-help").textContent = entry
-    ? (entry.help + (entry.cw ? "   — preset: " + entry.cw + " / " + entry.ccw : ""))
-    : "";
-}
-
-/* Accepts #RRGGBB, 0xRRGGBB or bare RRGGBB - all three turn up in profiles
- * written by hand or by the old firmware. */
 function normaliseColour(text) {
-  const raw = (text || "").trim().replace(/^#/, "").replace(/^0x/i, "");
+  const raw = String(text || "").trim().replace(/^#/, "").replace(/^0x/i, "");
   return /^[0-9a-f]{6}$/i.test(raw) ? "#" + raw.toUpperCase() : null;
-}
-
-function syncColourPickers() {
-  for (const field of ["p-led-primary", "p-led-secondary"]) {
-    const colour = normaliseColour($(field).value);
-    if (colour) $(field + "-picker").value = colour.toLowerCase();
-  }
-}
-
-/* Whatever the ring will actually do: the profile where it says so, the
- * device settings everywhere else. */
-function effectiveLed() {
-  const device = state.deviceSettings || {};
-  return {
-    mode: $("p-led-mode").value || device.led_mode || "rainbow",
-    primary: normaliseColour($("p-led-primary").value) ||
-             normaliseColour(device.led_primary) || "#00FF00",
-    secondary: normaliseColour($("p-led-secondary").value) ||
-               normaliseColour(device.led_secondary) || "#0000FF",
-    brightness: Number($("p-led-brightness").value !== ""
-      ? $("p-led-brightness").value
-      : (device.led_brightness !== undefined ? device.led_brightness : 128)),
-    inherits: {
-      mode: !$("p-led-mode").value,
-      primary: !$("p-led-primary").value.trim(),
-      secondary: !$("p-led-secondary").value.trim(),
-      brightness: $("p-led-brightness").value.trim() === "",
-    },
-  };
 }
 
 function hexToRgb(hex) {
@@ -397,116 +275,525 @@ function hexToRgb(hex) {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-function scaleRgb([r, g, b], factor) {
-  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
-  return `rgb(${clamp(r * factor)}, ${clamp(g * factor)}, ${clamp(b * factor)})`;
+/* What the ring will actually do: the profile where it says so, the pad's
+ * own settings everywhere else. */
+function effectiveLed() {
+  const p = state.profile || {};
+  const s = state.settings;
+  let mode = p.led_mode || s.led_mode || "rainbow";
+  if (mode === "profile") mode = "solid";
+  const brightness = String(p.led_brightness || "") !== "" ? Number(p.led_brightness)
+    : (s.led_brightness !== undefined ? Number(s.led_brightness) : 128);
+  return {
+    mode,
+    primary: normaliseColour(p.led_primary) || normaliseColour(s.led_primary) || "#00FF00",
+    secondary: normaliseColour(p.led_secondary) || normaliseColour(s.led_secondary) || "#0000FF",
+    brightness: isNaN(brightness) ? 128 : brightness,
+  };
 }
 
-function hueToRgb(hue) {
-  const region = Math.floor(hue / 43);
-  const remainder = (hue - region * 43) * 6;
-  const q = 255 - remainder, t = remainder;
-  switch (region) {
-    case 0: return [255, t, 0];
-    case 1: return [q, 255, 0];
-    case 2: return [0, 255, t];
-    case 3: return [0, q, 255];
-    case 4: return [t, 0, 255];
-    default: return [255, 0, q];
-  }
+function usesPadLighting(p) {
+  return !p.led_mode && !p.led_primary && !p.led_secondary && String(p.led_brightness || "") === "";
 }
 
-/* A still frame of what the ring will look like.  Animated modes are shown at
- * a representative instant - enough to tell breath from bands at a glance. */
-function updateLedRing() {
-  const led = effectiveLed();
-  const canvas = $("led-ring");
-  const context = canvas.getContext("2d");
-  const count = 20;
-  const centre = canvas.width / 2;
-  const radius = centre - 12;
+/* --- icons ----------------------------------------------------------- */
 
-  context.clearRect(0, 0, canvas.width, canvas.height);
-
-  const primary = hexToRgb(led.primary);
-  const secondary = hexToRgb(led.secondary);
-  const level = Math.max(0.08, led.brightness / 255);
-
-  for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
-    const x = centre + Math.cos(angle) * radius;
-    const y = centre + Math.sin(angle) * radius;
-
-    let colour;
-    switch (led.mode) {
-      case "off":      colour = "rgb(20, 24, 28)"; break;
-      case "rainbow":  colour = scaleRgb(hueToRgb(Math.round(i * 256 / count)), level); break;
-      case "bands":    colour = scaleRgb(i < count / 2 ? primary : secondary, level); break;
-      case "breath":   colour = scaleRgb(primary, level * 0.55); break;
-      case "halo": {
-        const distance = Math.min(i, count - i);
-        colour = scaleRgb(primary, level * (distance >= 4 ? 0.05 : 1 - distance * 0.23));
-        break;
-      }
-      case "reactive": colour = scaleRgb(primary, level * (0.2 + 0.8 * (i / count))); break;
-      default:         colour = scaleRgb(primary, level); break;   // solid, profile
+function rowsToPath(rows) {
+  let d = "";
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      if (row[x] !== "1") { x++; continue; }
+      const start = x;
+      while (x < row.length && row[x] === "1") x++;
+      d += "M" + start + " " + y + "h" + (x - start) + "v1h-" + (x - start) + "z";
     }
-
-    context.beginPath();
-    context.arc(x, y, 5, 0, Math.PI * 2);
-    context.fillStyle = colour;
-    context.fill();
-  }
-
-  const inherited = Object.entries(led.inherits)
-    .filter(([, yes]) => yes)
-    .map(([name]) => name);
-
-  const entry = (state.vocabulary.led_modes || []).find(m => m.name === led.mode);
-  const description = entry ? entry.help : led.mode;
-
-  $("led-help").innerHTML = description +
-    (inherited.length
-      ? '<br><span class="led-inherited">from the device settings: ' +
-        inherited.join(", ") + "</span>"
-      : '<br><span class="led-inherited">this profile sets the whole ring</span>');
+  });
+  return d;
 }
 
-/* Preview rendering is a server round trip, so coalesce keystrokes. */
-function schedulePreview() {
+/* Rasterises a Pixelarticons path into the pad's 72-byte icon: 24x24, three
+ * bytes per row, least significant bit leftmost (see images.py).  The icons
+ * are drawn on whole pixels, so this is exact rather than an approximation. */
+function pathToIconBytes(d) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 24;
+  canvas.height = 24;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#000";
+  context.fill(new Path2D(d));
+  const pixels = context.getImageData(0, 0, 24, 24).data;
+  const bytes = new Uint8Array(72);
+  for (let y = 0; y < 24; y++) {
+    for (let x = 0; x < 24; x++) {
+      if (pixels[(y * 24 + x) * 4 + 3] >= 128) bytes[y * 3 + (x >> 3)] |= 1 << (x & 7);
+    }
+  }
+  let binary = "";
+  bytes.forEach((b) => { binary += String.fromCharCode(b); });
+  return btoa(binary);
+}
+
+function iconEntries() {
+  const own = state.cardNames
+    .filter((name) => !name.startsWith(LIB_PREFIX))
+    .map((name) => ({id: name, label: name.replace(/\.bin$/i, "").replace(/[-_]/g, " "), d: state.cardIcons[name] || ""}));
+  const library = state.libNames.map((name) => ({
+    id: LIB_PREFIX + name + ".bin", label: name.replace(/-/g, " "), d: state.library[name],
+  }));
+  return own.concat(library);
+}
+
+async function loadLibrary() {
+  try {
+    const response = await fetch("pixelarticons.json");
+    state.library = await response.json();
+    state.libNames = Object.keys(state.library);
+  } catch (err) {
+    state.library = {};
+    state.libNames = [];
+  }
+  renderIconArea();
+}
+
+async function loadCardIcons() {
+  const data = await guarded(() => api("/api/icons"));
+  if (!data) return;
+  state.cardNames = data.icons;
+  renderIconArea();
+  // Thumbnails for icons that came from elsewhere, read one at a time.
+  let done = 0;
+  for (const name of state.cardNames) {
+    if (!state.connected) return;
+    if (name.startsWith(LIB_PREFIX) || state.cardIcons[name] !== undefined) continue;
+    try {
+      const icon = await api("/api/icon?name=" + encodeURIComponent(name));
+      state.cardIcons[name] = rowsToPath(icon.rows);
+    } catch (err) {
+      state.cardIcons[name] = "";
+    }
+    if (++done % 8 === 0) renderIconArea();
+  }
+  renderIconArea();
+}
+
+async function ensureIconOnCard(id) {
+  if (!id || state.cardNames.includes(id)) return true;
+  if (!id.startsWith(LIB_PREFIX)) return false;
+  const name = id.slice(LIB_PREFIX.length, -4);
+  const d = state.library[name];
+  if (!d) return false;
+  const result = await guarded(() => api("/api/icon/upload", {name: id, data: pathToIconBytes(d)}));
+  if (!result) return false;
+  state.cardNames.push(id);
+  return true;
+}
+
+async function pickIcon(index, id) {
+  if (!state.profile) return;
+  if (id && !(await ensureIconOnCard(id))) return;
+  edit((p) => { p.buttons[index].icon = id; }, {panel: false});
+  renderIconArea();
+}
+
+function slug(text) {
+  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+}
+
+async function importImage(file, index) {
+  if (!state.profile || !file) return;
+  if (!/^image\//.test(file.type) && !/\.(png|bmp|jpe?g|gif)$/i.test(file.name)) {
+    say("That isn't an image. Use a PNG, BMP, JPEG or GIF.", true);
+    return;
+  }
+  const buffer = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < buffer.length; i++) binary += String.fromCharCode(buffer[i]);
+
+  const converted = await guarded(() => api("/api/icon/convert", {image: btoa(binary), mode: "auto", threshold: 128}));
+  if (!converted) return;
+  if (converted.coverage < 0.01) {
+    say("Nothing would show from that image. Try one with a clear shape on a plain or transparent background.", true);
+    return;
+  }
+
+  let base = slug(file.name.replace(/\.[^.]+$/, "")) || "icon";
+  if (base.startsWith(LIB_PREFIX)) base = "my-" + base;
+  let name = base + ".bin";
+  for (let n = 2; state.cardNames.includes(name); n++) name = base + "-" + n + ".bin";
+
+  const uploaded = await guarded(() => api("/api/icon/upload", {name, data: converted.data}));
+  if (!uploaded) return;
+  state.cardNames.push(uploaded.name);
+  state.cardIcons[uploaded.name] = rowsToPath(converted.rows);
+  edit((p) => { p.buttons[index].icon = uploaded.name; }, {panel: false});
+  state.iconQuery = "";
+  state.iconPage = pageOfIcon(uploaded.name);
+  renderPanel();
+  say("Added “" + file.name + "” to key " + (index + 1));
+}
+
+/* --- connection ------------------------------------------------------ */
+
+async function findPad() {
+  if (state.connected || state.connecting) return;
+  let data;
+  try {
+    data = await api("/api/ports");
+  } catch (err) {
+    return;
+  }
+  state.ports = data.ports;
+  renderConn();
+
+  if (data.connected) {
+    // The server kept its link while the page reloaded.
+    try {
+      const info = await api("/api/info");
+      await onConnected(data.connected, info.greeting);
+    } catch (err) { /* try again next time round */ }
+    return;
+  }
+  if (state.manualOff) return;
+
+  const now = Date.now();
+  for (const port of data.ports.filter((p) => p.likely)) {
+    if (now - (state.failedPorts[port.device] || 0) < 15000) continue;
+    if (await connect(port.device, true)) return;
+  }
+}
+
+async function connect(port, quiet) {
+  state.connecting = true;
+  renderConn();
+  try {
+    const data = await api("/api/connect", {port});
+    state.manualOff = false;
+    await onConnected(data.device, data.greeting);
+    return true;
+  } catch (err) {
+    state.failedPorts[port] = Date.now();
+    if (!quiet) say("Couldn't connect to " + port + ": " + err.message, true);
+    return false;
+  } finally {
+    state.connecting = false;
+    renderConn();
+  }
+}
+
+async function onConnected(device, greeting) {
+  state.connected = true;
+  state.device = device;
+  state.greeting = greeting || "";
+  appendLog("connected to " + device + " - " + state.greeting);
+  state.loading = true;
+  renderAll();
+
+  const settings = await guarded(() => api("/api/settings"));
+  if (settings) state.settings = settings.settings;
+
+  const active = await loadProfileList();
+  state.loading = false;
+  if (active) await openProfile(active, false);
+  else renderAll();
+
+  loadCardIcons().then(fetchNames);
+}
+
+function onDisconnected(message) {
+  state.connected = false;
+  state.device = "";
+  state.greeting = "";
+  state.profile = null;
+  state.activeFile = null;
+  state.profiles = [];
+  state.cardNames = [];
+  state.loading = false;
+  state.rec = null;
+  clearTimeout(state.saveTimer);
+  state.save = "idle";
+  if (message) say(message, true);
+  renderAll();
+}
+
+async function disconnect() {
+  await flushSave();
+  state.manualOff = true;
+  await guarded(() => api("/api/disconnect", {}));
+  onDisconnected();
+  say("Disconnected. Choose a port to connect again.");
+}
+
+/* Drains the device log, which doubles as the check that the pad is still
+ * there: a failed call means the cable came out. */
+async function poll() {
+  if (state.connected && !state.connecting) {
+    try {
+      const data = await api(state.diag ? "/api/status" : "/api/logs");
+      (data.logs || []).forEach(appendLog);
+      if (data.status) {
+        for (const [key] of STATUS_FIELDS) {
+          const cell = $("st-" + key);
+          if (cell) cell.textContent = data.status[key] !== undefined ? data.status[key] : "–";
+        }
+      }
+    } catch (err) {
+      appendLog("! link lost: " + err.message);
+      try { await api("/api/disconnect", {}); } catch (ignored) { /* already gone */ }
+      onDisconnected("Lost the pad. Plug it back in and it will reconnect.");
+    }
+  } else if (!state.connected) {
+    await findPad();
+  }
+  setTimeout(poll, state.connected ? 900 : 2500);
+}
+
+/* --- profiles -------------------------------------------------------- */
+
+function prettyFile(file) {
+  const base = String(file || "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+  return base ? base.charAt(0).toUpperCase() + base.slice(1) : "Untitled";
+}
+
+function displayName(file) {
+  return state.names[file] || prettyFile(file);
+}
+
+async function loadProfileList() {
+  const data = await guarded(() => api("/api/profiles"));
+  if (!data) return null;
+  state.profiles = data.profiles;
+  const active = data.profiles.find((p) => p.active);
+  return active ? active.file : (data.profiles[0] || {}).file || null;
+}
+
+async function fetchNames() {
+  for (const entry of state.profiles.slice()) {
+    if (!state.connected) return;
+    if (state.names[entry.file]) continue;
+    try {
+      const data = await api("/api/profile?file=" + encodeURIComponent(entry.file));
+      state.cache[entry.file] = data.profile;
+      state.names[entry.file] = data.profile.name || prettyFile(entry.file);
+    } catch (err) { /* keep the file name */ }
+    renderProfileMenu();
+  }
+}
+
+function normalise(profile) {
+  const count = (state.vocab && state.vocab.buttons) || 6;
+  profile.buttons = (profile.buttons || []).slice(0, count);
+  while (profile.buttons.length < count) profile.buttons.push({label: "", icon: "", steps: []});
+  for (const button of profile.buttons) {
+    button.steps = (button.steps || []).map((s) => ({action: s.action || "", delay: s.delay || 0}));
+    if (!button.steps.length) button.steps.push({action: "", delay: 0});
+  }
+  for (const key of ["led_mode", "led_primary", "led_secondary", "led_brightness",
+                     "detents", "strength", "wheel_cw", "wheel_ccw"]) {
+    profile[key] = profile[key] == null ? "" : String(profile[key]);
+  }
+  profile.extra = profile.extra || [];
+  return profile;
+}
+
+function toServer(profile) {
+  const out = clone(profile);
+  out.buttons = profile.buttons.map((b) => ({
+    label: b.label || "",
+    icon: b.icon || "",
+    steps: b.steps.filter((s) => s.action.trim())
+                  .map((s) => ({action: s.action.trim(), delay: Math.max(0, parseInt(s.delay, 10) || 0)})),
+  }));
+  return out;
+}
+
+function blankProfile() {
+  return normalise({
+    filename: "", name: "", led_mode: "", led_primary: "", led_secondary: "", led_brightness: "",
+    wheel: "clicky", wheel_func: "scroll", detents: "", strength: "", wheel_cw: "", wheel_ccw: "",
+    extra: [], buttons: [],
+  });
+}
+
+async function openProfile(file, activate) {
+  await flushSave();
+  let profile = state.cache[file];
+  if (!profile) {
+    const data = await guarded(() => api("/api/profile?file=" + encodeURIComponent(file)));
+    if (!data) return;
+    profile = data.profile;
+    state.cache[file] = profile;
+  }
+  state.names[file] = profile.name || prettyFile(file);
+  state.profile = normalise(clone(profile));
+  state.profile.filename = file;
+  state.activeFile = file;
+  state.rec = null;
+  state.rawEdit = null;
+  state.specialOpen = false;
+  if (!state.sel) state.sel = {kind: "key", i: 0};
+  if (state.sel.kind === "key") state.iconPage = pageOfIcon(state.profile.buttons[state.sel.i].icon);
+
+  if (activate) {
+    const ok = await guarded(() => api("/api/profile/activate", {file}));
+    if (ok) {
+      state.profiles.forEach((p) => { p.active = p.file === file; });
+      say("The pad is now on “" + displayName(file) + "”");
+    }
+  }
+  state.save = "idle";
+  renderAll();
+  schedulePreview(0);
+}
+
+function goToProfile(offset) {
+  const n = state.profiles.length;
+  if (!n) return;
+  const here = Math.max(0, state.profiles.findIndex((p) => p.file === state.activeFile));
+  openProfile(state.profiles[((here + offset) % n + n) % n].file, true);
+}
+
+function uniqueName(base) {
+  const taken = new Set(Object.values(state.names).map((n) => n.toLowerCase()));
+  let name = base.slice(0, NAME_MAX);
+  for (let n = 2; taken.has(name.toLowerCase()); n++) {
+    const suffix = " " + n;
+    name = base.slice(0, NAME_MAX - suffix.length) + suffix;
+  }
+  return name;
+}
+
+function uniqueFile(name) {
+  const taken = new Set(state.profiles.map((p) => p.file.toLowerCase()));
+  const base = slug(name) || "profile";
+  let file = base + ".txt";
+  for (let n = 2; taken.has(file); n++) file = base + "-" + n + ".txt";
+  return file;
+}
+
+async function newProfile(copyOf) {
+  if (state.profiles.length >= MAX_PROFILES) {
+    say("The pad holds " + MAX_PROFILES + " profiles. Delete one to make room.", true);
+    return;
+  }
+  await flushSave();
+  const profile = copyOf ? normalise(clone(copyOf)) : blankProfile();
+  profile.name = uniqueName(copyOf ? (copyOf.name || "Profile") + " copy" : "New profile");
+  profile.filename = uniqueFile(profile.name);
+
+  const saved = await guarded(() => api("/api/profile/save", {profile: toServer(profile)}));
+  if (!saved) return;
+  profile.filename = saved.filename;
+  state.cache[saved.filename] = toServer(profile);
+  state.names[saved.filename] = profile.name;
+  await guarded(() => api("/api/profile/activate", {file: saved.filename}));
+  await loadProfileList();
+  closeMenus();
+  if (!copyOf) state.sel = {kind: "key", i: 0};
+  await openProfile(saved.filename, false);
+  const input = $("profile-name");
+  input.focus();
+  input.select();
+}
+
+async function deleteProfile() {
+  if (!state.profile) return;
+  closeMenus();
+  const file = state.activeFile;
+  const name = displayName(file);
+  if (state.profiles.length < 2) {
+    say("Keep at least one profile on the pad.", true);
+    return;
+  }
+  if (!confirm("Delete “" + name + "” from the pad?\n\nThis can't be undone.")) return;
+
+  clearTimeout(state.saveTimer);
+  await state.saveChain;
+  const index = state.profiles.findIndex((p) => p.file === file);
+  const ok = await guarded(() => api("/api/profile/delete", {file}));
+  if (!ok) return;
+  delete state.cache[file];
+  delete state.names[file];
+  await loadProfileList();
+  const next = state.profiles[Math.max(0, Math.min(index, state.profiles.length - 1))];
+  if (next) await openProfile(next.file, true);
+  say("Deleted “" + name + "”");
+}
+
+/* --- editing and saving ---------------------------------------------- */
+
+function edit(change, options) {
+  if (!state.profile) return;
+  change(state.profile);
+  scheduleSave();
+  schedulePreview();
+  renderPad();
+  if (!options || options.panel !== false) renderPanel();
+}
+
+function scheduleSave() {
+  state.save = "pending";
+  renderSaveStatus();
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(saveNow, SAVE_DELAY);
+}
+
+function saveNow() {
+  clearTimeout(state.saveTimer);
+  state.saveTimer = null;
+  if (!state.profile || !state.connected) return state.saveChain;
+  const snapshot = toServer(state.profile);
+  state.saveChain = state.saveChain.then(async () => {
+    state.save = "saving";
+    renderSaveStatus();
+    try {
+      const data = await api("/api/profile/save", {profile: snapshot});
+      state.cache[data.filename] = snapshot;
+      state.names[data.filename] = snapshot.name || prettyFile(data.filename);
+      if (state.save === "saving") state.save = "saved";
+    } catch (err) {
+      state.save = "error";
+      state.saveError = err.message;
+    }
+    renderSaveStatus();
+    renderProfileMenu();
+  });
+  return state.saveChain;
+}
+
+async function flushSave() {
+  if (state.saveTimer) await saveNow();
+  else await state.saveChain;
+}
+
+function schedulePreview(delay) {
   clearTimeout(state.previewTimer);
-  state.previewTimer = setTimeout(renderPreview, 180);
+  state.previewTimer = setTimeout(renderPreview, delay === undefined ? 150 : delay);
 }
 
 async function renderPreview() {
-  const profile = formToProfile();
-  if (!profile) return;
+  const canvas = $("oled");
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#05080a";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  if (!state.profile) return;
 
-  const index = state.profiles.findIndex(p => p.file === profile.filename);
+  const index = state.profiles.findIndex((p) => p.file === state.activeFile);
   const data = await api("/api/preview", {
-    profile,
+    profile: toServer(state.profile),
     index: index >= 0 ? index : null,
     total: state.profiles.length || null,
   }).catch(() => null);
   if (!data) return;
 
-  drawMatrix($("oled"), data.rows, 3);
-}
-
-function drawMatrix(canvas, rows, scale) {
-  const context = canvas.getContext("2d");
-  const styles = getComputedStyle(document.documentElement);
-  canvas.width = rows[0].length * scale;
-  canvas.height = rows.length * scale;
-
-  context.fillStyle = styles.getPropertyValue("--oled-off").trim() || "#08131a";
+  const scale = 3;
+  context.fillStyle = "#05080a";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = styles.getPropertyValue("--oled-on").trim() || "#3fe0e8";
-
-  rows.forEach((row, y) => {
+  context.fillStyle = screenColour();
+  data.rows.forEach((row, y) => {
     let x = 0;
     while (x < row.length) {
-      if (row[x] === "0") { x++; continue; }
+      if (row[x] !== "1") { x++; continue; }
       const start = x;
       while (x < row.length && row[x] === "1") x++;
       context.fillRect(start * scale, y * scale, (x - start) * scale, scale);
@@ -514,511 +801,1021 @@ function drawMatrix(canvas, rows, scale) {
   });
 }
 
-/* --- step editor --------------------------------------------------- */
-
-let stepEditorIndex = null;
-
-function openStepEditor(index) {
-  formToProfile();
-  stepEditorIndex = index;
-
-  const button = state.profile.buttons[index];
-  $("modal-title").textContent =
-    "Button " + (index + 1) + (button.label ? " — " + button.label : "");
-
-  const rows = $("step-rows");
-  rows.innerHTML = "";
-
-  const steps = button.steps && button.steps.length
-    ? button.steps
-    : splitActionText(button.action);
-  if (!steps.length) steps.push({action: "", delay: 0});
-  steps.forEach(step => addStepRow(step.action, step.delay));
-
-  $("modal").classList.remove("hidden");
+function screenColour() {
+  return (SCREEN_COLOURS[state.screenColour] || SCREEN_COLOURS.white)[0];
 }
 
-/* Mirrors the firmware's own splitting so the editor shows what the pad
- * would actually do with a hand-typed macro. */
-function splitActionText(text) {
-  const out = [];
-  for (const segment of (text || "").split(";")) {
-    const trimmed = segment.trim();
-    if (!trimmed) continue;
-
-    let action = trimmed, delay = 0;
-    if (!/^TEXT:/i.test(trimmed)) {
-      const comma = trimmed.lastIndexOf(",");
-      if (comma > 0 && /^\s*\d+\s*$/.test(trimmed.slice(comma + 1))) {
-        action = trimmed.slice(0, comma).trim();
-        delay = parseInt(trimmed.slice(comma + 1), 10);
-      }
-    }
-    out.push({action, delay});
-  }
-  return out;
+function applyScreenColour() {
+  document.documentElement.style.setProperty("--oled-on", screenColour());
 }
 
-function addStepRow(action, delay) {
-  const rows = $("step-rows");
-  if (rows.children.length >= state.vocabulary.max_steps) {
-    say("A button holds at most " + state.vocabulary.max_steps + " steps.");
+const BRIEF_TIPS_MS = 3500;      // later launches: on screen this long...
+const BRIEF_FADE_MS = 250;       // ...then fades this fast; keep in step with app.css
+
+/* Until the tips are dismissed they stay up.  After that they still appear
+ * each time the configurator opens, but only for 3.5 seconds (two pulses of
+ * the outlines) and without the Got it button, then fade away. */
+function renderTips() {
+  const tips = $("tips");
+  const device = $("device");
+  const ready = !!state.profile;
+
+  if (!state.tipsDismissed) {
+    tips.hidden = !ready;
+    tips.classList.remove("fading", "brief");
+    device.classList.toggle("coach", ready);
+    device.classList.remove("brief");
     return;
   }
 
-  const row = document.createElement("tr");
-  row.innerHTML = `
-    <td><input type="text" class="step-action" value=""></td>
-    <td><input type="number" class="step-delay" min="0" max="60000" value="0"></td>
-    <td><button class="ghost small step-test">Test</button>
-        <button class="ghost small danger step-remove">Remove</button></td>`;
-  rows.appendChild(row);
-
-  row.querySelector(".step-action").value = action || "";
-  row.querySelector(".step-delay").value = delay || 0;
-
-  row.querySelector(".step-test").addEventListener("click", (e) => {
-    e.preventDefault();
-    const value = row.querySelector(".step-action").value.trim();
-    if (value) guarded(() => api("/api/test", {action: value}), "Sent " + value);
-  });
-  row.querySelector(".step-remove").addEventListener("click", (e) => {
-    e.preventDefault();
-    row.remove();
-  });
+  if (state.briefTips === "idle" && ready) {
+    state.briefTips = "showing";
+    tips.hidden = false;
+    tips.classList.remove("fading");
+    tips.classList.add("brief");
+    device.classList.add("coach", "brief");
+    state.briefTimer = setTimeout(() => {
+      state.briefTips = "fading";
+      tips.classList.add("fading");
+      state.briefTimer = setTimeout(endBriefTips, BRIEF_FADE_MS);
+    }, BRIEF_TIPS_MS);
+    return;
+  }
+  if (state.briefTips === "showing" || state.briefTips === "fading") return;
+  tips.hidden = true;
+  device.classList.remove("coach", "brief");
 }
 
-function closeStepEditor(commit) {
-  if (commit && stepEditorIndex !== null) {
-    const steps = [];
-    for (const row of $("step-rows").children) {
-      const action = row.querySelector(".step-action").value.trim();
-      if (!action) continue;
-      steps.push({action, delay: parseInt(row.querySelector(".step-delay").value, 10) || 0});
+function endBriefTips() {
+  clearTimeout(state.briefTimer);
+  state.briefTips = "done";
+  $("tips").hidden = true;
+  $("tips").classList.remove("fading", "brief");
+  $("device").classList.remove("coach", "brief");
+}
+
+async function tryKey(index) {
+  const steps = state.profile.buttons[index].steps.filter((s) => s.action.trim());
+  if (!steps.length) {
+    say("Key " + (index + 1) + " doesn't do anything yet.");
+    return;
+  }
+  for (const step of steps) {
+    const action = step.action.trim();
+    if (!/^(WAIT|DELAY)$/i.test(action)) {
+      if (!(await guarded(() => api("/api/test", {action})))) return;
     }
-    const button = state.profile.buttons[stepEditorIndex];
-    button.steps = steps;
-    button.action = steps
-      .map(s => s.delay ? s.action + "," + s.delay : s.action)
-      .join(";");
-    $("k-action-" + stepEditorIndex).value = button.action;
-    schedulePreview();
+    if (step.delay) await sleep(step.delay);
   }
-  stepEditorIndex = null;
-  $("modal").classList.add("hidden");
+  say("Sent " + steps.map((s) => describe(s.action)).join(", then ") + " to your computer");
 }
 
-/* --- saving -------------------------------------------------------- */
-
-async function saveProfile(activate) {
-  const profile = formToProfile();
-  if (!profile) return;
-  if (!profile.filename) { say("Give the profile a file name first.", true); return; }
-
-  const data = await guarded(() => api("/api/profile/save", {profile}));
-  if (!data) return;
-
-  $("p-filename").value = data.filename;
-  state.selectedProfile = data.filename;
-  say("Saved " + data.filename + " (" + data.written + " bytes)");
-
-  if (activate) {
-    await guarded(() => api("/api/profile/activate", {file: data.filename}),
-                  "Activated " + data.filename);
-  }
-  await reloadProfiles();
+async function tryWheel(dir) {
+  const p = state.profile;
+  const preset = presetFor(p.wheel_func);
+  const action = dir === "cw" ? (p.wheel_cw || preset.cw) : (p.wheel_ccw || preset.ccw);
+  if (!action) return;
+  if (await guarded(() => api("/api/test", {action}))) say("Sent " + describe(action));
 }
 
-/* --- settings ------------------------------------------------------ */
+function presetFor(name) {
+  const funcs = (state.vocab && state.vocab.wheel_funcs) || [];
+  return funcs.find((f) => f.name === name) || {name, cw: "", ccw: ""};
+}
 
-function buildSettingsForm() {
-  for (const [group, fields] of Object.entries(SETTING_FIELDS)) {
-    const container = $("settings-" + group);
-    container.innerHTML = "";
+/* --- device settings ------------------------------------------------- */
 
-    for (const [key, label, kind, options, hint] of fields) {
-      const row = document.createElement("div");
-      row.className = "setting-row";
-
-      let control;
-      if (kind === "select") {
-        control = `<select id="s-${key}">` +
-          options.map(o => `<option value="${o}">${o}</option>`).join("") + "</select>";
-      } else if (kind === "number") {
-        const [min, max, step] = options;
-        control = `<input id="s-${key}" type="number" min="${min}" max="${max}" step="${step}">`;
-      } else {
-        control = `<span class="colour-field">
-            <input id="s-${key}" type="text">
-            <input id="s-${key}-picker" type="color" aria-label="Pick colour"></span>`;
-      }
-
-      row.innerHTML = `<label>${label}${control}</label>
-                       <button class="ghost" id="s-${key}-apply">Apply</button>` +
-                      (hint ? `<span class="hint">${hint}</span>` : "");
-      container.appendChild(row);
-
-      $("s-" + key + "-apply").addEventListener("click", () => applySetting(key));
-
-      const picker = $("s-" + key + "-picker");
-      if (picker) {
-        picker.addEventListener("input", () => { $("s-" + key).value = picker.value.toUpperCase(); });
-      }
+async function setSetting(key, value) {
+  value = String(value);
+  state.settings[key] = value;
+  const ok = await guarded(() => api("/api/settings", {key, value}));
+  if (!ok) return;
+  renderPad();
+  // Written to the card once you stop changing things.
+  state.save = "pending";
+  renderSaveStatus();
+  clearTimeout(state.settingsSaveTimer);
+  state.settingsSaveTimer = setTimeout(async () => {
+    state.save = "saving";
+    renderSaveStatus();
+    try {
+      await api("/api/settings/save", {});
+      state.save = "saved";
+    } catch (err) {
+      state.save = "error";
+      state.saveError = err.message;
     }
+    renderSaveStatus();
+  }, 1200);
+}
+
+/* --- rendering: top bar ---------------------------------------------- */
+
+function renderAll() {
+  renderConn();
+  renderHeader();
+  renderProfileMenu();
+  renderPad();
+  renderPanel();
+  renderSaveStatus();
+  renderTips();
+  if (state.drawer) renderDrawer();
+}
+
+function renderConn() {
+  const button = $("conn-button");
+  const dot = button.querySelector(".dot");
+  const text = button.querySelector(".text");
+  dot.className = "dot" + (state.connected ? " ok" : state.connecting ? " busy" : "");
+  text.textContent = state.connected ? "HapticPad connected"
+    : state.connecting ? "Connecting…" : (state.manualOff ? "Not connected" : "Looking for your pad…");
+
+  const menu = $("conn-menu");
+  if (menu.classList.contains("hidden")) return;
+  if (state.connected) {
+    menu.innerHTML =
+      '<div style="padding:8px 8px 4px;font-weight:600">Connected automatically</div>' +
+      '<div class="hint" style="padding:0 8px 8px">' + esc(state.greeting) + " on <code>" + esc(state.device) + "</code></div>" +
+      '<button class="btn" data-act="disconnect">Disconnect</button>';
+  } else {
+    const ports = state.ports.length
+      ? state.ports.map((p) =>
+          '<div class="port"><code title="' + esc(p.description) + '">' + esc(p.device) + "</code>" +
+          '<button class="btn small" data-act="connect" data-port="' + esc(p.device) + '">' +
+          (p.likely ? "Connect" : "Try") + "</button></div>").join("")
+      : '<div class="hint" style="padding:0 8px">No serial ports found.</div>';
+    menu.innerHTML =
+      '<div style="padding:8px 8px 4px;font-weight:600">' + (state.manualOff ? "Not connected" : "Looking for your pad…") + "</div>" +
+      '<div class="hint" style="padding:0 8px 8px">Plug the pad in with a USB cable. It connects by itself when it is found.</div>' +
+      '<div class="port-list">' + ports + "</div>";
   }
 }
 
-async function readSettings() {
-  const data = await guarded(() => api("/api/settings"));
-  if (!data) return;
-
-  state.deviceSettings = data.settings;
-  updateLedRing();
-
-  for (const [key, value] of Object.entries(data.settings)) {
-    const field = $("s-" + key);
-    if (!field) continue;
-    field.value = value;
-    const picker = $("s-" + key + "-picker");
-    if (picker && /^#?[0-9a-f]{6}$/i.test(value)) {
-      picker.value = value.startsWith("#") ? value : "#" + value;
-    }
+function renderHeader() {
+  const has = !!state.profile;
+  const index = state.profiles.findIndex((p) => p.file === state.activeFile);
+  $("profile-button").disabled = !state.connected || !state.profiles.length;
+  $("profile-button-name").textContent = has ? (state.profile.name || displayName(state.activeFile)) : "–";
+  $("profile-button-count").textContent = has && index >= 0 ? (index + 1) + "/" + state.profiles.length : "";
+  $("profile-prev").disabled = $("profile-next").disabled = state.profiles.length < 2;
+  $("settings-button").disabled = !state.connected;
+  $("profile-more").disabled = !has;
+  const name = $("profile-name");
+  name.disabled = !has;
+  // Leave the box alone while it is being typed in - unless it now belongs
+  // to a different profile.
+  if (document.activeElement !== name || name.dataset.file !== String(state.activeFile)) {
+    name.value = has ? state.profile.name : "";
+    name.dataset.file = String(state.activeFile);
   }
-  say("Settings read from the pad");
+  name.placeholder = has ? prettyFile(state.activeFile) : "";
 }
 
-async function applySetting(key) {
-  const value = $("s-" + key).value.trim();
-  await guarded(() => api("/api/settings", {key, value}), key + " = " + value);
-  state.deviceSettings[key] = value;
-  updateLedRing();
+function renderProfileMenu() {
+  if ($("profile-menu").classList.contains("hidden")) {
+    renderHeader();
+    return;
+  }
+  const query = $("profile-search").value.trim().toLowerCase();
+  const rows = state.profiles
+    .map((p, i) => ({file: p.file, i, name: displayName(p.file)}))
+    .filter((r) => !query || r.name.toLowerCase().includes(query) || r.file.toLowerCase().includes(query));
+  $("profile-list").innerHTML = rows.length
+    ? rows.map((r) =>
+        '<button class="opt" role="option" aria-selected="' + (r.file === state.activeFile) + '" data-act="open-profile" data-file="' + esc(r.file) + '">' +
+        "<span>" + esc(r.name) + '</span><span class="hint">' + (r.i + 1) + "</span></button>").join("")
+    : '<p class="hint" style="margin:0;padding:10px">No profile with that name.</p>';
+  $("profile-count").textContent = state.profiles.length + " of " + MAX_PROFILES + " profiles";
+  $("profile-new").disabled = state.profiles.length >= MAX_PROFILES;
+  renderHeader();
 }
 
-async function applyAllSettings() {
-  for (const fields of Object.values(SETTING_FIELDS)) {
-    for (const [key] of fields) {
-      const value = $("s-" + key).value.trim();
-      if (value !== "") await guarded(() => api("/api/settings", {key, value}));
-    }
+function renderSaveStatus() {
+  const box = $("save-status");
+  const dot = box.querySelector(".dot");
+  const text = box.querySelector(".text");
+  box.classList.toggle("error", state.save === "error");
+  box.hidden = state.save === "idle";
+  if (state.save === "pending" || state.save === "saving") {
+    dot.className = "dot busy";
+    text.textContent = "Saving to pad…";
+  } else if (state.save === "saved") {
+    dot.className = "dot ok";
+    text.textContent = "Saved on pad";
+  } else if (state.save === "error") {
+    dot.className = "dot bad";
+    text.textContent = "Couldn't save: " + state.saveError;
   }
-  say("All settings applied");
 }
 
-/* --- icons --------------------------------------------------------- */
+/* --- rendering: the pad ---------------------------------------------- */
 
-async function reloadIcons() {
-  const data = await guarded(() => api("/api/icons"));
-  if (!data) return;
+function buildPad() {
+  const top = $("keys-top");
+  const bottom = $("keys-bottom");
+  const cells = $("oled-cells");
+  for (let i = 0; i < 6; i++) {
+    const key = document.createElement("button");
+    key.className = "key";
+    key.dataset.padKey = i;
+    (i < 3 ? top : bottom).appendChild(key);
 
-  state.icons = data.icons;
-  const list = $("icon-list");
-  list.innerHTML = "";
-
-  for (const name of data.icons) {
-    const item = document.createElement("li");
-    item.textContent = name;
-    item.dataset.name = name;
-    item.addEventListener("click", () => selectIcon(name));
-    list.appendChild(item);
+    // The screen cell over the same key, where preview.py draws it.
+    const cell = document.createElement("button");
+    cell.className = "oled-cell";
+    cell.dataset.padKey = i;
+    cell.style.left = (i % 3) * 43 * 3 + "px";
+    cell.style.top = (13 + Math.floor(i / 3) * 26) * 3 + "px";
+    cells.appendChild(cell);
   }
-
-  if (state.profile) {
-    state.profile.buttons.forEach((button, index) => {
-      const select = $("k-icon-" + index);
-      if (select) fillIconSelect(select, button.icon);
+  for (const element of document.querySelectorAll("[data-pad-key]")) {
+    element.addEventListener("click", () => select({kind: "key", i: +element.dataset.padKey}));
+    element.addEventListener("dragover", (event) => {
+      if (!state.profile) return;
+      event.preventDefault();
+      element.classList.add("drop");
+    });
+    element.addEventListener("dragleave", () => element.classList.remove("drop"));
+    element.addEventListener("drop", (event) => {
+      event.preventDefault();
+      element.classList.remove("drop");
+      const file = event.dataTransfer.files[0];
+      const index = +element.dataset.padKey;
+      state.keyTab = "look";
+      select({kind: "key", i: index});
+      importImage(file, index);
     });
   }
-  say(data.icons.length + " icon(s) in " + data.dir);
-}
+  $("ring").addEventListener("click", () => select({kind: "ring"}));
+  // The two buttons above the wheel do on screen what they do on the pad.
+  $("menu-prev").addEventListener("click", () => goToProfile(-1));
+  $("menu-next").addEventListener("click", () => goToProfile(1));
+  $("knob").addEventListener("click", () => select({kind: "wheel"}));
 
-async function selectIcon(name) {
-  const data = await guarded(() => api("/api/icon?name=" + encodeURIComponent(name)));
-  if (!data) return;
-
-  state.selectedIcon = name;
-  state.pendingIcon = null;
-  for (const item of $("icon-list").children) {
-    item.classList.toggle("selected", item.dataset.name === name);
-  }
-
-  drawMatrix($("icon-canvas"), data.rows, 8);
-  $("icon-name").value = name;
-  $("icon-info").innerHTML = name + "<br>" +
-    Math.round(data.coverage * 100) + "% of pixels lit" +
-    (data.coverage < 0.01
-      ? "<br><strong>This icon is blank</strong> - it will show as an empty cell."
-      : "");
-}
-
-async function convertIcon() {
-  const file = $("icon-file").files[0];
-  if (!file) return;
-
-  const buffer = await file.arrayBuffer();
-  let binary = "";
-  const bytes = new Uint8Array(buffer);
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-
-  const data = await guarded(() => api("/api/icon/convert", {
-    image: btoa(binary),
-    mode: $("icon-mode").value,
-    threshold: parseInt($("icon-threshold").value, 10),
-  }));
-  if (!data) return;
-
-  state.pendingIcon = data.data;
-  drawMatrix($("icon-canvas"), data.rows, 8);
-  $("icon-info").innerHTML = file.name + "<br>read as: <strong>" + data.mode + "</strong><br>" +
-    Math.round(data.coverage * 100) + "% of pixels lit" +
-    (data.coverage < 0.01
-      ? "<br><strong>Nothing is lit</strong> - try another interpretation or threshold."
-      : "");
-
-  if (!$("icon-name").value || state.icons.includes($("icon-name").value)) {
-    $("icon-name").value = file.name.replace(/\.[^.]+$/, "") + ".bin";
+  const dots = $("ring-dots");
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+    const dot = document.createElement("span");
+    dot.style.left = (150 + 135 * Math.cos(a) - 5).toFixed(1) + "px";
+    dot.style.top = (150 + 135 * Math.sin(a) - 5).toFixed(1) + "px";
+    dots.appendChild(dot);
   }
 }
 
-async function uploadIcon() {
-  if (!state.pendingIcon) { say("Choose an image to convert first.", true); return; }
-  const name = $("icon-name").value.trim();
-  if (!name) { say("Give the icon a file name.", true); return; }
+function renderPad() {
+  const p = state.profile;
+  $("device").classList.toggle("off", !p);
+  const sel = state.sel || {};
+  for (const element of document.querySelectorAll("[data-pad-key]")) {
+    const i = +element.dataset.padKey;
+    element.classList.toggle("on", !!p && sel.kind === "key" && sel.i === i);
+    const first = p ? p.buttons[i].steps[0] : null;
+    element.setAttribute("aria-label", "Key " + (i + 1) + (first ? ": " + describe(first.action) : ""));
+    element.dataset.tip = "Key " + (i + 1);
+  }
+  $("ring").classList.toggle("on", !!p && sel.kind === "ring");
+  $("knob").classList.toggle("on", !!p && sel.kind === "wheel");
 
-  const data = await guarded(() => api("/api/icon/upload", {name, data: state.pendingIcon}));
-  if (!data) return;
+  // Light ring
+  const led = effectiveLed();
+  const dots = $("ring-dots");
+  dots.className = "ring-dots" + (p && led.mode === "breath" ? " anim-breath" : p && led.mode === "rainbow" ? " anim-spin" : "");
+  const level = led.brightness / 255;
+  [...dots.children].forEach((dot, i) => {
+    let colour = led.primary;
+    let opacity = 0.25 + 0.75 * level;
+    if (!p || led.mode === "off") { colour = "#2b2f34"; opacity = 1; }
+    else if (led.mode === "rainbow") colour = "hsl(" + i * 15 + ",90%,58%)";
+    else if (led.mode === "bands") colour = i < 12 ? led.primary : led.secondary;
+    else if (led.mode === "halo") opacity *= 0.25 + 0.75 * Math.abs(Math.cos((i / 24) * Math.PI));
+    else if (led.mode === "reactive") opacity *= (i <= 2 || i >= 22) ? 1 : 0.2;
+    dot.style.background = colour;
+    dot.style.opacity = opacity.toFixed(2);
+    dot.style.boxShadow = colour === "#2b2f34" ? "none" : "0 0 10px 2px " + colour;
+  });
 
-  say("Uploaded " + data.name);
-  await reloadIcons();
-  schedulePreview();
+  // Wheel: one tick per detent when it clicks
+  const ticks = $("knob-ticks");
+  const clicky = p && p.wheel === "clicky";
+  const count = clicky ? Math.min(effectiveDetents(), 60) : 0;
+  if (ticks.childElementCount !== count) {
+    ticks.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const tick = document.createElement("span");
+      tick.style.transform = "rotate(" + (i * 360 / count).toFixed(2) + "deg)";
+      ticks.appendChild(tick);
+    }
+  }
+  $("knob").classList.toggle("idle", !!p && p.wheel === "off");
 }
 
-/* --- monitor ------------------------------------------------------- */
+function effectiveDetents() {
+  const p = state.profile || {};
+  return parseInt(p.detents, 10) || parseInt(state.settings.haptic_detents, 10) || 24;
+}
+
+function effectiveStrength() {
+  const p = state.profile || {};
+  return parseFloat(p.strength) || parseFloat(state.settings.haptic_strength) || 1;
+}
+
+function select(sel) {
+  if (!state.profile) return;
+  state.sel = sel;
+  state.rec = null;
+  state.rawEdit = null;
+  state.specialOpen = false;
+  state.iconQuery = "";
+  if (sel.kind === "key") state.iconPage = pageOfIcon(state.profile.buttons[sel.i].icon);
+  renderPad();
+  renderPanel();
+}
+
+/* --- rendering: the side panel --------------------------------------- */
+
+function renderPanel() {
+  const panel = $("panel");
+  let html;
+  if (!state.connected) {
+    html = '<div class="empty"><div class="title">' + (state.connecting ? "Connecting…" : "Plug in your HapticPad") + "</div>" +
+      '<p class="hint">It connects by itself as soon as it is found. Nothing to choose.</p>' +
+      '<button class="btn quiet" data-act="open-conn">Choose a port yourself</button></div>';
+  } else if (state.loading) {
+    html = '<div class="empty"><div class="title">Reading your pad…</div></div>';
+  } else if (!state.profile) {
+    html = '<div class="empty"><div class="title">No profiles on the pad yet</div>' +
+      '<p class="hint">A profile is one set of keys, wheel and lighting. Make one to get started.</p>' +
+      '<button class="btn" data-act="new-profile">+ New profile</button></div>';
+  } else if (!state.sel) {
+    html = '<div class="empty"><div class="title">Pick something on the pad</div>' +
+      '<p class="hint">Each part has its own settings.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+      '<button class="btn" data-act="pick-key" data-i="0">Keys</button>' +
+      '<button class="btn" data-act="pick-wheel">Wheel</button>' +
+      '<button class="btn" data-act="pick-ring">Light ring</button></div></div>';
+  } else if (state.sel.kind === "key") {
+    html = keyPanel(state.sel.i);
+  } else if (state.sel.kind === "wheel") {
+    html = wheelPanel();
+  } else {
+    html = ringPanel();
+  }
+  // Redrawing the panel would otherwise throw away the macro list's scroll.
+  const oldList = panel.querySelector(".steps");
+  const oldScroll = oldList ? oldList.scrollTop : 0;
+  panel.innerHTML = html;
+  const list = panel.querySelector(".steps");
+  if (list) list.scrollTop = state.stepsToEnd ? list.scrollHeight : oldScroll;
+  state.stepsToEnd = false;
+  if (state.sel && state.sel.kind === "key" && state.profile) renderIconArea();
+
+  const focus = panel.querySelector(".rec, [data-field=raw]");
+  if (focus) focus.focus();
+}
+
+function recordInput(id, label) {
+  return '<input class="rec" data-rec="' + id + '" placeholder="Press a shortcut now… (click away to cancel)" aria-label="' + esc(label) + '">';
+}
+
+function captureButton(action, act, attrs, label) {
+  return '<button class="capture" data-act="' + act + '" ' + attrs + ' aria-label="' + esc(label + ": " + describe(action) + ". Click to record a new shortcut.") + '">' +
+    (capsHtml(action) || '<span class="hint">Click, then press a shortcut</span>') +
+    '<span class="chg">Change</span></button>';
+}
+
+function keyPanel(i) {
+  const button = state.profile.buttons[i];
+  const max = (state.vocab && state.vocab.max_steps) || 8;
+  const tabs = [["action", "Action"], ["look", "Icon & label"]];
+  const head = '<div class="panel-head"><h2>Key ' + (i + 1) + '</h2><button class="btn" data-act="try-key">' + ICON_PLAY + " Try it</button></div>" +
+    '<div class="seg key-tabs" role="tablist" aria-label="Key settings">' + tabs.map(([id, name]) =>
+      '<button role="tab" data-act="key-tab" data-tab="' + id + '" aria-selected="' + (state.keyTab === id) + '" aria-pressed="' + (state.keyTab === id) + '">' + name + "</button>").join("") + "</div>";
+
+  if (state.keyTab === "look") {
+    return head +
+      '<div class="section first"><div class="label"><span>Icon</span>' +
+      '<input class="field" type="search" data-field="icon-search" placeholder="Search" aria-label="Search icons" value="' + esc(state.iconQuery) +
+      '" style="width:160px;height:34px;font-weight:400"></div><div id="icon-area"></div>' +
+      '<p class="hint" style="margin:8px 0 0">Icons from Pixelarticons, drawn on the same 24×24 grid as the screen. You can also drop any image onto a key.</p></div>' +
+      '<div class="section"><label class="label" style="display:block">Label <span class="hint" style="font-weight:400">· optional, shown under the icon or on its own</span>' +
+      '<input class="field" data-field="label" maxlength="' + LABEL_MAX + '" value="' + esc(button.label) + '" placeholder="e.g. Save" style="margin-top:10px;font-weight:400"></label></div>';
+  }
+
+  // One compact row per step, with the wait after it inline, so five steps
+  // fit without scrolling; more than that scroll inside the list.
+  const steps = button.steps.map((step, j) => {
+    let main;
+    if (state.rec === "k" + j) {
+      main = recordInput("k" + j, "Press the shortcut for step " + (j + 1));
+    } else if (state.rawEdit === j) {
+      main = '<input class="field step-field" data-field="raw" data-j="' + j + '" value="' + esc(step.action) +
+             '" placeholder="e.g. CTRL+SHIFT+F12" aria-label="Shortcut by name">';
+    } else if (/^TEXT:/i.test(step.action)) {
+      main = '<label class="step-text"><span class="hint">Types</span><input class="field" data-field="text" data-j="' + j +
+             '" value="' + esc(step.action.slice(5)) + '" placeholder="text to type"></label>';
+    } else {
+      main = '<button class="capture" data-act="record" data-j="' + j + '" title="Click, then press a new shortcut" aria-label="' +
+             esc("Step " + (j + 1) + ": " + describe(step.action) + ". Click to record a new shortcut.") + '">' +
+             (capsHtml(step.action) || '<span class="hint">Click, then press a shortcut</span>') + "</button>";
+    }
+    const wait = j < button.steps.length - 1
+      ? '<label class="wait" title="Wait after this step"><span class="hint">then</span><input class="field" type="number" min="0" max="60000" step="50" data-field="delay" data-j="' + j +
+        '" value="' + (step.delay || 0) + '" aria-label="Wait after step ' + (j + 1) + ', in milliseconds"><span class="hint">ms</span></label>'
+      : '<span class="wait" aria-hidden="true"></span>';
+    const remove = button.steps.length > 1
+      ? '<button class="btn quiet icon step-remove" data-act="remove-step" data-j="' + j + '" aria-label="Remove step ' + (j + 1) + '">' + ICON_X + "</button>"
+      : "";
+    return '<div class="step-row"><span class="step-num" aria-hidden="true">' + (j + 1) + "</span>" + main + wait + remove + "</div>";
+  }).join("");
+
+  const specials = state.specialOpen
+    ? '<div class="pop specials">' + SPECIALS.map((code) =>
+        '<button class="btn" data-act="special" data-code="' + code + '">' +
+        esc(code === "TEXT:" ? "Type some text" : code === "BY_NAME" ? "Type a shortcut by name" : PRETTY[code]) + "</button>").join("") + "</div>"
+    : "";
+
+  return head +
+    '<div class="section first"><div class="label"><span>When pressed</span>' +
+    (button.steps.length > 1 ? '<span class="hint" style="font-weight:400">' + button.steps.length + " of " + max + " steps</span>" : "") +
+    '</div><div class="steps">' + steps + "</div>" +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;position:relative">' +
+    '<button class="btn" data-act="add-step"' + (button.steps.length >= max ? " disabled" : "") + ">+ Add a step</button>" +
+    '<button class="btn quiet" data-act="toggle-special" aria-expanded="' + state.specialOpen + '">Media, mouse or text…</button>' +
+    specials + "</div></div>";
+}
+
+function pageOfIcon(id) {
+  if (!id) return 0;
+  const index = iconEntries().findIndex((e) => e.id === id);
+  return index >= 0 ? Math.floor(index / ICON_PAGE) : 0;
+}
+
+/* Only the grid and pager are redrawn, so the search box keeps its focus. */
+function renderIconArea() {
+  const area = $("icon-area");
+  if (!area || !state.profile || !state.sel || state.sel.kind !== "key") return;
+  const current = state.profile.buttons[state.sel.i].icon || "";
+  const query = state.iconQuery.trim().toLowerCase();
+  const entries = iconEntries();
+  const matches = entries.filter((e) => !query || e.label.toLowerCase().includes(query) || e.id.toLowerCase().includes(query));
+  const pages = Math.max(1, Math.ceil(matches.length / ICON_PAGE));
+  const page = Math.min(state.iconPage, pages - 1);
+  const shown = matches.slice(page * ICON_PAGE, (page + 1) * ICON_PAGE);
+
+  const tile = (id, label, d, extra) =>
+    '<button class="itile' + (extra || "") + '" data-act="icon" data-id="' + esc(id) + '" aria-pressed="' + (current === id) +
+    '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg></button>';
+
+  const grid = '<button class="itile up" data-act="icon-upload" aria-label="Use your own image" title="Use your own image">' + ICON_UPLOAD + "</button>" +
+    tile("", "No icon", NONE_D) +
+    shown.map((e) => tile(e.id, e.label, e.d)).join("");
+
+  let status;
+  if (!state.libNames.length && !state.cardNames.length) status = "Loading icons…";
+  else if (query) status = matches.length + " of " + entries.length + " icons match";
+  else status = entries.length + " icons";
+  if (current && !entries.some((e) => e.id === current)) status = "This key's icon “" + current + "” isn't on the pad";
+
+  area.innerHTML = '<div class="icon-grid">' + grid + "</div>" +
+    '<div class="pager hint"><span>' + esc(status) + "</span>" +
+    (pages > 1
+      ? '<div class="pager-nav"><button class="btn quiet icon" data-act="icon-page" data-step="-1" aria-label="Previous page of icons"' + (page === 0 ? " disabled" : "") + ">" + ICON_PREV + "</button>" +
+        '<span aria-live="polite">' + (page + 1) + " of " + pages + "</span>" +
+        '<button class="btn quiet icon" data-act="icon-page" data-step="1" aria-label="Next page of icons"' + (page >= pages - 1 ? " disabled" : "") + ">" + ICON_NEXT + "</button></div>"
+      : "") + "</div>";
+}
+
+function wheelPanel() {
+  const p = state.profile;
+  const funcs = (state.vocab && state.vocab.wheel_funcs) || [];
+  const tiles = funcs.map((f) => {
+    const [name, sub] = WHEEL_FUNC_TEXT[f.name] || [f.name, f.help];
+    return '<button class="tile' + (f.name === "custom" ? " wide" : "") + '" data-act="func" data-name="' + esc(f.name) +
+      '" aria-pressed="' + (p.wheel_func === f.name) + '">' + esc(name) + "<small>" + esc(sub) + "</small></button>";
+  }).join("");
+
+  let directions;
+  if (p.wheel_func === "custom") {
+    directions = '<div class="stack" style="margin-top:14px">' + [["cw", "Clockwise", p.wheel_cw], ["ccw", "Anticlockwise", p.wheel_ccw]].map(([dir, title, action]) =>
+      '<div class="dir-row"><span class="hint">' + title + "</span>" +
+      (state.rec === dir ? recordInput(dir, "Press the shortcut for turning " + title.toLowerCase())
+                         : captureButton(action, "record-dir", 'data-dir="' + dir + '"', title)) + "</div>").join("") + "</div>";
+  } else {
+    const preset = presetFor(p.wheel_func);
+    const cw = p.wheel_cw || preset.cw;
+    const ccw = p.wheel_ccw || preset.ccw;
+    directions = cw || ccw
+      ? '<div class="hint" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px">Clockwise ' + capsHtml(cw) +
+        " · anticlockwise " + capsHtml(ccw) + "</div>" : "";
+  }
+
+  const feel = FEELS.find((f) => f[0] === p.wheel) || FEELS[2];
+  const strengthDefault = !p.strength;
+  const clicky = p.wheel === "clicky"
+    ? '<div class="stack" style="gap:18px;margin-top:18px">' +
+      '<label style="display:block"><span class="row" style="min-height:0;margin-bottom:6px"><span style="font-weight:500">Clicks per turn</span>' +
+      '<span class="hint" id="detents-out">' + effectiveDetents() + "</span></span>" +
+      '<input type="range" min="2" max="100" step="1" value="' + effectiveDetents() + '" data-field="detents">' +
+      '<span class="ends"><span>Few, chunky</span><span>Many, fine</span></span></label>' +
+      '<div><div class="row" style="min-height:0;margin-bottom:6px"><span style="font-weight:500">Click strength</span>' +
+      '<span class="hint" style="display:flex;align-items:center;gap:8px">Pad default ' +
+      '<button class="switch" role="switch" aria-checked="' + strengthDefault + '" aria-label="Use the pad\'s default strength" data-act="strength-default"></button></span></div>' +
+      (strengthDefault ? "" :
+        '<input type="range" min="0.2" max="5" step="0.1" value="' + effectiveStrength() + '" data-field="strength" aria-label="Click strength">' +
+        '<span class="ends"><span>Gentle</span><span>Firm</span></span>') + "</div></div>"
+    : "";
+
+  return '<h2>Wheel</h2>' +
+    '<div class="section first"><div class="label">Turning does</div><div class="tiles">' + tiles + "</div>" + directions +
+    "</div>" +
+    '<div class="section"><div class="label">Feel</div><div class="seg" role="group" aria-label="Wheel feel">' +
+    FEELS.map(([mode, name]) => '<button data-act="feel" data-mode="' + mode + '" aria-pressed="' + (p.wheel === mode) + '">' + name + "</button>").join("") +
+    '</div><p class="hint" style="margin:10px 0 0">' + feel[2] + "</p>" + clicky +
+    '<p class="hint" style="margin:18px 0 0">Changes reach the wheel a moment after you make them, so you can feel them before you move on.</p></div>';
+}
+
+function effectSwatch(mode, led) {
+  if (mode === "off") return "background:var(--s2)";
+  if (mode === "rainbow") return "background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";
+  if (mode === "bands") return "background:linear-gradient(90deg," + led.primary + " 50%," + led.secondary + " 50%)";
+  if (mode === "halo") return "background:radial-gradient(circle,transparent 40%," + led.primary + " 70%)";
+  if (mode === "breath") return "background:radial-gradient(circle," + led.primary + ",transparent 75%)";
+  if (mode === "reactive") return "background:conic-gradient(" + led.primary + " 0 25%,var(--s2) 25%)";
+  return "background:" + led.primary;
+}
+
+function colourPicker(act, which, current) {
+  return '<div class="swatches">' + COLOURS.map(([hex, name]) =>
+    '<button class="swatch" style="background:' + hex + '" data-act="' + act + '" data-which="' + which + '" data-hex="' + hex +
+    '" aria-pressed="' + (current === hex) + '" aria-label="' + name + '"></button>').join("") +
+    '<input class="colour-other" type="color" data-colour="' + which + '" value="' + current.toLowerCase() +
+    '" aria-label="Another colour" title="Another colour"></div>';
+}
+
+function ringPanel() {
+  const p = state.profile;
+  const usingPad = usesPadLighting(p);
+  const led = effectiveLed();
+  let body;
+  if (usingPad) {
+    body = '<p class="hint" style="margin:8px 0 0">This profile follows the lighting in ' +
+      '<button class="btn quiet small" style="padding:0 4px;color:var(--accent)" data-act="open-drawer">Pad settings</button>. Turn the switch off to give it its own.</p>';
+  } else {
+    const modes = ((state.vocab && state.vocab.led_modes) || []).map((m) => m.name).filter((m) => m !== "profile");
+    body = '<div class="section"><div class="label">Effect</div><div class="tiles">' +
+      modes.map((mode) => '<button class="tile inline" data-act="effect" data-mode="' + mode + '" aria-pressed="' + (led.mode === mode) + '">' +
+        '<span class="sw" style="' + effectSwatch(mode, led) + '"></span>' + esc(EFFECT_TEXT[mode] || mode) + "</button>").join("") + "</div></div>" +
+      (["off", "rainbow"].includes(led.mode) ? "" :
+        '<div class="section"><div class="label">' + (led.mode === "bands" ? "First colour" : "Colour") + "</div>" +
+        colourPicker("colour", "led_primary", led.primary) + "</div>") +
+      (led.mode === "bands"
+        ? '<div class="section"><div class="label">Second colour</div>' + colourPicker("colour", "led_secondary", led.secondary) + "</div>" : "") +
+      (led.mode === "off" ? "" :
+        '<div class="section"><label style="display:block"><span class="row" style="min-height:0;margin-bottom:6px">' +
+        '<span style="font-weight:600;font-size:13px">Brightness</span><span class="hint" id="brightness-out">' + Math.round(led.brightness / 2.55) + "%</span></span>" +
+        '<input type="range" min="5" max="255" value="' + led.brightness + '" data-field="led_brightness"></label></div>');
+  }
+  return '<h2>Light ring</h2><div class="row" style="margin-top:12px"><span>Use the pad\'s default lighting</span>' +
+    '<button class="switch" role="switch" aria-checked="' + usingPad + '" aria-label="Use the pad\'s default lighting" data-act="ring-default"></button></div>' + body;
+}
+
+/* --- rendering: settings drawer -------------------------------------- */
+
+function renderDrawer() {
+  const s = state.settings;
+  const slider = (key, min, max, step, value, out) =>
+    '<input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + value + '" data-setting="' + key + '"' +
+    (out ? ' data-out="' + out + '"' : "") + ">";
+  const toggle = (key, label) =>
+    '<div class="row"><span>' + label + '</span><button class="switch" role="switch" aria-checked="' + (s[key] === "1") +
+    '" aria-label="' + esc(label) + '" data-act="setting-toggle" data-skey="' + key + '"></button></div>';
+
+  const saver = parseInt(s.screensaver_sec, 10) || 0;
+  const saverOptions = SAVER_OPTIONS.slice();
+  if (!saverOptions.some(([v]) => v === saver)) saverOptions.push([saver, "After " + saver + " s"]);
+  const ledMode = s.led_mode || "rainbow";
+  const primary = normaliseColour(s.led_primary) || "#00FF00";
+  const secondary = normaliseColour(s.led_secondary) || "#0000FF";
+  const modes = ((state.vocab && state.vocab.led_modes) || []).map((m) => m.name);
+  const level = String(s.log_level || "info");
+
+  $("drawer-body").innerHTML =
+    '<div class="panel-head"><h2>Pad settings</h2><button class="btn quiet icon" data-act="close-drawer" aria-label="Close settings">' + ICON_CLOSE + "</button></div>" +
+    '<p class="hint" style="margin:6px 0 0">These apply to every profile, unless a profile sets its own.</p>' +
+
+    '<div class="section"><div class="label">Screen</div>' +
+    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +
+    '<span class="hint" id="out-contrast">' + Math.round((parseInt(s.contrast, 10) || 0) / 2.55) + "%</span></span>" +
+    slider("contrast", 0, 255, 1, parseInt(s.contrast, 10) || 0, "out-contrast") + "</label>" +
+    '<label class="row"><span>Turn off when idle</span><select class="field" style="width:150px" data-setting="screensaver_sec">' +
+    saverOptions.map(([v, t]) => '<option value="' + v + '"' + (v === saver ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label>" +
+    toggle("display_flip", "Turn screen upside down") +
+    '<label class="row"><span>Screen colour in this drawing</span><select class="field" style="width:120px" data-local="screenColour">' +
+    Object.entries(SCREEN_COLOURS).map(([id, [, name]]) => '<option value="' + id + '"' + (id === state.screenColour ? " selected" : "") + ">" + name + "</option>").join("") +
+    "</select></label>" + "</div>" +
+
+    '<div class="section"><div class="label">Wheel</div>' +
+    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Default clicks per turn</span>' +
+    '<span class="hint" id="out-detents">' + (parseInt(s.haptic_detents, 10) || 24) + "</span></span>" +
+    slider("haptic_detents", 2, 100, 1, parseInt(s.haptic_detents, 10) || 24, "out-detents") + "</label>" +
+    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Default click strength</span></span>' +
+    slider("haptic_strength", 0.2, 5, 0.1, parseFloat(s.haptic_strength) || 1) +
+    '<span class="ends"><span>Gentle</span><span>Firm</span></span></label>' +
+    toggle("encoder_invert", "Reverse direction") + "</div>" +
+
+    '<div class="section"><div class="label">Default lighting</div>' +
+    '<label class="row"><span>Effect</span><select class="field" style="width:190px" data-setting="led_mode">' +
+    modes.map((m) => '<option value="' + m + '"' + (m === ledMode ? " selected" : "") + ">" + esc(EFFECT_TEXT[m] || m) + "</option>").join("") + "</select></label>" +
+    (["off", "rainbow"].includes(ledMode) ? "" : '<div style="margin:10px 0">' + colourPicker("dev-colour", "led_primary", primary) + "</div>") +
+    (ledMode === "bands" ? '<div class="hint" style="margin-top:6px">Second colour</div><div style="margin:8px 0 10px">' + colourPicker("dev-colour", "led_secondary", secondary) + "</div>" : "") +
+    '<label style="display:block"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +
+    '<span class="hint" id="out-led">' + Math.round((parseInt(s.led_brightness, 10) || 0) / 2.55) + "%</span></span>" +
+    slider("led_brightness", 0, 255, 1, parseInt(s.led_brightness, 10) || 0, "out-led") + "</label></div>" +
+
+    '<div class="section"><button class="btn quiet" style="padding:0 6px" data-act="toggle-advanced" aria-expanded="' + state.advanced + '">' +
+    '<svg class="chev' + (state.advanced ? " open" : "") + '" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> Advanced</button>' +
+    (state.advanced
+      ? '<div class="stack" style="margin-top:12px">' +
+        '<label class="row"><span>Device log detail</span><select class="field" style="width:150px" data-setting="log_level">' +
+        ["error", "warn", "info", "debug"].map((l) => '<option value="' + l + '"' + (l === level ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
+        '<button class="btn" data-act="open-diag">Live diagnostics and log</button>' +
+        '<button class="btn" data-act="show-tips"' + (state.tipsDismissed ? "" : " disabled") + ">Show the tips again</button>" +
+        '<button class="btn" data-act="reboot">Restart the pad</button>' +
+        '<button class="btn danger" data-act="bootsel">Firmware update mode</button>' +
+        '<p class="hint" style="margin:4px 0 0">' + esc(state.greeting) + " · <code>" + esc(state.device) + "</code></p></div>"
+      : "") + "</div>";
+}
+
+/* --- diagnostics ----------------------------------------------------- */
 
 function buildStatusTable() {
-  const table = $("status-table");
-  table.innerHTML = "";
-  for (const [key, label] of STATUS_FIELDS) {
-    const row = document.createElement("tr");
-    row.innerHTML = `<td>${label}</td><td id="st-${key}">-</td>`;
-    table.appendChild(row);
-  }
+  $("status-table").innerHTML = STATUS_FIELDS.map(([key, label]) =>
+    "<tr><td>" + esc(label) + '</td><td id="st-' + key + '">–</td></tr>').join("");
 }
 
 function appendLog(line) {
   const log = $("log");
-  log.textContent += line.replace(/\s+$/, "") + "\n";
-  if (log.textContent.length > 200000) {
-    log.textContent = log.textContent.slice(-120000);
-  }
+  log.textContent += String(line).replace(/\s+$/, "") + "\n";
+  if (log.textContent.length > 200000) log.textContent = log.textContent.slice(-120000);
   log.scrollTop = log.scrollHeight;
-}
-
-async function poll() {
-  if (state.connected) {
-    const monitorVisible = $("panel-monitor").classList.contains("active");
-    try {
-      const data = await api(monitorVisible ? "/api/status" : "/api/logs");
-      (data.logs || []).forEach(appendLog);
-      if (data.status) {
-        for (const [key] of STATUS_FIELDS) {
-          const cell = $("st-" + key);
-          if (cell) cell.textContent = data.status[key] !== undefined ? data.status[key] : "-";
-        }
-      }
-    } catch (err) {
-      appendLog("! link lost: " + err.message);
-      setConnected(false, "");
-    }
-  }
-  setTimeout(poll, 700);
-}
-
-/* --- wiring -------------------------------------------------------- */
-
-function switchTab(name) {
-  for (const tab of document.querySelectorAll(".tab")) {
-    tab.classList.toggle("active", tab.dataset.tab === name);
-  }
-  for (const panel of document.querySelectorAll(".panel")) {
-    panel.classList.toggle("active", panel.id === "panel-" + name);
-  }
-}
-
-async function init() {
-  state.vocabulary = await api("/api/vocabulary");
-
-  for (const mode of state.vocabulary.wheel_modes) {
-    $("p-wheel").add(new Option(mode, mode));
-  }
-  for (const entry of state.vocabulary.wheel_funcs) {
-    $("p-wheel-func").add(new Option(entry.name, entry.name));
-  }
-  $("p-led-mode").add(new Option("(follow device setting)", ""));
-  for (const entry of state.vocabulary.led_modes) {
-    $("p-led-mode").add(new Option(entry.name, entry.name));
-  }
-  for (const mode of state.vocabulary.icon_modes) {
-    $("icon-mode").add(new Option(mode, mode));
-  }
-  for (const [name] of ACTION_CATALOGUE) {
-    $("step-category").add(new Option(name, name));
-  }
-
-  buildSettingsForm();
-  buildStatusTable();
-  refreshActionChoices();
-
-  document.querySelectorAll(".tab").forEach(tab =>
-    tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
-
-  $("btn-refresh-ports").addEventListener("click", refreshPorts);
-  $("btn-connect").addEventListener("click", toggleConnection);
-
-  ["p-name", "p-filename"].forEach(id =>
-    $(id).addEventListener("input", schedulePreview));
-  for (const field of ["p-led-primary", "p-led-secondary"]) {
-    $(field).addEventListener("input", () => { syncColourPickers(); updateLedRing(); });
-    $(field + "-picker").addEventListener("input", () => {
-      $(field).value = $(field + "-picker").value.toUpperCase();
-      updateLedRing();
-    });
-  }
-  $("p-led-mode").addEventListener("change", updateLedRing);
-  $("p-led-brightness").addEventListener("input", updateLedRing);
-
-  // "Clear" means "say nothing and follow the device setting", which is not
-  // something a colour picker can express on its own.
-  document.querySelectorAll("[data-clear]").forEach(button =>
-    button.addEventListener("click", (e) => {
-      e.preventDefault();
-      $(button.dataset.clear).value = "";
-      updateLedRing();
-    }));
-
-  $("p-wheel-func").addEventListener("change", updateWheelHelp);
-
-  document.querySelectorAll("[data-test]").forEach(button =>
-    button.addEventListener("click", (e) => {
-      e.preventDefault();
-      const value = $(button.dataset.test).value.trim();
-      if (value) guarded(() => api("/api/test", {action: value}), "Sent " + value);
-    }));
-
-  $("btn-profile-reload").addEventListener("click", reloadProfiles);
-  $("btn-profile-save").addEventListener("click", () => saveProfile(false));
-  $("btn-profile-save-activate").addEventListener("click", () => saveProfile(true));
-
-  $("btn-profile-activate").addEventListener("click", () => {
-    if (!state.selectedProfile) return;
-    guarded(() => api("/api/profile/activate", {file: state.selectedProfile}),
-            "Activated " + state.selectedProfile).then(reloadProfiles);
-  });
-
-  $("btn-profile-delete").addEventListener("click", async () => {
-    if (!state.selectedProfile) return;
-    if (!confirm("Delete " + state.selectedProfile + " from the card?")) return;
-    await guarded(() => api("/api/profile/delete", {file: state.selectedProfile}),
-                  "Deleted " + state.selectedProfile);
-    state.selectedProfile = null;
-    await reloadProfiles();
-  });
-
-  $("btn-profile-new").addEventListener("click", () => {
-    state.profile = {
-      filename: "new.txt", name: "New profile",
-      led_mode: "", led_primary: "", led_secondary: "", led_brightness: "",
-      wheel: "clicky", wheel_func: "scroll", detents: "", strength: "",
-      wheel_cw: "", wheel_ccw: "", extra: [],
-      buttons: Array.from({length: state.vocabulary.buttons}, (_, i) =>
-        ({label: "Key" + (i + 1), icon: "", action: "", steps: []})),
-    };
-    profileToForm();
-    say("New profile - set a file name, then Save to pad");
-  });
-
-  $("btn-profile-copy").addEventListener("click", () => {
-    if (!state.profile) return;
-    formToProfile();
-    const base = (state.profile.filename || "profile").replace(/\.[^.]+$/, "");
-    $("p-filename").value = base + "_copy.txt";
-    say("Duplicated - Save to pad to write it");
-  });
-
-  $("btn-settings-read").addEventListener("click", readSettings);
-  $("btn-settings-apply").addEventListener("click", applyAllSettings);
-  $("btn-settings-save").addEventListener("click", () =>
-    guarded(() => api("/api/settings/save", {}), "Settings written to the card"));
-
-  $("btn-reboot").addEventListener("click", async () => {
-    if (!confirm("Restart the pad?")) return;
-    await guarded(() => api("/api/reboot", {}), "Restarting");
-    setConnected(false, "");
-  });
-
-  $("btn-bootsel").addEventListener("click", async () => {
-    if (!confirm("Put the pad into firmware update mode?\n\n" +
-                 "It will disconnect and appear as a drive called RPI-RP2.")) return;
-    await guarded(() => api("/api/bootsel", {}), "Bootloader");
-    setConnected(false, "");
-  });
-
-  $("btn-icons-reload").addEventListener("click", reloadIcons);
-  $("icon-file").addEventListener("change", convertIcon);
-  $("icon-mode").addEventListener("change", convertIcon);
-  $("icon-threshold").addEventListener("input", () => {
-    $("icon-threshold-value").textContent = $("icon-threshold").value;
-  });
-  $("icon-threshold").addEventListener("change", convertIcon);
-  $("btn-icon-upload").addEventListener("click", uploadIcon);
-  $("btn-icon-delete").addEventListener("click", async () => {
-    if (!state.selectedIcon) return;
-    if (!confirm("Delete " + state.selectedIcon + " from the card?")) return;
-    await guarded(() => api("/api/icon/delete", {name: state.selectedIcon}),
-                  "Deleted " + state.selectedIcon);
-    state.selectedIcon = null;
-    await reloadIcons();
-  });
-
-  $("step-category").addEventListener("change", refreshActionChoices);
-  $("btn-step-add").addEventListener("click", () => addStepRow($("step-action").value, 0));
-  $("btn-step-ok").addEventListener("click", () => closeStepEditor(true));
-  $("btn-step-cancel").addEventListener("click", () => closeStepEditor(false));
-  $("modal").addEventListener("click", (e) => {
-    if (e.target.id === "modal") closeStepEditor(false);
-  });
-
-  $("btn-log-clear").addEventListener("click", () => { $("log").textContent = ""; });
-  $("btn-raw-send").addEventListener("click", sendRaw);
-  $("raw-command").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") sendRaw();
-  });
-
-  $("icon-threshold-value").textContent = $("icon-threshold").value;
-
-  await refreshPorts();
-  poll();
-}
-
-function refreshActionChoices() {
-  const name = $("step-category").value || ACTION_CATALOGUE[0][0];
-  const entry = ACTION_CATALOGUE.find(([label]) => label === name);
-  const select = $("step-action");
-  select.innerHTML = "";
-  for (const action of entry[1]) select.add(new Option(action, action));
 }
 
 async function sendRaw() {
   const input = $("raw-command");
   const command = input.value.trim();
   if (!command) return;
-
   appendLog("> " + command);
   const data = await guarded(() => api("/api/raw", {command}));
   if (!data) return;
-
-  (data.data || []).forEach(line => appendLog("  " + line));
+  (data.data || []).forEach((line) => appendLog("  " + line));
   appendLog((data.ok ? "OK " : "ERR ") + data.message);
   input.value = "";
 }
 
-init().catch(err => say("Startup failed: " + err.message, true));
+/* --- menus ----------------------------------------------------------- */
+
+function toggleMenu(menuId, buttonId, open) {
+  const menu = $(menuId);
+  const show = open === undefined ? menu.classList.contains("hidden") : open;
+  closeMenus();
+  menu.classList.toggle("hidden", !show);
+  if (buttonId) $(buttonId).setAttribute("aria-expanded", String(show));
+}
+
+function closeMenus() {
+  for (const [menu, button] of [["profile-menu", "profile-button"], ["conn-menu", "conn-button"], ["profile-more-menu", "profile-more"]]) {
+    $(menu).classList.add("hidden");
+    $(button).setAttribute("aria-expanded", "false");
+  }
+}
+
+/* --- events ---------------------------------------------------------- */
+
+const ACTIONS = {
+  "open-profile": (el) => { closeMenus(); openProfile(el.dataset.file, true); },
+  "new-profile": () => newProfile(null),
+  "connect": (el) => { closeMenus(); connect(el.dataset.port, false); },
+  "disconnect": () => { closeMenus(); disconnect(); },
+  "open-conn": () => { toggleMenu("conn-menu", "conn-button", true); renderConn(); },
+  "pick-key": (el) => select({kind: "key", i: +el.dataset.i}),
+  "pick-wheel": () => select({kind: "wheel"}),
+  "pick-ring": () => select({kind: "ring"}),
+
+  "try-key": () => tryKey(state.sel.i),
+  "key-tab": (el) => { state.keyTab = el.dataset.tab; state.rec = null; state.rawEdit = null; state.specialOpen = false; renderPanel(); },
+  "record": (el) => { state.rec = "k" + el.dataset.j; state.rawEdit = null; state.specialOpen = false; renderPanel(); },
+  "record-dir": (el) => { state.rec = el.dataset.dir; renderPanel(); },
+  "remove-step": (el) => edit((p) => { p.buttons[state.sel.i].steps.splice(+el.dataset.j, 1); }),
+  "add-step": () => {
+    const steps = state.profile.buttons[state.sel.i].steps;
+    edit((p) => {
+      const list = p.buttons[state.sel.i].steps;
+      list[list.length - 1].delay = list[list.length - 1].delay || 100;
+      list.push({action: "", delay: 0});
+    }, {panel: false});
+    state.rec = "k" + (steps.length - 1);
+    state.specialOpen = false;
+    state.stepsToEnd = true;
+    renderPanel();
+  },
+  "toggle-special": () => { state.specialOpen = !state.specialOpen; renderPanel(); },
+  "special": (el) => {
+    const code = el.dataset.code;
+    const max = (state.vocab && state.vocab.max_steps) || 8;
+    const steps = state.profile.buttons[state.sel.i].steps;
+    const reuse = steps.length === 1 && !steps[0].action;
+    if (!reuse && steps.length >= max) {
+      say("A key holds at most " + max + " steps.", true);
+      return;
+    }
+    const index = reuse ? 0 : steps.length;
+    edit((p) => {
+      const list = p.buttons[state.sel.i].steps;
+      const value = code === "BY_NAME" ? "" : code;
+      if (reuse) list[0].action = value;
+      else {
+        list[list.length - 1].delay = list[list.length - 1].delay || 100;
+        list.push({action: value, delay: 0});
+      }
+    }, {panel: false});
+    state.specialOpen = false;
+    state.rawEdit = code === "BY_NAME" ? index : null;
+    state.stepsToEnd = true;
+    renderPanel();
+    if (code === "TEXT:") {
+      const field = $("panel").querySelector('[data-field=text][data-j="' + index + '"]');
+      if (field) field.focus();
+    }
+  },
+  "icon": (el) => pickIcon(state.sel.i, el.dataset.id),
+  "icon-upload": () => { state.uploadFor = state.sel.i; $("icon-file").click(); },
+  "icon-page": (el) => { state.iconPage = Math.max(0, state.iconPage + +el.dataset.step); renderIconArea(); },
+
+  "func": (el) => edit((p) => {
+    p.wheel_func = el.dataset.name;
+    if (p.wheel_func !== "custom") { p.wheel_cw = ""; p.wheel_ccw = ""; }
+  }),
+  "feel": (el) => edit((p) => { p.wheel = el.dataset.mode; }),
+  "strength-default": () => edit((p) => { p.strength = p.strength ? "" : String(effectiveStrength()); }),
+
+  "ring-default": () => edit((p) => {
+    if (usesPadLighting(p)) {
+      const led = effectiveLed();
+      p.led_mode = led.mode;
+      p.led_primary = led.primary;
+      p.led_secondary = led.mode === "bands" ? led.secondary : "";
+      p.led_brightness = String(led.brightness);
+    } else {
+      p.led_mode = p.led_primary = p.led_secondary = p.led_brightness = "";
+    }
+  }),
+  "effect": (el) => edit((p) => {
+    const led = effectiveLed();
+    p.led_mode = el.dataset.mode;
+    if (p.led_mode === "bands" && !p.led_secondary) p.led_secondary = led.secondary;
+  }),
+  "colour": (el) => edit((p) => { p[el.dataset.which] = el.dataset.hex; }),
+
+  "open-drawer": () => { state.drawer = true; $("drawer").classList.remove("hidden"); renderDrawer(); },
+  "close-drawer": () => { state.drawer = false; $("drawer").classList.add("hidden"); },
+  "setting-toggle": (el) => {
+    const key = el.dataset.skey;
+    setSetting(key, state.settings[key] === "1" ? "0" : "1");
+    renderDrawer();
+  },
+  "dev-colour": (el) => { setSetting(el.dataset.which, el.dataset.hex); renderDrawer(); },
+  "dismiss-tips": () => {
+    const first = !state.tipsDismissed;
+    state.tipsDismissed = true;
+    store("tipsDismissed", "1");
+    if (first) state.briefTips = "done";     // not again until the next launch
+    endBriefTips();
+  },
+  "show-tips": () => {
+    endBriefTips();
+    state.tipsDismissed = false;
+    state.briefTips = "idle";
+    store("tipsDismissed", null);
+    renderTips();
+    renderDrawer();
+  },
+  "toggle-advanced": () => { state.advanced = !state.advanced; renderDrawer(); },
+  "open-diag": () => { state.diag = true; $("diag").classList.remove("hidden"); },
+  "close-diag": () => { state.diag = false; $("diag").classList.add("hidden"); },
+  "reboot": async () => {
+    if (!confirm("Restart the pad?")) return;
+    await flushSave();
+    if (await guarded(() => api("/api/reboot", {}))) onDisconnected();
+    say("Restarting the pad…");
+  },
+  "bootsel": async () => {
+    if (!confirm("Put the pad into firmware update mode?\n\nIt disconnects and appears as a drive called RPI-RP2. Copy the new firmware file onto it.")) return;
+    await flushSave();
+    state.manualOff = true;
+    if (await guarded(() => api("/api/bootsel", {}))) onDisconnected();
+    state.drawer = false;
+    $("drawer").classList.add("hidden");
+    say("The pad is now in firmware update mode.");
+  },
+};
+
+function onPanelInput(event) {
+  const target = event.target;
+  const field = target.dataset.field;
+  if (!field || !state.profile) return;
+  const j = +target.dataset.j;
+  const i = state.sel && state.sel.i;
+
+  if (field === "icon-search") {
+    state.iconQuery = target.value;
+    state.iconPage = 0;
+    renderIconArea();
+  } else if (field === "label") {
+    edit((p) => { p.buttons[i].label = target.value.slice(0, LABEL_MAX); }, {panel: false});
+  } else if (field === "text") {
+    edit((p) => { p.buttons[i].steps[j].action = "TEXT:" + target.value; }, {panel: false});
+  } else if (field === "delay") {
+    edit((p) => { p.buttons[i].steps[j].delay = Math.max(0, parseInt(target.value, 10) || 0); }, {panel: false});
+  } else if (field === "detents") {
+    $("detents-out").textContent = target.value;
+    edit((p) => { p.detents = target.value; }, {panel: false});
+  } else if (field === "strength") {
+    edit((p) => { p.strength = Number(target.value).toFixed(1); }, {panel: false});
+  } else if (field === "led_brightness") {
+    $("brightness-out").textContent = Math.round(target.value / 2.55) + "%";
+    edit((p) => { p.led_brightness = target.value; }, {panel: false});
+  }
+}
+
+function commitRaw(target) {
+  const j = +target.dataset.j;
+  const value = target.value.trim();
+  state.rawEdit = null;
+  edit((p) => {
+    const list = p.buttons[state.sel.i].steps;
+    if (value) list[j].action = value;
+    else if (list.length > 1) list.splice(j, 1);
+  });
+}
+
+function onRecordKey(event) {
+  const target = event.target;
+  const combo = comboFromEvent(event);
+  if (combo === null) return;               // still holding modifiers
+  event.preventDefault();
+  event.stopPropagation();
+  if (combo === "") {
+    say("The pad can't send that key. Try “Type a shortcut by name”.", true);
+    return;
+  }
+  if (combo.endsWith(";")) {
+    say("A semicolon can't be used in a shortcut: it separates steps in the profile file.", true);
+    return;
+  }
+  const id = target.dataset.rec;
+  state.rec = null;
+  if (id === "cw" || id === "ccw") edit((p) => { p["wheel_" + id] = combo; });
+  else edit((p) => { p.buttons[state.sel.i].steps[+id.slice(1)].action = combo; });
+}
+
+function wireEvents() {
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-act]");
+    if (el && !el.disabled && ACTIONS[el.dataset.act]) {
+      event.preventDefault();
+      ACTIONS[el.dataset.act](el);
+      return;
+    }
+    if (!event.target.closest(".pop, #profile-button, #conn-button, #profile-more")) closeMenus();
+    if (state.specialOpen && !event.target.closest(".specials, [data-act=toggle-special]")) {
+      state.specialOpen = false;
+      renderPanel();
+    }
+  });
+
+  const panel = $("panel");
+  panel.addEventListener("input", onPanelInput);
+  panel.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.dataset.field === "raw") commitRaw(target);
+    else if (target.dataset.colour) {
+      edit((p) => { p[target.dataset.colour] = target.value.toUpperCase(); });
+    }
+  });
+  panel.addEventListener("keydown", (event) => {
+    if (event.target.classList.contains("rec")) onRecordKey(event);
+    else if (event.target.dataset.field === "raw" && event.key === "Escape") {
+      state.rawEdit = null;
+      renderPanel();
+    }
+  });
+  panel.addEventListener("focusout", (event) => {
+    const target = event.target;
+    if (target.classList.contains("rec") && state.rec === target.dataset.rec) {
+      state.rec = null;
+      // Late enough that a click on another control still lands on it.
+      setTimeout(() => { if (!state.rec) renderPanel(); }, 250);
+    }
+  });
+
+  const drawer = $("drawer-body");
+  drawer.addEventListener("input", (event) => {
+    const out = event.target.dataset.out;
+    if (out) {
+      const key = event.target.dataset.setting;
+      $(out).textContent = key === "haptic_detents" ? event.target.value : Math.round(event.target.value / 2.55) + "%";
+    }
+  });
+  drawer.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.dataset.local === "screenColour") {
+      state.screenColour = target.value;
+      store("screenColour", target.value);
+      applyScreenColour();
+      schedulePreview(0);
+    } else if (target.dataset.setting) {
+      let value = target.value;
+      if (target.dataset.setting === "haptic_strength") value = Number(value).toFixed(1);
+      setSetting(target.dataset.setting, value);
+      if (target.dataset.setting === "led_mode") renderDrawer();
+    } else if (target.dataset.colour) {
+      setSetting(target.dataset.colour, target.value.toUpperCase());
+      renderDrawer();
+    }
+  });
+
+  $("profile-button").addEventListener("click", () => {
+    toggleMenu("profile-menu", "profile-button");
+    if (!$("profile-menu").classList.contains("hidden")) {
+      $("profile-search").value = "";
+      renderProfileMenu();
+      $("profile-search").focus();
+    }
+  });
+  $("profile-search").addEventListener("input", renderProfileMenu);
+  $("profile-search").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      const first = $("profile-list").querySelector("[data-file]");
+      if (first) { closeMenus(); openProfile(first.dataset.file, true); }
+    }
+  });
+  $("profile-new").addEventListener("click", () => newProfile(null));
+  $("profile-prev").addEventListener("click", () => goToProfile(-1));
+  $("profile-next").addEventListener("click", () => goToProfile(1));
+  $("profile-more").addEventListener("click", () => toggleMenu("profile-more-menu", "profile-more"));
+  $("profile-duplicate").addEventListener("click", () => { closeMenus(); newProfile(state.profile); });
+  $("profile-delete").addEventListener("click", deleteProfile);
+  $("conn-button").addEventListener("click", () => { toggleMenu("conn-menu", "conn-button"); renderConn(); });
+  $("settings-button").addEventListener("click", () => ACTIONS["open-drawer"]());
+  $("save-status").addEventListener("click", () => { if (state.save === "error") saveNow(); });
+
+  $("profile-name").addEventListener("input", (event) => {
+    const value = event.target.value.slice(0, NAME_MAX);
+    edit((p) => { p.name = value; }, {panel: false});
+    if (state.activeFile) state.names[state.activeFile] = value || prettyFile(state.activeFile);
+    renderHeader();
+  });
+  $("profile-name").addEventListener("keydown", (event) => { if (event.key === "Enter") event.target.blur(); });
+
+  $("icon-file").addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (file && state.uploadFor !== null) importImage(file, state.uploadFor);
+  });
+
+  $("raw-send").addEventListener("click", sendRaw);
+  $("raw-command").addEventListener("keydown", (event) => { if (event.key === "Enter") sendRaw(); });
+  $("log-clear").addEventListener("click", () => { $("log").textContent = ""; });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.target.classList.contains("rec")) return;
+    if (state.diag) ACTIONS["close-diag"]();
+    else if (state.drawer) ACTIONS["close-drawer"]();
+    else closeMenus();
+  });
+
+  // Don't let a stray image dropped outside a key replace the page.
+  window.addEventListener("dragover", (event) => event.preventDefault());
+  window.addEventListener("drop", (event) => event.preventDefault());
+  window.addEventListener("beforeunload", () => { if (state.saveTimer) saveNow(); });
+}
+
+/* --- start ----------------------------------------------------------- */
+
+async function init() {
+  try { prefs = (await api("/api/prefs")).prefs || {}; } catch (err) { prefs = {}; }
+  state.screenColour = stored("screenColour", "white");
+  state.tipsDismissed = stored("tipsDismissed", "") === "1";
+  applyScreenColour();
+  buildPad();
+  buildStatusTable();
+  wireEvents();
+  renderAll();
+  schedulePreview(0);
+  state.vocab = await api("/api/vocabulary");
+  loadLibrary();
+  poll();
+}
+
+init().catch((err) => say("Startup failed: " + err.message, true));

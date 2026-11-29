@@ -4,6 +4,11 @@
 
 ### Added
 
+- **Pixelarticons in the configurator.** About 700 free icons (MIT) drawn on
+  the pad's own 24×24 grid, searchable and paged in the icon picker, and
+  written to the card as `px-<name>.bin` the first time a key uses one. Your
+  own images can be dropped straight onto a key.
+
 - **Linux toolchain setup.** `firmware/tools/setup_linux.sh` does what
   `setup_macos.sh` does on x86_64 and aarch64 Linux, without root: system
   CMake/Ninja if present (else a venv, sidestepping PEP 668), the Linux ARM
@@ -12,6 +17,9 @@
 - **`TUNE` and `SCOPE` serial commands.** `TUNE` changes the clicky-detent
   constants on the running device; `SCOPE` captures the FOC loop at up to
   4 kHz. See the serial protocol's "Tuning the wheel's feel".
+- **Experimental `TONE` serial command.** Plays a sine through the motor's
+  q axis, 20–2000 Hz at up to 2 V for up to 5 s, as a test of whether the
+  wheel can beep. See the serial protocol's "Tones (experimental)".
 - **Printed case top for standard keycaps.** `Macro Pad - Printed Version -
   18.2mm Keys.STL` widens the six key holes from 18 × 17.1 mm (shaped for the
   included custom keycap) to 18.2 × 18.2 mm with 1 mm corners, so standard
@@ -19,6 +27,19 @@
 - **Bottom cover with a corner support.** `Macropad Bottom Cover - Corner
   Boss.STL` adds a boss under the curved corner, where the cover had no
   support and flexed; it stops 0.1 mm short of the key PCB.
+
+### Changed
+
+- **A simpler configurator.** The page is now a drawing of the pad: click a
+  key, the wheel or the light ring and the side panel shows only that part's
+  settings. Shortcuts are recorded by pressing them instead of typed; macros
+  are built step by step; changes save themselves; the pad connects by itself;
+  choosing a profile makes it active on the pad. Profiles are picked from a
+  searchable menu. Device settings moved to a side drawer, and the monitor to
+  **Advanced** inside it. The server's API is unchanged apart from a new
+  `/api/prefs`, which keeps the page's few preferences in
+  `~/.config/hapticpad/configurator.json` (the browser loses them when the
+  port changes).
 
 ### Removed
 

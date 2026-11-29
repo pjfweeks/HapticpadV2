@@ -79,10 +79,13 @@ in `/icons/` as well as `/profiles/icons/`.
 converter thresholded white-on-transparent artwork by brightness and silently
 produced nothing. If your pad showed blank icon cells, this is why.
 
-Re-import them from the configurator's **Icons** tab: it works out whether the
-shape is the opaque part of the artwork or a dark glyph on a light background,
-previews the result at 24×24, and tells you when a conversion came out empty.
-`assets/icons-png/` holds 190+ icons ready to import.
+Pick new ones in the configurator: click a key and choose from the
+Pixelarticons set, which is drawn on the same 24×24 grid and converts exactly.
+To bring your own artwork back, drop the image onto a key (or use the upload
+tile in the icon picker). The importer works out whether the shape is the
+opaque part of the artwork or a dark glyph on a light background, and tells
+you when a conversion came out empty. `assets/icons-png/` holds 190+ icons
+ready to import.
 
 ## 5. What you gain
 

@@ -177,10 +177,34 @@ def test_webserver():
         check("stylesheet and script are served",
               request("/app.css")[0] == 200 and request("/app.js")[0] == 200)
 
+        status, body = request("/pixelarticons.json")
+        library = json.loads(body) if status == 200 else {}
+        check("the icon library is served", len(library) > 500 and "save" in library,
+              "%d icons" % len(library))
+
         # The token is what stops a random web page from driving the pad.
         check("API refuses a missing token", request("/api/ports")[0] == 403)
         check("API refuses a wrong token", request("/api/ports", token="wrong")[0] == 403)
         check("API accepts the real token", request("/api/ports", token=token)[0] == 200)
+
+        # Interface preferences survive a restart on a new port: they live in a
+        # file, written here to a throwaway directory.
+        saved_appdata = os.environ.get("APPDATA")
+        os.environ["APPDATA"] = tempfile.mkdtemp(prefix="hapticpad-prefs-")
+        try:
+            request("/api/prefs", {"tipsDismissed": "1", "screenColour": "blue", "bogus": "x"}, token)
+            status, body = request("/api/prefs", token=token)
+            prefs = json.loads(body).get("prefs", {})
+            check("interface preferences are kept",
+                  status == 200 and prefs == {"tipsDismissed": "1", "screenColour": "blue"}, str(prefs))
+            request("/api/prefs", {"tipsDismissed": None}, token)
+            prefs = json.loads(request("/api/prefs", token=token)[1]).get("prefs", {})
+            check("a preference can be cleared", prefs == {"screenColour": "blue"}, str(prefs))
+        finally:
+            if saved_appdata is None:
+                os.environ.pop("APPDATA", None)
+            else:
+                os.environ["APPDATA"] = saved_appdata
 
         status, body = request("/api/vocabulary", token=token)
         vocabulary = json.loads(body)

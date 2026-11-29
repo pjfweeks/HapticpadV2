@@ -119,7 +119,7 @@ key alone.
 ## Icons
 
 24×24 pixels, monochrome, XBM bit order, exactly 72 bytes. Put them in
-`/profiles/icons/`. The configurator's **Icons** tab converts any PNG, BMP —
-and, with Pillow installed, JPEG and GIF — and previews the result at 24×24
-before you write it. `assets/icons-png/` in this repository holds 190+ ready
-icons to import.
+`/profiles/icons/`. The configurator offers the Pixelarticons set, which it
+writes to the card as `px-<name>.bin` the first time a key uses one, and
+converts any PNG, BMP — and, with Pillow installed, JPEG and GIF — dropped onto
+a key. `assets/icons-png/` in this repository holds 190+ ready icons to import.

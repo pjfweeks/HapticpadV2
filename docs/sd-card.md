@@ -20,8 +20,9 @@ you, with the card left in the device.
 - [`profiles/`](../sd-card/profiles/) — see
   [profile-format.md](profile-format.md). The file name is the identifier; the
   `name=` line is what the screen shows.
-- `profiles/icons/` — 72-byte monochrome bitmaps. Import your own from the
-  configurator's **Icons** tab; `assets/icons-png/` in this repository holds
+- `profiles/icons/` — 72-byte monochrome bitmaps. The configurator adds
+  Pixelarticons here as `px-<name>.bin` when a key first uses one, and converts
+  any image you drop onto a key; `assets/icons-png/` in this repository holds
   190+ ready to convert.
 
 ## What the firmware writes

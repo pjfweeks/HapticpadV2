@@ -54,35 +54,64 @@ what stops a web page you happen to have open from driving your keyboard — a
 custom header forces a CORS preflight, which the browser will not send
 cross-origin.
 
-## What each tab does
+## Using it
 
-**Profiles** — the list on the left is what is actually on the card. Editing a
-profile shows a pixel-accurate preview of the pad's screen, rendered by the
+The page is a drawing of your pad. Click a key, the wheel or the light ring,
+and the panel beside it shows that part's settings and nothing else. There is
+no Save button: every change is written to the pad a moment after you make it,
+and the indicator at the top says when it has been. The pad is found and
+connected by itself when you plug it in. Hovering over a part of the drawing
+outlines it and names it. A tips card under the pad says the same: the first
+time, it stays until you dismiss it; after that it shows for 3.5 seconds each
+time the configurator opens, while the clickable parts pulse twice, then fades
+(**Advanced** can bring the lasting version back).
+
+The few things the page remembers between launches (whether you have seen the
+tips, the screen colour) are kept in `~/.config/hapticpad/configurator.json`,
+or `%APPDATA%\hapticpad\configurator.json` on Windows, rather than in the
+browser, because the browser forgets them when the server's port changes.
+
+**Profiles** — the menu at the top lists every profile on the card, with a
+search box; the arrows beside it, and the two small buttons above the wheel in
+the drawing, step through them the way the pad's own two buttons do.
+Choosing a profile also makes it the active one on the pad, so what you edit is
+what the pad is doing. Rename a profile by typing over its name above the pad;
+the `⋯` menu beside it duplicates or deletes it. The pad holds up to 32.
+
+**Keys** — a key's settings are on two tabs, **Action** and **Icon & label**.
+Click a step and press the shortcut on your keyboard; it is recorded and shown
+as key caps. **+ Add a step** builds a macro of up to eight steps, each with
+the wait after it on the same line; five fit before the list scrolls. Media keys, mouse clicks and typed text, which you cannot press
+on a keyboard, are under **Media, mouse or text…**, along with **Type a
+shortcut by name** for combinations your system intercepts before the browser
+sees them. **Try it** makes the pad send the key's action right now.
+
+The screen in the drawing is a pixel-accurate preview, rendered by the
 firmware's own font and layout code, so a label too long for its cell looks
-too long here too. **Steps** opens a table editor for multi-step macros with a
-picker of common shortcuts, and every action has a **Test** button that makes
-the pad send it right now.
+too long here too.
 
-The **LED ring** section belongs to the profile: mode, primary and secondary
-colour and brightness, each of which can either be set here or left to follow
-the device-wide setting. The ring preview shows what the result will be, and
-the line underneath says which parts are inherited. **Clear** puts a field
-back to inheriting — something a colour picker cannot express on its own.
+**Icons** — the [Pixelarticons](https://github.com/halfmage/pixelarticons) set
+(MIT licence), drawn on the same 24×24 pixel grid as the pad's icons, so it
+converts exactly. Choosing one writes it to the card as `px-<name>.bin`. Icons
+already on the card are listed first. To use your own image, drop it onto a key
+or use the upload tile: the converter works out whether the shape is the
+opaque part of the artwork or a dark glyph on a light background, and says so
+when the conversion produced nothing.
 
-**Device settings** — LED mode and colours, wheel force and detent count,
-contrast, screen rotation, screensaver timeout. **Apply** takes effect
-immediately so you can feel a change before committing it; **Save to card**
-makes it survive a power cycle.
+**Wheel** — what turning does (a preset, or your own two shortcuts), how it
+feels (off, smooth or clicky), clicks per turn and click strength. Because the
+profile is the active one, the wheel picks up a change as soon as it is saved.
 
-**Icons** — browse what is on the card and import any image. The converter
-works out whether the shape is the opaque part of the artwork or a dark glyph
-on a light background, previews the result at 24×24, and says so when the
-conversion produced nothing. That check matters: every icon on the original
-card was 72 bytes of zeros because the old converter got this wrong silently.
+**Light ring** — either the pad's default lighting, or the profile's own
+effect, colours and brightness.
 
-**Monitor** — live telemetry (FOC loop rate, wheel position, HID queue depth,
-dropped reports) plus the device log, and a box for typing protocol commands
-by hand.
+**Pad settings** (top right) — screen brightness and sleep, rotation, the
+colour of the screen in the drawing (white, blue or yellow, to match your
+panel; remembered on this computer only), the
+wheel's defaults and direction, and the default lighting. **Advanced** holds
+the device log level, live diagnostics (FOC loop rate, wheel position, HID
+queue depth, dropped reports, the device log and a box for typing protocol
+commands), restart, and firmware update mode.
 
 ## Testing it without a pad
 
@@ -111,6 +140,7 @@ command list is at the top of `../firmware/src/cdc_protocol.h`.
 | `hapticpad.py` | launcher |
 | `hp/webserver.py` | local HTTP server and JSON API |
 | `hp/webui/` | the interface: `index.html`, `app.css`, `app.js` |
+| `hp/webui/pixelarticons.json` | the Pixelarticons icon paths ([licence](hp/webui/pixelarticons-LICENSE.txt)) |
 | `hp/transport.py` | port discovery; pyserial or a raw termios fallback |
 | `hp/protocol.py` | the request/response client |
 | `hp/profiles.py` | profile files, parsed the way the firmware parses them |
