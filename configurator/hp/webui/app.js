@@ -1382,6 +1382,39 @@ function ringPanel() {
 
 /* --- rendering: settings drawer -------------------------------------- */
 
+/* Startup chimes in boot_chime order, 1..10, as the firmware numbers them. */
+const BOOT_CHIMES = [["rise", "Rise"], ["bloom", "Bloom"], ["dingdong", "Ding-dong"], ["herald", "Herald"],
+  ["sparkle", "Sparkle"], ["wake", "Wake"], ["dusk", "Dusk"], ["bounce", "Bounce"],
+  ["answer", "Answer"], ["shimmer", "Shimmer"]];
+
+const volumeText = (v) => (v > 0 ? v + "%" : "Off");
+
+/* Sounds come from the motor, so only firmware that reports the settings
+ * gets the section. */
+function soundSection(s) {
+  if (s.sound_volume === undefined) return "";
+  const volume = parseInt(s.sound_volume, 10) || 0;
+  const chime = parseInt(s.boot_chime, 10) || 6;
+  return '<div class="section"><div class="label">Sounds</div>' +
+    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Volume</span>' +
+    '<span class="hint" id="out-sound">' + volumeText(volume) + "</span></span>" +
+    '<input type="range" min="0" max="100" step="1" value="' + volume + '" data-setting="sound_volume" data-out="out-sound">' +
+    '<span class="ends"><span>Off</span><span>Loud</span></span></label>' +
+    '<div class="row"><label for="boot-chime">Startup chime</label><span style="display:flex;gap:8px">' +
+    '<select class="field" id="boot-chime" style="width:130px" data-setting="boot_chime">' +
+    BOOT_CHIMES.map(([, label], i) => '<option value="' + (i + 1) + '"' + (i + 1 === chime ? " selected" : "") + ">" + label + "</option>").join("") +
+    '</select><button class="btn" data-act="play-chime">Play</button></span></div>' +
+    '<p class="hint" style="margin:6px 0 0">Played by the wheel\'s motor when the pad starts. ' +
+    "Above about 90% the case may start to rattle.</p></div>";
+}
+
+/* A preview plays even with the volume off, at half volume, so you can
+ * hear what you are choosing. */
+async function playChime(name) {
+  const volume = parseInt(state.settings.sound_volume, 10) || 50;
+  await guarded(() => api("/api/chime", {name, volume}));
+}
+
 function renderDrawer() {
   const s = state.settings;
   const slider = (key, min, max, step, value, out) =>
@@ -1423,6 +1456,8 @@ function renderDrawer() {
     slider("haptic_strength", 0.2, 5, 0.1, parseFloat(s.haptic_strength) || 1) +
     '<span class="ends"><span>Gentle</span><span>Firm</span></span></label>' +
     toggle("encoder_invert", "Reverse direction") + "</div>" +
+
+    soundSection(s) +
 
     '<div class="section"><div class="label">Default lighting</div>' +
     '<label class="row"><span>Effect</span><select class="field" style="width:190px" data-setting="led_mode">' +
@@ -1585,6 +1620,10 @@ const ACTIONS = {
     renderDrawer();
   },
   "dev-colour": (el) => { setSetting(el.dataset.which, el.dataset.hex); renderDrawer(); },
+  "play-chime": () => {
+    const n = parseInt(state.settings.boot_chime, 10) || 6;
+    playChime(BOOT_CHIMES[Math.min(Math.max(n, 1), BOOT_CHIMES.length) - 1][0]);
+  },
   "dismiss-tips": () => {
     const first = !state.tipsDismissed;
     state.tipsDismissed = true;
@@ -1724,7 +1763,10 @@ function wireEvents() {
     const out = event.target.dataset.out;
     if (out) {
       const key = event.target.dataset.setting;
-      $(out).textContent = key === "haptic_detents" ? event.target.value : Math.round(event.target.value / 2.55) + "%";
+      const v = Number(event.target.value);
+      $(out).textContent = key === "haptic_detents" ? v
+        : key === "sound_volume" ? volumeText(v)
+        : Math.round(v / 2.55) + "%";
     }
   });
   drawer.addEventListener("change", (event) => {
@@ -1739,6 +1781,8 @@ function wireEvents() {
       if (target.dataset.setting === "haptic_strength") value = Number(value).toFixed(1);
       setSetting(target.dataset.setting, value);
       if (target.dataset.setting === "led_mode") renderDrawer();
+      // Let the new level be heard, after the SET has gone.
+      if (target.dataset.setting === "sound_volume" && Number(value) > 0) setTimeout(() => ACTIONS["play-chime"](), 150);
     } else if (target.dataset.colour) {
       setSetting(target.dataset.colour, target.value.toUpperCase());
       renderDrawer();

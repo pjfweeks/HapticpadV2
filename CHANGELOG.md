@@ -22,7 +22,9 @@
   the wheel can beep. See the serial protocol's "Tones (experimental)".
 - **Experimental motor chimes.** With `sound_volume` above 0 the pad plays a
   startup chime when the motor is ready, one of ten chosen with
-  `boot_chime`. Off by default.
+  `boot_chime`. Off by default. The configurator's Pad settings has a
+  Sounds section for the volume and the startup chime, with a Play button
+  to preview it.
 - **Tunes through the motor.** `configurator/hp/song.py` plays RTTTL
   ringtones on the pad, one `TONE` per note:
   `python3 -m hp.song "name:d=8,o=5,b=150:c,e,g,2c6"`.

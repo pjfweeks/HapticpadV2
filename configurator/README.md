@@ -108,7 +108,9 @@ effect, colours and brightness.
 **Pad settings** (top right) — screen brightness and sleep, rotation, the
 colour of the screen in the drawing (white, blue or yellow, to match your
 panel; remembered on this computer only), the
-wheel's defaults and direction, and the default lighting. **Advanced** holds
+wheel's defaults and direction, sounds (the volume of the motor's startup
+chime, off by default, and which of the ten plays, with a Play button
+to hear it), and the default lighting. **Advanced** holds
 the device log level, live diagnostics (FOC loop rate, wheel position, HID
 queue depth, dropped reports, the device log and a box for typing protocol
 commands), restart, and firmware update mode.

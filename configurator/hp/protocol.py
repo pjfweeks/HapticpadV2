@@ -13,6 +13,24 @@ import time
 from .transport import SerialLink, TransportError
 
 
+# The firmware's startup chimes, in boot_chime order (1..10).  TONE CHIME
+# accepts any of these names.
+BOOT_CHIMES = ("rise", "bloom", "dingdong", "herald", "sparkle",
+               "wake", "dusk", "bounce", "answer", "shimmer")
+CHIMES = BOOT_CHIMES
+
+
+def chime_command(name, volume):
+    """The TONE CHIME line for a preview; ValueError if out of range."""
+    name = str(name).lower()
+    if name not in CHIMES:
+        raise ValueError("unknown chime %r" % name)
+    volume = int(volume)
+    if not 1 <= volume <= 100:
+        raise ValueError("volume must be 1..100")
+    return "TONE CHIME %s %d" % (name, volume)
+
+
 class ProtocolError(Exception):
     pass
 
@@ -221,6 +239,9 @@ class PadClient(object):
 
     def set_log_level(self, level):
         return self.expect("LOG %s" % level)
+
+    def chime(self, name, volume):
+        return self.expect(chime_command(name, volume))
 
     def bootsel(self):
         try:

@@ -131,6 +131,19 @@ def test_preview():
           preview.WIDTH * 8 < lit < preview.WIDTH * preview.HEIGHT)
 
 
+def test_chime_command():
+    from hp.protocol import chime_command, BOOT_CHIMES
+    check("ten startup chimes, wake sixth", len(BOOT_CHIMES) == 10 and BOOT_CHIMES[5] == "wake")
+    check("chime preview command", chime_command("Wake", 89) == "TONE CHIME wake 89")
+    for bad in (("nyan", 50), ("next", 50), ("wake", 0), ("wake", 101), ("wake", "loud")):
+        try:
+            chime_command(*bad)
+            check("chime %r rejected" % (bad,), False)
+        except ValueError:
+            pass
+    check("bad chime requests rejected", True)
+
+
 def test_webserver():
     """Starts the real server and exercises the endpoints that need no pad.
 
@@ -247,6 +260,7 @@ def main():
     test_step_parsing()
     test_icons()
     test_preview()
+    test_chime_command()
     test_webserver()
 
     print()

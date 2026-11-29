@@ -479,6 +479,13 @@ class Handler(BaseHTTPRequestHandler):
             reply = client.test_action(payload["action"])
             return {"message": reply.message}
 
+        if path == "/api/chime":
+            try:
+                client.chime(payload["name"], payload["volume"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ProtocolError("bad chime request: %s" % exc)
+            return {"ok": True}
+
         if path == "/api/raw":
             reply = client.command(payload["command"], timeout=10.0)
             return {"ok": reply.ok, "message": reply.message, "data": reply.data}
