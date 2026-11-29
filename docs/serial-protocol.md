@@ -48,6 +48,8 @@ OK
 | `TEST <action>` | perform one action now, e.g. `TEST CTRL+C` |
 | `TUNE [<key> <value>]` | list or change the live haptic constants; not saved |
 | `SCOPE <hz>` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz, then read it back |
+| `TONE <hz> [<volts> [<ms>]]` / `TONE OFF` | experimental: play a tone through the motor |
+| `TONE CHIME <name> [<volume>]` | experimental: preview a chime (`boot`, `boot1`–`boot10`, `next`, `prev`), volume 1–100 |
 | `LOG <off\|error\|warn\|info\|debug>` | verbosity of the `#` stream |
 | `BOOTSEL` | reboot into the USB firmware bootloader |
 | `REBOOT` | restart the firmware |
@@ -90,6 +92,36 @@ rings at about 60 Hz, and the filtered velocity lags the true velocity by
 about 4 ms, a quarter cycle. Damping that late acts as a second spring
 instead of removing energy, so a non-zero `damping` can make the wheel buzz.
 The motor's own back-EMF damps it without that delay.
+
+### Tones (experimental)
+
+`TONE <hz> [<volts> [<ms>]]` adds a sine to the motor's q-axis voltage, so the
+motor vibrates at that frequency and the case makes it audible. The defaults
+are 1 V and 300 ms; the limits are 20–2000 Hz and at most 2.8 V peak, which is as far as the 5 V driver
+can go before it flattens the sine and the tone turns raspy. Tones
+up to 2 V can last 5000 ms; louder ones are limited to 1000 ms.
+A new `TONE` replaces the one playing, and `TONE OFF` stops it early. For
+example, `TONE 220 2.5 500` plays A3 for half a second.
+
+The case is the loudspeaker, so it has to be screwed down: with the bottom
+cover loose, the prototype rattled on most notes and only sounded loud from
+about F#3 to D#4. Screwed down, every note from C2 to B6 was clearly audible
+at 2.5 V, with a slight rattle in a few spots. Above about 2.5 V the rattle
+grows.
+
+`TONE CHIME <name>` plays a chime at a given volume, default 50, whatever
+`sound_volume` is set to. `boot` is the one `boot_chime` selects; `boot1` to
+`boot10` (or their names, `rise` to `shimmer`) are the ten startup chimes,
+about a second each; `next` and `prev` are the profile-change blips. The firmware
+plays them by itself at boot and on a profile change once `sound_volume` is
+above 0.
+
+The tone is a torque, so the wheel buzzes under a finger and clicky detents
+feel gritty while it plays. It is added before SimpleFOC's voltage limit, so
+it can never drive more current than a hard detent does; while a detent is
+pushing back, the tone is quietened to keep the sum in that clean range. The duration limit
+means a tone can't be left playing by mistake; long loud tones still warm
+the motor. Nothing plays while the motor is parked.
 
 `LOG debug` raises the verbosity, `LOG off` silences the stream.
 

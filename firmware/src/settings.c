@@ -37,6 +37,7 @@ void hp_settings_defaults(void) {
     s_cfg.haptic_strength = 1.0f;
     s_cfg.haptic_detents  = 24;
     s_cfg.encoder_invert  = false;
+    s_cfg.boot_chime      = 6;          /* wake */
     s_cfg.log_level       = HP_LOG_INFO;
 }
 
@@ -70,6 +71,14 @@ bool hp_settings_set(const char *key, const char *value) {
         s_cfg.haptic_detents = (uint16_t)(v < 1 ? 1 : (v > 200 ? 200 : v));
     }
     else if (!strcmp(key, "encoder_invert")) { s_cfg.encoder_invert = hp_ini_bool(value, false); }
+    else if (!strcmp(key, "sound_volume")) {
+        int32_t v = hp_ini_int(value, 0);
+        s_cfg.sound_volume = (uint8_t)(v < 0 ? 0 : (v > 100 ? 100 : v));
+    }
+    else if (!strcmp(key, "boot_chime")) {
+        int32_t v = hp_ini_int(value, 6);
+        s_cfg.boot_chime = (uint8_t)(v < 1 ? 1 : (v > 10 ? 10 : v));
+    }
     else if (!strcmp(key, "log_level")) {
         if      (!strcasecmp(value, "error")) s_cfg.log_level = HP_LOG_ERROR;
         else if (!strcasecmp(value, "warn"))  s_cfg.log_level = HP_LOG_WARN;
@@ -111,6 +120,10 @@ size_t hp_settings_serialize(char *buf, size_t buf_size) {
         "haptic_strength=%.2f\n"
         "haptic_detents=%u\n"
         "encoder_invert=%d\n"
+        "# sound_volume: 0-100, chimes played through the motor (experimental)\n"
+        "sound_volume=%u\n"
+        "# boot_chime: 1-10, rise bloom dingdong herald sparkle wake dusk bounce answer shimmer\n"
+        "boot_chime=%u\n"
         "\n"
         "# --- system ---\n"
         "log_level=%s\n"
@@ -125,6 +138,8 @@ size_t hp_settings_serialize(char *buf, size_t buf_size) {
         (double)s_cfg.haptic_strength,
         (unsigned)s_cfg.haptic_detents,
         (int)s_cfg.encoder_invert,
+        (unsigned)s_cfg.sound_volume,
+        (unsigned)s_cfg.boot_chime,
         level,
         s_cfg.last_profile);
 

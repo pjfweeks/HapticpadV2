@@ -6,6 +6,7 @@
 
 #include "board.h"
 #include "gfx.h"
+#include "sound.h"
 #include "ini.h"
 #include "hid.h"
 #include "ipc.h"
@@ -459,6 +460,7 @@ static void menu_activate(void) {
 
 static void select_profile_from_list(void) {
     if (hp_profile_load(s_list_index)) {
+        hp_sound_play(HP_SOUND_PROFILE_NEXT);
         hp_settings_apply();
         hp_ini_copy(hp_settings()->last_profile, HP_PATH_LEN,
                     hp_profile_filename(s_list_index));
@@ -474,6 +476,7 @@ static void change_profile(int delta) {
     if (hp_profile_count() == 0) return;
 
     if (delta > 0) hp_profile_next(); else hp_profile_prev();
+    hp_sound_play(delta > 0 ? HP_SOUND_PROFILE_NEXT : HP_SOUND_PROFILE_PREV);
     hp_settings_apply();
     hp_ini_copy(hp_settings()->last_profile, HP_PATH_LEN,
                 hp_profile_filename(hp_profile_active()));

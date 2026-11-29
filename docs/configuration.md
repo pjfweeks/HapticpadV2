@@ -27,6 +27,10 @@ led_secondary=#0000FF
 haptic_strength=1.00
 haptic_detents=24
 encoder_invert=0
+# sound_volume: 0-100, chimes played through the motor (experimental)
+sound_volume=0
+# boot_chime: 1-10, rise bloom dingdong herald sparkle wake dusk bounce answer shimmer
+boot_chime=6
 
 # --- system ---
 log_level=info
@@ -45,6 +49,8 @@ last_profile=/profiles/excel.txt
 | `haptic_strength` | 1.00 | detent torque multiplier |
 | `haptic_detents` | 24 | detents per revolution |
 | `encoder_invert` | 0 | flip the wheel's direction |
+| `sound_volume` | 0 | experimental: 0–100, chimes played through the motor at boot and on a profile change; `0` is silent. 100 is 2.8 V; around 89 (2.5 V) is about as loud as the printed case goes before it starts to rattle |
+| `boot_chime` | 6 (wake) | which of the ten startup chimes plays: 1 rise, 2 bloom, 3 dingdong, 4 herald, 5 sparkle, 6 wake, 7 dusk, 8 bounce, 9 answer, 10 shimmer |
 | `log_level` | `info` | `error warn info debug` on the USB serial port |
 | `last_profile` | — | written on every profile change, so the pad starts where you left it |
 

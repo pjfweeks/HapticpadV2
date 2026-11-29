@@ -29,6 +29,12 @@ const char *hp_haptics_tune_get(int index, float *value);
 bool        hp_haptics_scope_arm(uint32_t rate_hz);      /* 100..4000 Hz      */
 const void *hp_haptics_scope_data(size_t *len);          /* NULL until filled */
 
+/* Experimental: play a sine on the motor's q axis for the serial TONE
+ * command.  hz 20..2000, volts 0..2.8 (peak, 0 stops), ms 1..5000 up to 2 V
+ * and 1..1000 above.  Returns
+ * false if out of range.  Ignored while the motor is parked. */
+bool        hp_haptics_tone(float hz, float volts, uint32_t ms);
+
 #ifdef __cplusplus
 }
 #endif

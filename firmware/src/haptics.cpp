@@ -179,6 +179,105 @@ void scope_task() {
     if (++idx >= HP_SCOPE_SAMPLES) { __dmb(); g_scope_state = 3; }
 }
 
+/* --- tone ------------------------------------------------------------ */
+
+/* An experimental beeper: a sine added to the q-axis voltage makes the
+ * stator and rotor vibrate at audio rate, and the case radiates it.  It is
+ * also a torque, so the wheel buzzes under a finger and clicky detents feel
+ * gritty while it plays.
+ *
+ * Safety: the sum still passes through SimpleFOC's voltage_limit clamp, so
+ * a tone can never drive more current than a hard detent already does.  The
+ * amplitude is capped at TONE_MAX_V and every tone has a duration (shorter
+ * above TONE_LONG_V), so a lost TONE OFF cannot leave the motor singing (and
+ * heating) indefinitely.
+ *
+ * Core 0 writes the request fields and then bumps seq; core 1 re-reads seq
+ * after copying them and retries on the next pass if it moved. */
+constexpr float    TONE_MIN_HZ  = 20.0f;
+constexpr float    TONE_MAX_HZ  = 2000.0f;   /* ~8 kHz loop: keep well under Nyquist */
+/* Space-vector PWM is linear only up to Vdc/sqrt(3), 2.89 V from 5 V.  Past
+ * that the driver clamps each phase to the rails and the sine is flattened,
+ * which sounds raspy.  Keep the total q voltage a little under it. */
+constexpr float    TONE_LINEAR_V = HP_MOT_VOLTAGE_SUPPLY * 0.5774f * 0.97f;
+constexpr float    TONE_MAX_V   = 2.8f;
+constexpr float    TONE_LONG_V  = 2.0f;      /* above this, tones are short */
+constexpr uint32_t TONE_MAX_MS  = 5000;      /* up to TONE_LONG_V           */
+constexpr uint32_t TONE_LOUD_MS = 1000;      /* above TONE_LONG_V           */
+/* Linear fade in and out.  A fast edge spreads energy either side of the
+ * note, and on the prototype that excited the case's rattles even on notes
+ * that ring clean when held, so the fades are slow, and shrink to a third of
+ * the note each on very short ones. */
+constexpr uint32_t TONE_ATTACK_US  = 15000;
+constexpr uint32_t TONE_RELEASE_US = 30000;
+
+struct ToneReq {
+    volatile uint32_t seq;
+    volatile float    hz;
+    volatile float    amp;         /* V peak; 0 stops */
+    volatile uint32_t ms;
+};
+ToneReq g_tone_req;
+
+struct Tone {
+    uint32_t seen_seq;
+    bool     on;
+    uint32_t phase;                /* 2^32 = one cycle                 */
+    uint32_t inc_per_us;           /* phase step per microsecond       */
+    float    amp;
+    uint32_t start_us, dur_us, last_us;
+    uint32_t attack_us, release_us;
+};
+Tone g_tone;
+
+void tone_poll() {
+    uint32_t seq = g_tone_req.seq;
+    if (seq == g_tone.seen_seq) return;
+    __dmb();
+    float hz = g_tone_req.hz, amp = g_tone_req.amp;
+    uint32_t ms = g_tone_req.ms;
+    __dmb();
+    if (g_tone_req.seq != seq) return;          /* torn: try next pass */
+    g_tone.seen_seq = seq;
+
+    if (amp <= 0.0f || ms == 0) { g_tone.on = false; return; }
+    /* One float multiply per request, not per loop: 2^32 / 1e6 = 4294.967. */
+    g_tone.inc_per_us = (uint32_t)(hz * 4294.967296f);
+    g_tone.amp        = amp;
+    g_tone.dur_us     = ms * 1000u;
+    uint32_t third    = g_tone.dur_us / 3u;
+    g_tone.attack_us  = TONE_ATTACK_US  < third ? TONE_ATTACK_US  : third;
+    g_tone.release_us = TONE_RELEASE_US < third ? TONE_RELEASE_US : third;
+    g_tone.start_us   = g_tone.last_us = time_us_32();
+    g_tone.phase      = 0;
+    g_tone.on         = true;
+}
+
+/* Voltage to add to this pass's q-axis command, at most `room` V peak.
+ * Phase comes from the hardware timer, not a loop counter, so the pitch
+ * holds even though the loop rate wanders with load. */
+float tone_sample(float room) {
+    if (!g_tone.on) return 0.0f;
+    uint32_t now = time_us_32();
+    uint32_t t   = now - g_tone.start_us;
+    if (t >= g_tone.dur_us) { g_tone.on = false; return 0.0f; }
+
+    g_tone.phase  += (now - g_tone.last_us) * g_tone.inc_per_us;
+    g_tone.last_us = now;
+
+    float env = 1.0f;
+    uint32_t left = g_tone.dur_us - t;
+    /* Two divides, but only during the fades, a few ms per note. */
+    if (t < g_tone.attack_us)     env = (float)t    / (float)g_tone.attack_us;
+    if (left < g_tone.release_us) env = (float)left / (float)g_tone.release_us;
+
+    /* Shrink the tone, rather than clip it, when the detent torque already
+     * uses some of the linear range. */
+    float amp = g_tone.amp < room ? g_tone.amp : room;
+    /* _sin() wants [0, 2pi): the phase's top bits map onto it directly. */
+    return amp * env * _sin((float)g_tone.phase * (_2PI / 4294967296.0f));
+}
+
 /* --- core 1 ---------------------------------------------------------- */
 
 void run_setup() {
@@ -267,8 +366,14 @@ void core1_entry() {
 
         emit_ticks(cmd, angle, last_tick_angle);
 
+        tone_poll();
+        /* A parked motor plays nothing, and a tone asked for while parked is
+         * dropped, not held until the screensaver wakes the motor. */
+        if (!motor_enabled) g_tone.on = false;
         if (motor_enabled) {
-            motor.move(torque_for(cmd, angle, velocity));
+            float base = torque_for(cmd, angle, velocity);
+            float room = TONE_LINEAR_V - fabsf(base);
+            motor.move(base + tone_sample(room > 0.0f ? room : 0.0f));
         }
 
         scope_task();
@@ -347,4 +452,20 @@ extern "C" const void *hp_haptics_scope_data(size_t *len) {
     __dmb();
     *len = sizeof g_scope;
     return g_scope;
+}
+
+extern "C" bool hp_haptics_tone(float hz, float volts, uint32_t ms) {
+    if (volts > 0.0f) {
+        if (!(hz >= TONE_MIN_HZ && hz <= TONE_MAX_HZ)) return false;   /* rejects NaN */
+        if (!(volts <= TONE_MAX_V) || ms == 0) return false;
+        if (ms > (volts > TONE_LONG_V ? TONE_LOUD_MS : TONE_MAX_MS)) return false;
+    } else {
+        volts = 0.0f;
+    }
+    g_tone_req.hz  = hz;
+    g_tone_req.amp = volts;
+    g_tone_req.ms  = ms;
+    __dmb();
+    g_tone_req.seq = g_tone_req.seq + 1;
+    return true;
 }

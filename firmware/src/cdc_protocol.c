@@ -17,6 +17,7 @@
 #include "macro.h"
 #include "profile.h"
 #include "settings.h"
+#include "sound.h"
 #include "storage.h"
 #include "system.h"
 #include "ui.h"
@@ -449,6 +450,43 @@ static void handle_command(char *line) {
         unsigned long hz = arg1 ? strtoul(arg1, NULL, 10) : 1000ul;
         if (!hp_haptics_scope_arm((uint32_t)hz)) { reply_err("rate 100..4000 Hz, or capture running"); return; }
         reply_ok("armed %lu Hz, %d samples", hz, HP_SCOPE_SAMPLES);
+    }
+    else if (!strcasecmp(verb, "TONE")) {
+        /* TONE <hz> [<volts> [<ms>]]  experimental: sing through the motor
+         * TONE OFF                    stop early */
+        if (arg1 && !strcasecmp(arg1, "CHIME")) {
+            /* TONE CHIME <name> [<volume 1..100>]
+             * names: boot (the selected one), boot1..boot10, next, prev */
+            char *name = rest, *vol = NULL;
+            if (name && (vol = strchr(name, ' '))) *vol++ = '\0';
+            long pct = vol ? strtol(vol, NULL, 10) : 50;
+            if (pct < 1 || pct > 100) { reply_err("volume 1..100"); return; }
+            if (!name || !hp_sound_preview(name, (float)pct)) {
+                reply_err("usage: TONE CHIME <boot|boot1..boot10|next|prev> [<volume>]");
+                return;
+            }
+            reply_ok("%s at %ld%%", name, pct);
+            return;
+        }
+        if (arg1 && !strcasecmp(arg1, "OFF")) {
+            hp_haptics_tone(0.0f, 0.0f, 0);
+            reply_ok_plain();
+            return;
+        }
+        if (!arg1) { reply_err("usage: TONE <hz> [<volts> [<ms>]] or TONE OFF"); return; }
+        float hz = strtof(arg1, NULL), volts = 1.0f;
+        unsigned long ms = 300ul;
+        if (rest) {
+            char *end = NULL;
+            volts = strtof(rest, &end);
+            if (end == rest || volts <= 0.0f) { reply_err("volts must be above 0; TONE OFF stops"); return; }
+            if (*end) ms = strtoul(end, NULL, 10);
+        }
+        if (!hp_haptics_tone(hz, volts, (uint32_t)ms)) {
+            reply_err("hz 20..2000, volts 0..2.8, ms 1..5000 (1..1000 above 2 V)");
+            return;
+        }
+        reply_ok("%.1f Hz %.2f V %lu ms", (double)hz, (double)volts, ms);
     }
     else if (!strcasecmp(verb, "LOG")) {
         if (!arg1) { reply_err("usage: LOG <off|error|warn|info|debug>"); return; }

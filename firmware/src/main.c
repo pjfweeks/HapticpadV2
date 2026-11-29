@@ -24,6 +24,7 @@
 #include "macro.h"
 #include "profile.h"
 #include "settings.h"
+#include "sound.h"
 #include "ssd1309.h"
 #include "storage.h"
 #include "system.h"
@@ -148,6 +149,7 @@ int main(void) {
         hp_led_task();       /* ring effects                                */
         hp_ui_task();        /* redraw when something changed               */
         hp_settings_task();  /* deferred write-back to the card             */
+        hp_sound_task();     /* motor chimes, one note request at a time    */
         watchdog_task();
 
         if (!splash_done && absolute_time_diff_us(get_absolute_time(), splash_until) <= 0) {
