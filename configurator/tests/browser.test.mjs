@@ -48,17 +48,34 @@ async function openPage(chrome) {
   const profile = mkdtempSync(join(tmpdir(), "hp-chrome-"));
   // --no-sandbox: CI runners cannot create Chrome's sandbox, and this
   // browser only ever loads the test's own page.
-  const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
-    "--no-first-run", "about:blank"], {stdio: "ignore"});
-  let port = null;
-  for (let i = 0; i < 100 && !port; i++) {
-    await new Promise((r) => setTimeout(r, 100));
-    try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch (err) { /* not yet */ }
+  const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"],
+  {stdio: ["ignore", "ignore", "pipe"]});
+  let ws = null;
+  const close = () => {
+    try { if (ws) ws.close(); } catch (err) { /* closed */ }
+    proc.kill("SIGKILL");
+    try { rmSync(profile, {recursive: true, force: true}); } catch (err) { /* busy */ }
+  };
+  try {
+    // Chrome prints "DevTools listening on ws://127.0.0.1:<port>/..." once ready.
+    const port = await new Promise((ok, no) => {
+      let seen = "";
+      const timer = setTimeout(() => no(new Error("the browser did not start within 30 s:\n" + seen.slice(-800))), 30000);
+      proc.stderr.on("data", (chunk) => {
+        seen += chunk;
+        const m = /DevTools listening on ws:\/\/[^:]+:(\d+)\//.exec(seen);
+        if (m) { clearTimeout(timer); ok(m[1]); }
+      });
+      proc.on("exit", (code) => { clearTimeout(timer); no(new Error(`the browser exited (${code}):\n` + seen.slice(-800))); });
+    });
+    const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page");
+    ws = new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error("could not reach the page")); });
+  } catch (err) {
+    close();               // never leave a browser behind to keep Node running
+    throw err;
   }
-  if (!port) throw new Error("the browser did not start");
-  const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
   let id = 0;
   const pending = new Map();
   ws.onmessage = (event) => {
@@ -71,7 +88,6 @@ async function openPage(chrome) {
     if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
     return r.result.result.value;
   };
-  const close = () => { ws.close(); proc.kill(); try { rmSync(profile, {recursive: true, force: true}); } catch (err) { /* busy */ } };
   return {send, evaluate, close};
 }
 
@@ -81,8 +97,10 @@ const skip = !chrome && !process.env.REQUIRE_BROWSER ? "no Chrome or Chromium fo
 test("the page as plain files, in a real browser", {skip}, async (t) => {
   assert.ok(chrome, "REQUIRE_BROWSER is set but no Chrome or Chromium was found");
   const server = await serveWebui();
-  const page = await openPage(chrome);
-  t.after(() => { page.close(); server.close(); });
+  let page = null;
+  // Registered first, so a failure anywhere below still shuts everything down.
+  t.after(() => { if (page) page.close(); server.closeAllConnections?.(); server.close(); });
+  page = await openPage(chrome);
 
   await page.send("Page.enable");
   await page.send("Page.addScriptToEvaluateOnNewDocument", {source:

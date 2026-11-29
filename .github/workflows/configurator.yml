@@ -9,24 +9,36 @@ on:
 
 jobs:
   selftest:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ['3.9', '3.12']
+        include:
+          - os: ubuntu-latest
+            python: '3.12'
+          # The Python a Mac ships with (/usr/bin/python3, 3.9), which is
+          # what the configurator must run on with nothing installed.
+          - os: macos-latest
+            python: system
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: matrix.python != 'system'
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.python }}
       # No dependencies on purpose: the app must run on a stock Python.
       - name: Self-test
-        run: python3 selftest.py
+        run: |
+          PY=${{ matrix.python == 'system' && '/usr/bin/python3' || 'python3' }}
+          $PY --version
+          $PY selftest.py
         working-directory: configurator
 
   # The browser version: its modules under Node, checked against this Python
   # version on the same inputs, and the page itself in headless Chrome.
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 10           # a hung browser fails the job, not the afternoon
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
