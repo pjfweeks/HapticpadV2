@@ -70,14 +70,19 @@ starts with the starter profiles; no SD card is needed. It needs the **16 MB**
 RP2040-Plus. Coming from the SD-card firmware with your card fitted, the first
 boot copies the card into flash. See [docs/storage.md](docs/storage.md).
 
-**3. Run the configurator.**
+**3. Open the configurator:** **https://pjfweeks.github.io/HapticpadV2/** in
+Chrome or Edge. Click **Connect your HapticPad** and pick the pad; nothing to
+install, and later visits connect by themselves. It also tells you when newer
+firmware is out.
+
+For Firefox or Safari, or to work offline, run the same configurator locally
+instead. It needs only the Python that ships with macOS:
 
 ```bash
 python3 configurator/hapticpad.py
 ```
 
-No installation: it runs on the Python that ships with macOS and opens in your
-browser. See [configurator/README.md](configurator/README.md).
+See [configurator/README.md](configurator/README.md).
 
 Building the firmware yourself is in [firmware/README.md](firmware/README.md).
 

@@ -162,6 +162,7 @@ const state = {
   settingsSaveTimer: null,
   drawer: false,
   advanced: false,
+  update: null,              // {version, uf2, notes}: newer firmware than the pad's
   diag: false,
   loading: false,
   stepsToEnd: false,        // scroll the macro list to its last step on the next draw
@@ -445,6 +446,54 @@ async function importImage(file, index) {
   say("Added “" + file.name + "” to key " + (index + 1));
 }
 
+/* --- firmware check -------------------------------------------------- */
+
+/* "HapticPad 2.1.0 proto=1" -> [2, 1, 0] and 1. */
+function padVersion(greeting) {
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(greeting || "");
+  const p = /proto=(\d+)/.exec(greeting || "");
+  return {version: m ? m.slice(1).map(Number) : null, proto: p ? Number(p[1]) : null};
+}
+
+function newer(a, b) {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+}
+
+/* latest.json is written beside the page when it is published (the pages
+ * workflow): the newest release and its UF2.  Served by hapticpad.py there
+ * is none, and the check quietly does nothing. */
+async function checkFirmware() {
+  state.update = null;
+  const pad = padVersion(state.greeting);
+  if (pad.proto !== null && pad.proto !== 1) {
+    say("This pad speaks protocol " + pad.proto + "; this page knows protocol 1, so some things may not work.", true);
+  }
+  let latest;
+  try {
+    const response = await fetch("latest.json", {cache: "no-store"});
+    if (!response.ok) return;
+    latest = await response.json();
+  } catch (err) { return; }
+  const want = padVersion(latest.version).version;
+  if (!want || !pad.version || !latest.uf2 || !newer(want, pad.version)) return;
+  state.update = latest;
+  say("Firmware " + latest.version + " is out; this pad has " + pad.version.join(".") + ". Pad settings shows how to update.");
+  if (state.drawer) renderDrawer();
+}
+
+function updateNotice() {
+  const u = state.update;
+  const have = padVersion(state.greeting).version;
+  if (!u || !have) return "";
+  return '<div class="section"><div class="label">Firmware ' + esc(u.version) + " is available</div>" +
+    '<p class="hint" style="margin:6px 0 10px">This pad has ' + esc(have.join(".")) +
+    ". Download the file, press <b>Firmware update mode</b> under Advanced, then copy the file onto the " +
+    "<code>RPI-RP2</code> drive that appears. Profiles and settings stay on the pad.</p>" +
+    '<a class="btn" href="' + esc(u.uf2) + '" download>Download firmware ' + esc(u.version) + "</a> " +
+    '<a class="btn quiet" href="' + esc(u.notes) + '" target="_blank" rel="noopener">What\'s new</a></div>';
+}
+
 /* --- connection ------------------------------------------------------ */
 
 async function findPad() {
@@ -501,6 +550,7 @@ async function onConnected(device, greeting) {
   state.connected = true;
   state.device = device;
   state.greeting = greeting || "";
+  checkFirmware();
   appendLog("connected to " + device + " - " + state.greeting);
   state.loading = true;
   renderAll();
@@ -519,6 +569,7 @@ async function onConnected(device, greeting) {
 
 function onDisconnected(message) {
   state.connected = false;
+  state.update = null;
   state.device = "";
   state.greeting = "";
   state.profile = null;
@@ -1489,6 +1540,7 @@ function renderDrawer() {
   $("drawer-body").innerHTML =
     '<div class="panel-head"><h2>Pad settings</h2><button class="btn quiet icon" data-act="close-drawer" aria-label="Close settings">' + ICON_CLOSE + "</button></div>" +
     '<p class="hint" style="margin:6px 0 0">These apply to every profile, unless a profile sets its own.</p>' +
+    updateNotice() +
 
     '<div class="section"><div class="label">Screen</div>' +
     '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +

@@ -1,0 +1,50 @@
+name: pages
+
+# Publishes the configurator at https://pjfweeks.github.io/HapticpadV2/ : the
+# same page files hapticpad.py serves, which run their own backend over Web
+# Serial when served like this.  Re-published on every release, so the page's
+# firmware check (latest.json) names the newest one.
+on:
+  push:
+    branches: [main]
+    paths: ['configurator/hp/webui/**', '.github/workflows/pages.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          cp -r configurator/hp/webui/. site/
+          # The newest release and its UF2, for the page's firmware check.
+          # Written here rather than asked of GitHub by every visitor.
+          gh release view --repo "$GITHUB_REPOSITORY" --json tagName,url,assets \
+            --jq '{version: (.tagName | ltrimstr("v")), notes: .url,
+                   uf2: ([.assets[] | select(.name | endswith(".uf2")) | .url][0])}' \
+            > site/latest.json || echo '{}' > site/latest.json
+          cat site/latest.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
