@@ -195,7 +195,7 @@ void scope_task() {
  * Core 0 writes the request fields and then bumps seq; core 1 re-reads seq
  * after copying them and retries on the next pass if it moved. */
 constexpr float    TONE_MIN_HZ  = 20.0f;
-constexpr float    TONE_MAX_HZ  = 2000.0f;   /* ~9 kHz loop: keep well under Nyquist */
+constexpr float    TONE_MAX_HZ  = 2000.0f;   /* ~8 kHz loop: keep well under Nyquist */
 /* Space-vector PWM is linear only up to Vdc/sqrt(3), 2.89 V from 5 V.  Past
  * that the driver clamps each phase to the rails and the sine is flattened,
  * which sounds raspy.  Keep the total q voltage a little under it. */
@@ -253,9 +253,9 @@ void tone_poll() {
     g_tone.on         = true;
 }
 
-/* Voltage to add to this pass's q-axis command, at most `room` V peak.  Phase comes from the
- * hardware timer, not a loop counter, so the pitch holds even though the
- * loop rate wanders with load. */
+/* Voltage to add to this pass's q-axis command, at most `room` V peak.
+ * Phase comes from the hardware timer, not a loop counter, so the pitch
+ * holds even though the loop rate wanders with load. */
 float tone_sample(float room) {
     if (!g_tone.on) return 0.0f;
     uint32_t now = time_us_32();
@@ -271,10 +271,10 @@ float tone_sample(float room) {
     if (t < g_tone.attack_us)     env = (float)t    / (float)g_tone.attack_us;
     if (left < g_tone.release_us) env = (float)left / (float)g_tone.release_us;
 
-    /* _sin() wants [0, 2pi): the phase's top bits map onto it directly. */
     /* Shrink the tone, rather than clip it, when the detent torque already
      * uses some of the linear range. */
     float amp = g_tone.amp < room ? g_tone.amp : room;
+    /* _sin() wants [0, 2pi): the phase's top bits map onto it directly. */
     return amp * env * _sin((float)g_tone.phase * (_2PI / 4294967296.0f));
 }
 
@@ -355,7 +355,6 @@ void core1_entry() {
         if (cmd.enabled != motor_enabled) {
             motor_enabled = cmd.enabled;
             if (motor_enabled) motor.enable(); else motor.disable();
-            if (!motor_enabled) g_tone.on = false;
             HP_LOGD(TAG, "motor %s", motor_enabled ? "enabled" : "parked");
         }
 
@@ -368,6 +367,9 @@ void core1_entry() {
         emit_ticks(cmd, angle, last_tick_angle);
 
         tone_poll();
+        /* A parked motor plays nothing, and a tone asked for while parked is
+         * dropped, not held until the screensaver wakes the motor. */
+        if (!motor_enabled) g_tone.on = false;
         if (motor_enabled) {
             float base = torque_for(cmd, angle, velocity);
             float room = TONE_LINEAR_V - fabsf(base);
