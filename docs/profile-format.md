@@ -90,6 +90,11 @@ are the same thing to everything downstream.
 | modified scroll | `CTRL+SCROLL_UP` | how `zoom` is expressed |
 | pause | `WAIT` with a delay | a step that only waits |
 
+In a combination a letter is its key in either case: `CTRL+L` and `ctrl+l` are
+both Ctrl and L. Shift is added only when `SHIFT` is written. Symbols that
+need Shift on a US keyboard, such as `!`, bring it with them. In `TEXT:`
+capitals are typed as capitals.
+
 ### Steps
 
 `btnN_action` is up to 8 steps separated by `;`, each `action,delay_ms` where

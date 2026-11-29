@@ -171,6 +171,12 @@ static bool parse_combo(const char *s, hp_step_t *out) {
                 uint8_t key;
                 if (lookup_named_key(tok, len, &key)) {
                     if (nkeys < HP_STEP_KEYS) out->keys[nkeys++] = key;
+                } else if (len == 1 && isalpha((unsigned char)tok[0])) {
+                    /* A letter names its key, in either case: "CTRL+L" is
+                     * Ctrl and L, not Ctrl and a capital L (Ctrl+Shift+L).
+                     * Shift is only ever added when SHIFT is written. */
+                    if (nkeys < HP_STEP_KEYS)
+                        out->keys[nkeys++] = (uint8_t)(HID_KEY_A + (toupper((unsigned char)tok[0]) - 'A'));
                 } else if (len == 1) {
                     uint8_t k, m;
                     if (!hp_char_to_key(tok[0], &k, &m)) return false;

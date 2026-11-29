@@ -177,6 +177,13 @@ fitted, the first boot copies it into flash.
 
 ### Fixed
 
+- **Shortcuts with letters no longer add Shift.** A letter in a key
+  combination was read as a character to type, so a capital, as the
+  configurator records them and the starter profiles and presets write
+  them, added Shift: `CTRL+L` sent Ctrl+Shift+L, and `K` sent Shift+K. A
+  letter now names its key in either case; Shift is only sent when `SHIFT`
+  is written. Typed text (`TEXT:`) still types capitals.
+
 - **Display chip select released early.** The driver waited a fixed 3 µs
   after the TX FIFO drained before moving CS or DC, which only covers the last
   byte at 8 MHz, and the end-of-frame release did not wait at all, so the last
