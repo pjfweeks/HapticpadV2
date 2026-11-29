@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HapticPad - Web Serial test</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; }
+  body { max-width: 760px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; color: GrayText; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid GrayText; background: Canvas; color: CanvasText; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  #state { font-weight: 600; }
+  pre { background: color-mix(in srgb, CanvasText 6%, Canvas); padding: 12px; border-radius: 8px; overflow: auto; max-height: 320px; white-space: pre-wrap; }
+  .bad { color: #c2410c; }
+</style>
+</head>
+<body>
+<h1>HapticPad: Web Serial test</h1>
+<p>Phase 1 of the browser configurator. Talks to the pad straight from the page with <code>serial.js</code>; nothing else is involved.
+Close the Python configurator first, so only one program has the pad open.</p>
+
+<div id="unsupported" class="bad" hidden>This browser has no Web Serial. Open the page in Chrome or Edge.</div>
+<div class="row">
+  <button id="connect">Connect</button>
+  <button id="disconnect" disabled>Disconnect</button>
+  <span id="state">Not connected</span>
+</div>
+<div class="row">
+  <button data-cmd="info" disabled>INFO</button>
+  <button data-cmd="status" disabled>STATUS</button>
+  <button data-cmd="profiles" disabled>PROFILES</button>
+  <button data-cmd="list" disabled>LIST /</button>
+  <button data-cmd="config" disabled>Read config.txt</button>
+  <button data-cmd="roundtrip" disabled>Write, read back, delete a test file</button>
+</div>
+<h2 style="font-size:15px">Result</h2>
+<pre id="out">-</pre>
+<h2 style="font-size:15px">Pad log</h2>
+<pre id="log"></pre>
+
+<script type="module">
+import {webSerialSupported, grantedPads, choosePad, connectWebSerial} from "./serial.js";
+
+const $ = (id) => document.getElementById(id);
+let session = null;
+
+function show(value) {
+  $("out").textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+function log(line) {
+  const el = $("log");
+  el.textContent += line + "\n";
+  el.scrollTop = el.scrollHeight;
+}
+function setConnected(on, label) {
+  $("state").textContent = label;
+  $("connect").disabled = on;
+  $("disconnect").disabled = !on;
+  document.querySelectorAll("[data-cmd]").forEach((b) => { b.disabled = !on; });
+}
+
+async function open(port) {
+  session = await connectWebSerial(port, {
+    onLog: log,
+    onClose: (reason) => { session = null; setConnected(false, "Not connected (" + reason + ")"); },
+  });
+  const hello = await session.link.ping();
+  await session.link.expect("LOG info");       // make sure the log streams
+  setConnected(true, "Connected: " + hello);
+}
+
+const actions = {
+  info: () => session.link.info(),
+  status: () => session.link.status(),
+  profiles: () => session.link.profiles(),
+  list: () => session.link.listdir("/"),
+  config: () => session.link.settingsText(),
+  roundtrip: async () => {
+    const data = new Uint8Array(3000).map((_, i) => (i * 131 + 7) & 255);
+    const t0 = performance.now();
+    const stored = await session.link.writeFile("/web-serial-test.bin", data);
+    const back = await session.link.readFile("/web-serial-test.bin");
+    const same = back.length === data.length && back.every((v, i) => v === data[i]);
+    await session.link.delete("/web-serial-test.bin");
+    const gone = !(await session.link.command("READ /web-serial-test.bin")).ok;
+    return {stored, readBackIdentical: same, deletedAfterwards: gone, ms: Math.round(performance.now() - t0)};
+  },
+};
+
+document.querySelectorAll("[data-cmd]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    show("...");
+    try { show(await actions[button.dataset.cmd]()); }
+    catch (err) { show("Failed: " + err.message); }
+  });
+});
+
+$("connect").addEventListener("click", async () => {
+  try { await open(await choosePad()); }
+  catch (err) { setConnected(false, "Not connected (" + err.message + ")"); }
+});
+$("disconnect").addEventListener("click", () => session && session.close());
+
+if (!webSerialSupported()) {
+  $("unsupported").hidden = false;
+  $("connect").disabled = true;
+} else {
+  // A pad this site was already given reconnects without a click.
+  grantedPads().then((ports) => { if (ports.length) open(ports[0]).catch((err) => setConnected(false, "Not connected (" + err.message + ")")); });
+  navigator.serial.addEventListener("connect", (event) => { if (!session) open(event.target).catch(() => {}); });
+}
+</script>
+</body>
+</html>

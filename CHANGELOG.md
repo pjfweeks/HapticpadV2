@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **The configurator's serial protocol in the browser.** First step towards
+  a configurator that runs from a web page in Chrome or Edge with nothing to
+  install. `configurator/hp/webui/serial.js` speaks the pad's protocol over
+  Web Serial, the same calls as `hp/protocol.py`, and reconnects on its own
+  on a later visit; `serial-test.html` exercises it against a pad, and
+  `configurator/tests/` tests it under Node with a simulated pad.
+
 ## 2.1.0
 
 Profiles and settings move from the SD card into the board's own flash,

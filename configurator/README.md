@@ -134,6 +134,27 @@ python3 selftest.py
 Checks the profile round trip, the icon converter, the OLED preview and the
 web API including the token enforcement. No hardware needed.
 
+The browser version's code has its own tests, run with Node 18 or later:
+
+```bash
+node --test tests/
+```
+
+## The browser version (in progress)
+
+The configurator is moving into the browser, talking to the pad directly
+over Web Serial in Chrome or Edge, so a new owner installs nothing; this
+Python version stays for Firefox, Safari and offline use. So far there is
+`hp/webui/serial.js`, the serial protocol in the browser, and
+`hp/webui/serial-test.html`, a page that exercises it. To try it, serve the
+folder on `localhost` (Web Serial needs a secure page, and `localhost` is one),
+close the Python configurator, and open it in Chrome or Edge:
+
+```bash
+python3 -m http.server 8766 --bind 127.0.0.1 -d hp/webui
+# then open http://127.0.0.1:8766/serial-test.html
+```
+
 ## Talking to the pad without any of this
 
 The protocol is plain text, so a terminal is enough:
@@ -160,3 +181,6 @@ command list is at the top of `../firmware/src/cdc_protocol.h`.
 | `hp/preview.py` | renders the OLED screen |
 | `hp/font5x7.py` | the firmware's font, generated from `src/font5x7.h` |
 | `selftest.py` | offline checks |
+| `hp/webui/serial.js` | the browser version's serial protocol, over Web Serial |
+| `hp/webui/serial-test.html` | a page that exercises `serial.js` against a pad |
+| `tests/` | Node tests for the browser version's code |
