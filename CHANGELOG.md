@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
+
+Profiles and settings move from the SD card into the board's own flash,
+which needs the **16 MB** RP2040-Plus. The card is optional; with one
+fitted, the first boot copies it into flash.
 
 ### Added
 

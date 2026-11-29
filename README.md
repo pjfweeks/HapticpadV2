@@ -50,7 +50,7 @@ Full details in [CHANGELOG.md](CHANGELOG.md); coming from a working v1 pad, read
 
 ```
 firmware/      HapticPad 2.0 firmware — C/C++ on the Pico SDK
-  release/     hapticpad-2.0.0.uf2, ready to flash
+  release/     hapticpad-2.1.0.uf2, ready to flash
 configurator/  desktop app: profiles, macros, icons, settings over USB
 hardware/      PCBs (KiCad + gerbers), 3D printable and machinable parts, BOM
 sd-card/       the starter set built into the firmware: config.txt, profiles, icons
@@ -61,7 +61,7 @@ docs/          everything below
 ## Getting started
 
 **1. Flash the firmware.** Hold BOOTSEL while plugging the pad in, then drag
-`firmware/release/hapticpad-2.0.0.uf2` onto the `RPI-RP2` drive. That is the
+`firmware/release/hapticpad-2.1.0.uf2` onto the `RPI-RP2` drive. That is the
 last time you need the BOOTSEL button — afterwards the pad's menu and the
 configurator can both reboot it into the bootloader.
 

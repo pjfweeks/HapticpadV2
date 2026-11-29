@@ -18,7 +18,7 @@ only copy of your macros, and the v2 firmware does not read it.
 ## 2. Flash
 
 Hold BOOTSEL while plugging the pad in and drag
-[`firmware/release/hapticpad-2.0.0.uf2`](../firmware/release/) onto the
+[`firmware/release/hapticpad-2.1.0.uf2`](../firmware/release/) onto the
 `RPI-RP2` drive. This is the last time you need BOOTSEL — afterwards the pad's
 own menu has a **Firmware update** entry, and so does the configurator.
 

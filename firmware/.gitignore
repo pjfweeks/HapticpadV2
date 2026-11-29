@@ -6,3 +6,6 @@ build/
 *.dis
 *.map
 .DS_Store
+
+# ...except the prebuilt release, committed on purpose (see the root .gitignore)
+!release/*.uf2

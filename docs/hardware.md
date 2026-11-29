@@ -16,7 +16,7 @@ The full BOM with links is in [`hardware/bom/`](../hardware/bom/).
 | 1 | Magnetic encoder board |
 | 1 | 2804 100 kV brushless gimbal motor |
 | 6 | Kailh low-profile switches |
-| 1 | RP2040-Plus board (Waveshare), **16 MB version** — the 4 MB one is not supported |
+| 1 | RP2040-Plus board (Waveshare), **16 MB version** — the 4 MB one is not supported since 2.1.0 (see `firmware/release/README.md`) |
 | 1 | TMC6300 motor driver board (SparkFun) |
 | 1 | microSD module — optional, for copying files to and from a computer |
 | 4 | 6×1 mm magnets |

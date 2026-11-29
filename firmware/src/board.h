@@ -133,7 +133,7 @@ extern "C" {
 
 /* Firmware identity, reported to the configurator over USB CDC. */
 #define HP_FW_NAME     "HapticPad"
-#define HP_FW_VERSION  "2.0.0"
+#define HP_FW_VERSION  "2.1.0"
 #define HP_PROTO_VERSION 1
 
 #ifdef __cplusplus
