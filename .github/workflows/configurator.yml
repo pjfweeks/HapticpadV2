@@ -34,8 +34,9 @@ jobs:
           $PY selftest.py
         working-directory: configurator
 
-  # The browser version: its modules under Node, checked against this Python
-  # version on the same inputs, and the page itself in headless Chrome.
+  # The browser version: its modules under Node, checked against the same
+  # recorded results as selftest.py (tests/fixtures), and the page itself
+  # in headless Chrome.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10           # a hung browser fails the job, not the afternoon
@@ -44,9 +45,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'        # the oldest with a built-in WebSocket
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'    # the tests compare against the Python version
       - name: Tests
         run: node --test configurator/tests/*.test.mjs
         env:

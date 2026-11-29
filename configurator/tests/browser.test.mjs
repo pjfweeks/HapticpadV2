@@ -5,13 +5,13 @@
 // imported icon blank, and only a browser shows that).
 //
 // Uses $CHROME, else google-chrome, chromium or chromium-browser.  Without
-// one the test is skipped, unless REQUIRE_BROWSER=1 (set in CI).  Needs
-// python3 for the expected results, like parity.test.mjs.
+// one the test is skipped, unless REQUIRE_BROWSER=1 (set in CI).  Expected
+// icons come from fixtures/expected.json, shared with the Python version.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {createServer} from "node:http";
-import {mkdtempSync, readFileSync, readdirSync, rmSync, existsSync} from "node:fs";
+import {mkdtempSync, readFileSync, rmSync, existsSync} from "node:fs";
 import {join, dirname, extname} from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath} from "node:url";
@@ -19,9 +19,7 @@ import {fileURLToPath} from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
 const WEBUI = join(HERE, "..", "hp", "webui");
-const ICONS = join(REPO, "assets", "icons-png");
-
-const py = (...args) => JSON.parse(execFileSync("python3", [join(HERE, "py_reference.py"), ...args], {maxBuffer: 64 << 20}).toString());
+const EXPECTED = JSON.parse(readFileSync(join(HERE, "fixtures", "expected.json"), "utf8"));
 
 function findChrome() {
   for (const name of [process.env.CHROME, "google-chrome", "chromium", "chromium-browser"].filter(Boolean)) {
@@ -118,14 +116,14 @@ test("the page as plain files, in a real browser", {skip}, async (t) => {
     assert.equal(await page.evaluate("api('/api/vocabulary').then(v => v.wheel_funcs.length)"), 11);
   });
 
-  await t.test("imported images become Python's icons", async () => {
-    const pngs = readdirSync(ICONS).filter((f) => f.endsWith(".png")).sort().filter((_, i) => i % 25 === 0);
-    for (const f of pngs) {
-      const want = py("icon", join(ICONS, f)).auto;
-      const b64 = readFileSync(join(ICONS, f)).toString("base64");
+  await t.test("imported images become the recorded icons", async () => {
+    const pngs = Object.entries(EXPECTED.icons).filter(([, e]) => e.png);
+    assert.ok(pngs.length >= 3);
+    for (const [name, entry] of pngs) {
+      const b64 = readFileSync(join(HERE, "..", entry.png)).toString("base64");
       const got = await page.evaluate(`api('/api/icon/convert', {image: ${JSON.stringify(b64)}, mode: 'auto', threshold: 128})`);
-      assert.equal(got.data, want.data, f);
-      assert.equal(got.mode, want.mode, f);
+      assert.equal(got.data, entry.modes.auto.data, name);
+      assert.equal(got.mode, entry.modes.auto.mode, name);
     }
   });
 

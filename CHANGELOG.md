@@ -19,6 +19,14 @@
   under Node require the browser modules to give the Python version's
   results on the same inputs. Kitty mode's `cat.gif` and `cat.rtttl` moved
   into `hp/webui/` so both versions serve them.
+- **One set of recorded results keeps both configurators in step.**
+  `configurator/tests/fixtures/expected.json` records what the Python
+  version makes of the starter profiles, an awkward hand-written profile,
+  a few icons, Kitty mode and a backup. `selftest.py` checks the Python
+  version against it and the Node tests check the browser version, so a
+  change to only one fails the other's tests; `tests/make_fixtures.py`
+  re-records it after an intended change. The Node tests no longer need
+  Python.
 - **The configurator is published at https://pjfweeks.github.io/HapticpadV2/.**
   Open it in Chrome or Edge, click Connect, done. GitHub Pages serves the
   page files from `configurator/hp/webui`, re-published on every change and

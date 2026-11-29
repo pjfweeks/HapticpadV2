@@ -175,15 +175,39 @@ naming the newest release and its UF2. When a pad with older firmware
 connects, the page says so and offers the download, at the top of Pad
 settings.
 
-The tests in `tests/` run the browser modules under Node and check them
-against this Python version on the same inputs (they need `python3`):
-profiles parsed and saved, the screen preview's pixels, icon conversion,
-the vocabulary, the font, Kitty mode's files and backup zips must all come
-out identical. `browser.test.mjs` also opens the page in headless Chrome or
-Chromium (`$CHROME`, else whichever is installed; skipped without one) to
-cover what Node cannot: the page loading as plain files, and the browser's
-own image decoding. GitHub Actions runs them all, with Chrome, on every push
-that touches the configurator.
+## Two versions, one page
+
+| Use | When |
+| --- | --- |
+| https://pjfweeks.github.io/HapticpadV2/ | Chrome or Edge, nothing to install: almost everyone |
+| `python3 hapticpad.py` | Firefox or Safari, working offline, or developing |
+
+Both serve the same files in `hp/webui/`; only the backend differs: Python
+behind HTTP (`hp/webserver.py` and the modules it uses), or JavaScript in the
+page (`hp/webui/local.js` and its modules). So a change to how something
+*looks* is made once, and a change to what the configurator *does* (how a
+profile is read or written, how an icon is converted, the preview, backups,
+Kitty mode) is made in both.
+
+`tests/fixtures/expected.json` keeps them in step. It records what the Python
+version makes of a fixed set of inputs: the starter profiles plus an awkward
+hand-written one (`tests/fixtures/edge.txt`), a few icons, Kitty mode's
+files and a backup. `selftest.py` checks the Python version against it, and
+`node --test` checks the browser version against the same file, so changing
+only one version fails the other's tests. After changing behaviour on purpose
+in both:
+
+```bash
+python3 tests/make_fixtures.py   # re-record, then read the diff before committing
+python3 selftest.py
+node --test tests/*.test.mjs
+```
+
+`browser.test.mjs` also opens the page in headless Chrome or Chromium
+(`$CHROME`, else whichever is installed; skipped without one) to cover what
+Node cannot: the page loading as plain files, and the browser's own image
+decoding. GitHub Actions runs everything, with Chrome and on the Mac's own
+Python, on every push that touches the configurator.
 
 ## Talking to the pad without any of this
 
@@ -217,4 +241,5 @@ command list is at the top of `../firmware/src/cdc_protocol.h`.
 | `hp/webui/gif.js`, `song.js`, `kitty.js`, `backup.js` | ports of `gif.py`, `song.py`, `kitty.py`, `backup.py` |
 | `hp/webui/cat.gif`, `cat.rtttl` | Kitty mode's animation and tune, served to both versions |
 | `hp/webui/serial-test.html` | a page that exercises `serial.js` against a pad |
-| `tests/` | Node tests for the browser version, checked against this Python version |
+| `tests/` | Node tests for the browser version |
+| `tests/fixtures/` | recorded results both versions are tested against; `tests/make_fixtures.py` re-records them |

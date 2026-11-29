@@ -9,6 +9,7 @@ machine from driving the pad.  Run it after touching anything under hp/.
 """
 
 import glob
+import json
 import os
 import sys
 
@@ -205,6 +206,29 @@ def test_backup_zip():
         check("backup refuses a non-zip", True)
 
 
+def test_fixtures():
+    """The Python version against tests/fixtures/expected.json, which the
+    browser version's tests read too: if either changes on its own, one of
+    them fails."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
+    import make_fixtures
+    with open(make_fixtures.EXPECTED, encoding="utf-8") as fh:
+        expected = json.load(fh)
+    actual = json.loads(json.dumps(make_fixtures.build()))
+    hint = "if this change is intended, update the browser version too, then run python3 tests/make_fixtures.py"
+    for section in sorted(expected):
+        if section.startswith("_"):
+            continue
+        ok = actual.get(section) == expected[section]
+        if not ok and isinstance(expected[section], dict):
+            differ = sorted(k for k in set(expected[section]) | set(actual.get(section, {}))
+                            if expected[section].get(k) != actual.get(section, {}).get(k))
+            hint_here = "%s differ: %s; %s" % (section, ", ".join(differ[:5]), hint)
+        else:
+            hint_here = hint
+        check("fixtures: %s as recorded" % section, ok, hint_here)
+
+
 def test_webserver():
     """Starts the real server and exercises the endpoints that need no pad.
 
@@ -325,6 +349,7 @@ def main():
     test_active_file()
     test_kitty()
     test_backup_zip()
+    test_fixtures()
     test_webserver()
 
     print()

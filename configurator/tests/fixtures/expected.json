@@ -1,0 +1,3128 @@
+{
+ "_comment": "Made by tests/make_fixtures.py from the Python configurator; see its docstring.",
+ "backup": {
+  "files_sha256": {
+   "/config.txt": "222425c1e5d1721ae37b0a513e869359732b95d25f84d364a0468024dc9e157b",
+   "/profiles/a.txt": "6c300708e6391ccd9d63a41caabdbcae550613817e799d051fba86e90b16f18b",
+   "/profiles/icons/a.bin": "107de2bc788e11029f7851f8e1b0b5afb4e34379c709fc840689ebd3d1f51b5b"
+  }
+ },
+ "font_sha256": "c6628e1c13dd7445117e2179862bbe27d43e3ac0ce0b6153b7eee906cccf96ae",
+ "icons": {
+  "ad.png": {
+   "height": 24,
+   "modes": {
+    "alpha": {
+     "coverage": 0.4513888888888889,
+     "data": "AAAAAAAAAAAAAAAA/P8//v9//v9/fv9zPv5zHvxzjjhwzhlwzplzDphzDphzzhlwzjl4/v9//v9//P8/AAAAAAAAAAAAAAAA",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.4513888888888889,
+     "data": "AAAAAAAAAAAAAAAA/P8//v9//v9/fv9zPv5zHvxzjjhwzhlwzplzDphzDphzzhlwzjl4/v9//v9//P8/AAAAAAAAAAAAAAAA",
+     "mode": "alpha"
+    },
+    "dark": {
+     "coverage": 0.0,
+     "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.4513888888888889,
+     "data": "AAAAAAAAAAAAAAAA/P8//v9//v9/fv9zPv5zHvxzjjhwzhlwzplzDphzDphzzhlwzjl4/v9//v9//P8/AAAAAAAAAAAAAAAA",
+     "mode": "light"
+    }
+   },
+   "png": "../assets/icons-png/ad.png",
+   "rgba": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAP///////////////////////////////wAAAAD/////////////////////////////////////////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAP//////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAP////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAAAAAAAP////8AAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAA////////////////AAAAAAAAAAD//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAA////////////////AAAAAAAAAAD//////////wAAAAAAAAAA////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////wAAAAAAAAAA////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////wAAAAAAAAAA////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAA////////////////AAAAAAAAAAD//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAP///////////////wAAAAAAAAAA////////////////AAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////8AAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "width": 24
+  },
+  "bullet-list.png": {
+   "height": 24,
+   "modes": {
+    "alpha": {
+     "coverage": 0.24479166666666666,
+     "data": "AAAAAAAAAAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAAAAA",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.24479166666666666,
+     "data": "AAAAAAAAAAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAAAAA",
+     "mode": "alpha"
+    },
+    "dark": {
+     "coverage": 0.0,
+     "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.24479166666666666,
+     "data": "AAAAAAAAAAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAHPw/HP5/HPw/AAAAAAAAAAAAAAAA",
+     "mode": "light"
+    }
+   },
+   "png": "../assets/icons-png/bullet-list.png",
+   "rgba": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAA//////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAA//////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAA//////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "width": 24
+  },
+  "copy.png": {
+   "height": 24,
+   "modes": {
+    "alpha": {
+     "coverage": 0.5989583333333334,
+     "data": "AAAAAP8CgP8GgP8OgP8euP8+vP8AvP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/PP8fPAAA/P8A/P8A+H8AAAAA",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.5989583333333334,
+     "data": "AAAAAP8CgP8GgP8OgP8euP8+vP8AvP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/PP8fPAAA/P8A/P8A+H8AAAAA",
+     "mode": "alpha"
+    },
+    "dark": {
+     "coverage": 0.0,
+     "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.5989583333333334,
+     "data": "AAAAAP8CgP8GgP8OgP8euP8+vP8AvP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/vP8/PP8fPAAA/P8A/P8A+H8AAAAA",
+     "mode": "light"
+    }
+   },
+   "png": "../assets/icons-png/copy.png",
+   "rgba": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////wAAAAD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////wAAAAD//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////wAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////////////////////wAAAAD/////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAP///////////////////////////////////////////////wAAAAD//////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAP///////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAAAAAAD/////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "width": 24
+  },
+  "flag.png": {
+   "height": 24,
+   "modes": {
+    "alpha": {
+     "coverage": 0.4305555555555556,
+     "data": "AAAAAAAAGAAAPAAAPAAg2B84+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8fOOAHGAAAGAAAGAAAGAAAAAAAAAAA",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.4305555555555556,
+     "data": "AAAAAAAAGAAAPAAAPAAg2B84+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8fOOAHGAAAGAAAGAAAGAAAAAAAAAAA",
+     "mode": "alpha"
+    },
+    "dark": {
+     "coverage": 0.0,
+     "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.4305555555555556,
+     "data": "AAAAAAAAGAAAPAAAPAAg2B84+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8/+P8fOOAHGAAAGAAAGAAAGAAAAAAAAAAA",
+     "mode": "light"
+    }
+   },
+   "png": "../assets/icons-png/flag.png",
+   "rgba": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////wAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAA/////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "width": 24
+  },
+  "lock-open.png": {
+   "height": 24,
+   "modes": {
+    "alpha": {
+     "coverage": 0.4184027777777778,
+     "data": "AAAAAAAAAIAHAOAfAPA/AHA4ADhwADhwADhwADhwADhw/P8B/v8D/v8D/v8D/v8D/v8D/v8D/v8D/v8D/v8D/P8BAAAAAAAA",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.4184027777777778,
+     "data": "AAAAAAAAAIAHAOAfAPA/AHA4ADhwADhwADhwADhwADhw/P8B/v8D/v8D/v8D/v8D/v8D/v8D/v8D/v8D/v8D/P8BAAAAAAAA",
+     "mode": "alpha"
+    },
+    "dark": {
+     "coverage": 0.0,
+     "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.4184027777777778,
+     "data": "AAAAAAAAAIAHAOAfAPA/AHA4ADhwADhwADhwADhwADhw/P8B/v8D/v8D/v8D/v8D/v8D/v8D/v8D/v8D/v8D/P8BAAAAAAAA",
+     "mode": "light"
+    }
+   },
+   "png": "../assets/icons-png/lock-open.png",
+   "rgba": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAP///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8AAAAAAAAAAAAAAAD///////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "width": 24
+  },
+  "made-up dark on light": {
+   "height": 48,
+   "modes": {
+    "alpha": {
+     "coverage": 1.0,
+     "data": "////////////////////////////////////////////////////////////////////////////////////////////////",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.2222222222222222,
+     "data": "AAAAAAAAAAAAAAAAAHwAAP8BgMMDwAEHwAAHYAAGYAAGYAAGYAAG4AAGwAAH4P8H4P8H4P8H4P8H4P8HAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "dark": {
+     "coverage": 0.2222222222222222,
+     "data": "AAAAAAAAAAAAAAAAAHwAAP8BgMMDwAEHwAAHYAAGYAAGYAAGYAAG4AAGwAAH4P8H4P8H4P8H4P8H4P8HAAAAAAAAAAAAAAAA",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.7777777777777778,
+     "data": "/////////////////4P//wD+fzz8P/74P//4n//5n//5n//5n//5H//5P//4HwD4HwD4HwD4HwD4HwD4////////////////",
+     "mode": "light"
+    }
+   },
+   "rgba": "8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/FB4o/xQeKP8UHij/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/8Ovm//Dr5v/w6+b/",
+   "width": 48
+  },
+  "made-up light on dark": {
+   "height": 48,
+   "modes": {
+    "alpha": {
+     "coverage": 1.0,
+     "data": "////////////////////////////////////////////////////////////////////////////////////////////////",
+     "mode": "alpha"
+    },
+    "auto": {
+     "coverage": 0.2222222222222222,
+     "data": "AAAAAAAAAAAAAAAAAHwAAP8BgMMDwAEHwAAHYAAGYAAGYAAGYAAG4AAGwAAH4P8H4P8H4P8H4P8H4P8HAAAAAAAAAAAAAAAA",
+     "mode": "light"
+    },
+    "dark": {
+     "coverage": 0.7777777777777778,
+     "data": "/////////////////4P//wD+fzz8P/74P//4n//5n//5n//5n//5H//5P//4HwD4HwD4HwD4HwD4HwD4////////////////",
+     "mode": "dark"
+    },
+    "light": {
+     "coverage": 0.2222222222222222,
+     "data": "AAAAAAAAAAAAAAAAAHwAAP8BgMMDwAEHwAAHYAAGYAAGYAAGYAAG4AAGwAAH4P8H4P8H4P8H4P8H4P8HAAAAAAAAAAAAAAAA",
+     "mode": "light"
+    }
+   },
+   "rgba": "CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/5vD6/+bw+v/m8Pr/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/CgwO/woMDv8KDA7/",
+   "width": 48
+  }
+ },
+ "kitty": {
+  "files_sha256": {
+   "anim.bin": "8a568381f2d07a597634f4e9c238f807cf57ee9b8046480c5b99a310f10ca9fb",
+   "f0.bin": "73a89aa1eb1ab444e80f1f3cc1bdcdb593e689abb2d60f708446f32c87e6e97d",
+   "f1.bin": "bd112832a9a32cae48052f995b28bd1a193b448caf1c56d9f6a19201cfbc2173",
+   "f2.bin": "3e8e4b39028f9728a5bee9f1d93e58cc422b11ff9b6259cf2e6a06eb5d6c327e",
+   "f3.bin": "1d293d84a012f9da682ae34f310c76619fa07f2faf994ccac91a9296edf2206e",
+   "f4.bin": "a04f3f5ce1940fc4103bd0d9ef72a860dfc01c4e4d7db7db6e8f9961cef1d27e",
+   "f5.bin": "022901a87e2275ab42b7c6228eaccbc222e987e3318848b1d558d7e3f8eff4be",
+   "f6.bin": "dcf1f90df2627c65f96e0a94fdae43cf659ef59efa783b07655b42232dad2ff0",
+   "f7.bin": "9a642a53207d5493ba21d4fb166f8d810c9a391f5e5239c3bdb9d1e00b8f6cef",
+   "f8.bin": "7548fd2deccee23b9e1e8aea1cbc8bf9b4c80c6206943bdc1848ec2ed4ac627e",
+   "tune.bin": "cdc350e1ca4a9eae4b2751506e90493a73ea5f60363fe7daab465dcba557bd55"
+  },
+  "notes": [
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    987.766603,
+    214.285714
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    987.766603,
+    107.142857
+   ],
+   [
+    1108.730524,
+    107.142857
+   ],
+   [
+    1244.507935,
+    107.142857
+   ],
+   [
+    1108.730524,
+    107.142857
+   ],
+   [
+    932.327523,
+    107.142857
+   ],
+   [
+    987.766603,
+    214.285714
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    987.766603,
+    214.285714
+   ],
+   [
+    1108.730524,
+    107.142857
+   ],
+   [
+    932.327523,
+    107.142857
+   ],
+   [
+    987.766603,
+    107.142857
+   ],
+   [
+    1108.730524,
+    107.142857
+   ],
+   [
+    1318.510228,
+    107.142857
+   ],
+   [
+    1244.507935,
+    107.142857
+   ],
+   [
+    1318.510228,
+    107.142857
+   ],
+   [
+    1108.730524,
+    107.142857
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    830.609395,
+    214.285714
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    null,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    null,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    554.365262,
+    214.285714
+   ],
+   [
+    587.329536,
+    214.285714
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    830.609395,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    622.253967,
+    214.285714
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    830.609395,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    587.329536,
+    214.285714
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    214.285714
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    554.365262,
+    214.285714
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    830.609395,
+    214.285714
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    null,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    null,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    554.365262,
+    214.285714
+   ],
+   [
+    587.329536,
+    214.285714
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    830.609395,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    622.253967,
+    214.285714
+   ],
+   [
+    739.988845,
+    214.285714
+   ],
+   [
+    830.609395,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    587.329536,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    587.329536,
+    214.285714
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    214.285714
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    554.365262,
+    214.285714
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    311.126984,
+    107.142857
+   ],
+   [
+    329.627557,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    466.163762,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    466.163762,
+    214.285714
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    311.126984,
+    107.142857
+   ],
+   [
+    329.627557,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    554.365262,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    466.163762,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    369.994423,
+    107.142857
+   ],
+   [
+    415.304698,
+    107.142857
+   ],
+   [
+    493.883301,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    622.253967,
+    107.142857
+   ],
+   [
+    659.255114,
+    107.142857
+   ],
+   [
+    739.988845,
+    107.142857
+   ],
+   [
+    493.883301,
+    214.285714
+   ],
+   [
+    554.365262,
+    214.285714
+   ]
+  ]
+ },
+ "profiles": {
+  "edge.txt": {
+   "input": "tests/fixtures/edge.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CTRL+V,250;TEXT:a,b,c;ENTER,10",
+      "icon": "",
+      "label": "Paste,then",
+      "steps": [
+       {
+        "action": "CTRL+V",
+        "delay": 250
+       },
+       {
+        "action": "TEXT:a,b,c",
+        "delay": 0
+       },
+       {
+        "action": "ENTER",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "",
+      "icon": "copy.bin",
+      "label": "",
+      "steps": []
+     },
+     {
+      "action": "A;B;C;D;E;F;G;H",
+      "icon": "",
+      "label": "",
+      "steps": [
+       {
+        "action": "A",
+        "delay": 0
+       },
+       {
+        "action": "B",
+        "delay": 0
+       },
+       {
+        "action": "C",
+        "delay": 0
+       },
+       {
+        "action": "D",
+        "delay": 0
+       },
+       {
+        "action": "E",
+        "delay": 0
+       },
+       {
+        "action": "F",
+        "delay": 0
+       },
+       {
+        "action": "G",
+        "delay": 0
+       },
+       {
+        "action": "H",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "action": "",
+      "icon": "",
+      "label": "",
+      "steps": []
+     },
+     {
+      "action": "",
+      "icon": "",
+      "label": "",
+      "steps": []
+     },
+     {
+      "action": "",
+      "icon": "",
+      "label": "",
+      "steps": []
+     }
+    ],
+    "detents": "4",
+    "effective_wheel": [
+     "CTRL+RIGHT",
+     "SCROLL_DOWN"
+    ],
+    "extra": [
+     "btn7_label=ignored: there is no button 7",
+     "unknown_key = kept verbatim",
+     "=no key"
+    ],
+    "filename": "edge.txt",
+    "led_brightness": "",
+    "led_mode": "breath",
+    "led_overrides": {
+     "brightness": false,
+     "mode": true,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#FF8800",
+    "led_secondary": "",
+    "name": "Odd one",
+    "strength": "1.5",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "CTRL+RIGHT",
+    "wheel_func": "scroll"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11100011111101111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011101111101111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011101100101100101111111100011010011100011111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11011101011001011001111111011101001101011101111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11011101011101011101111111011101011101000001111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011101011001011001111111011101011101011111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11100011100101100101111111100011011101100011111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "01111111111111111111111111111111111111110000111111111111111111111111111111111111111000011111111111111111111111111111111111111100",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10111100000000000000001000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10100010000000000000001000000000101000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10100010011000011110111110011100010100001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10111100000100100000001000100010001010001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10100000011100011100001000111110010100001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10100000100100000010001010100000101000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10100000011110111100000100011100000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "01111111111111111111111111111111111111110000111111111111111111111111111111111111111000011111111111111111111111111111111111111100",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "01111111111111111111111111111111111111110000111111111111111111111111111111111111111000011111111111111111111111111111111111111100",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "10000000000000000000000000000000000000001001000000000000000000000000000000000000000100100000000000000000000000000000000000000010",
+    "01111111111111111111111111111111111111110000111111111111111111111111111111111111111000011111111111111111111111111111111111111100",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Odd one\n# Written by the HapticPad configurator.\n\nname=Odd one\n\n# LED ring - anything omitted follows the device setting\nled_mode=breath\nled_primary=#FF8800\n\nwheel=clicky\nwheel_func=scroll\nwheel_detents=4\nwheel_strength=1.5\nwheel_cw=CTRL+RIGHT\n\n# button 1\nbtn1_label=Paste,then\nbtn1_action=CTRL+V,250;TEXT:a,b,c;ENTER,10\n\n# button 2\nbtn2_label=\nbtn2_icon=copy.bin\n\n# button 3\nbtn3_label=\nbtn3_action=A;B;C;D;E;F;G;H\n\n# preserved from the original file\nbtn7_label=ignored: there is no button 7\nunknown_key = kept verbatim\n=no key\n"
+  },
+  "excel.txt": {
+   "input": "../sd-card/profiles/excel.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "SHIFT+F12,10",
+      "icon": "save.bin",
+      "label": "Salva",
+      "steps": [
+       {
+        "action": "SHIFT+F12",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+N,10",
+      "icon": "plus.bin",
+      "label": "Nuovo",
+      "steps": [
+       {
+        "action": "CTRL+N",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+Z,10",
+      "icon": "arrow-left.bin",
+      "label": "Annulla",
+      "steps": [
+       {
+        "action": "CTRL+Z",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+SHIFT+T,10",
+      "icon": "search.bin",
+      "label": "Cerca",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+X,10",
+      "icon": "cut.bin",
+      "label": "Taglia",
+      "steps": [
+       {
+        "action": "CTRL+X",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+SHIFT+L,10",
+      "icon": "filter.bin",
+      "label": "Filtri",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+L",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "4",
+    "effective_wheel": [
+     "SCROLL_RIGHT",
+     "SCROLL_LEFT"
+    ],
+    "extra": [],
+    "filename": "excel.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#00FF00",
+    "led_secondary": "",
+    "name": "Excel",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "scroll_h"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11000001111111111111111111100111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011111111111111111111111110111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011111011101100011100011110111111111111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11000011101011011101011101110111111111111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11011111110111011111000001110111111111111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011111101011011101011111110111111111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11000001011101100011100011100011111111111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000001111111111111110000000000000000000000000000000000000110000000000000000000000000000000000000000010000000000000000000000",
+    "00000000011111111111111111000000000000000000000000000000000001111000000000000000000000000000000000000000111000000000000000000000",
+    "00000000011111111111111111100000000000000000000000000000000001111000000000000000000000000000000000000001111100000000000000000000",
+    "00000000011100000000000011110000000000000000000000000000000001111000000000000000000000000000000000000011111000000000000000000000",
+    "00000000011100000000000011111000000000000000000000000000000001111000000000000000000000000000000000000111110000000000000000000000",
+    "00000000011100000000000011111100000000000000000000000000000001111000000000000000000000000000000000001111100000000000000000000000",
+    "00000000011100000000000011111110000000000000000000000000000001111000000000000000000000000000000000011111000000000000000000000000",
+    "00000000011100000000000011111110000000000000000000000000000001111000000000000000000000000000000000111110000000000000000000000000",
+    "00000000011100000000000011111110000000000000000000000000000001111000000000000000000000000000000001111100000000000000000000000000",
+    "00000000011111111111111111111110000000000000000000000111111111111111111110000000000000000000000011111111111111111111100000000000",
+    "00000000011111111111111111111110000000000000000000001111111111111111111111000000000000000000000111111111111111111111100000000000",
+    "00000000011111111111111111111110000000000000000000001111111111111111111111000000000000000000000111111111111111111111100000000000",
+    "00000000011111111111111111111110000000000000000000000111111111111111111110000000000000000000000011111111111111111111100000000000",
+    "00000000011111111100001111111110000000000000000000000000000001111000000000000000000000000000000001111100000000000000000000000000",
+    "00000000011111111000000111111110000000000000000000000000000001111000000000000000000000000000000000111110000000000000000000000000",
+    "00000000011111111000000111111110000000000000000000000000000001111000000000000000000000000000000000011111000000000000000000000000",
+    "00000011100000000011000000000000000000000000000010001000000000000000000000000000000000001000000000000000000000011000000000000000",
+    "00000100010000000001000000000000000000000000000010001000000000000000000000000000000000010100000000000000000000001000101000000000",
+    "00000100000011000001000100010011000000000000000011001010001001110010001001110000000000100010101100101100100010001000010100000000",
+    "00000011100000100001000100010000100000000000000010101010001010001010001010001000000000100010110010110010100010001000001010000000",
+    "00000000010011100001000100010011100000000000000010011010001010001010001010001000000000111110100010100010100010001000010100000000",
+    "00000100010100100001000010100100100000000000000010001010011010001001010010001000000000100010100010100010100110001000101000000000",
+    "00000011100011110011100001000011110000000000000010001001101001110000100001110000000000100010100010100010011010011100000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000111111111111111111111111111111111111111000000000000000000000000000000000000000000000",
+    "00000000000000011111100000000000000000000001000000000000000000000000000000000000000100000000000000000000000000000000000000000000",
+    "00000000000001111111111000000000000000000001000000000000000000000000000000000000000100000000000111111111111111111111100000000000",
+    "00000000000011111111111100000000000000000001000000000000000000000000000000000000000100000000000111111111111111111111100000000000",
+    "00000000000111111111111110000000000000000001000000000000000000000000000000000000000100000000000111111111111111111111100000000000",
+    "00000000001111111111111111000000000000000001000000000000000000000000000000000000000100000000000111111111111111111111100000000000",
+    "00000000001111111111111111000000000000000001000000000000000000000000000000000000000100000000000011111111111111111111000000000000",
+    "00000000011111111111111111100000000000000001000000000000000000000000000000000000000100000000000001111111111111111110000000000000",
+    "00000000011111111111111111100000000000000001000000000000000000000000000000000000000100000000000000111111111111111100000000000000",
+    "00000000011111111111111111100000000000000001011111000000000000001100000100000000000100000000000000011111111111111000000000000000",
+    "00000000011111111111111111100000000000000001010101000000000000000100000000000000000100000000000000001111111111110000000000000000",
+    "00000000011111111111111111100000000000000001000100001100001110000100001100001100000100000000000000000111111111100000000000000000",
+    "00000000011111111111111111100000000000000001000100000010010011000100000100000010000100000000000000000011111111000000000000000000",
+    "00000000001111111111111111000000000000000001000100001110010011000100000100001110000100000000000000000011111111000000000000000000",
+    "00000000001111111111111111000000000000000001000100010010001101000100000100010010000100000000000000000001111110000000000000000000",
+    "00000000000111111111111110000000000000000001000100001111000001001110001110001111000100000000000000000001111110000000000000000000",
+    "00000000000011111111111100100000000000000001000000000000001110000000000000000000000100000000000000000001111110000000000000000000",
+    "00000011100000000000000000000000000000000001000000000000000000000000000000000000000100001111100010000110000010000000000010000000",
+    "00000100010000000000000000000000000000000001000000000000000000000000000000000000000100001000000000000010000010000000000000000000",
+    "00000100000011100101100011100011000000000001000000000000000000000000000000000000000100001000000110000010001111101011000110000000",
+    "00000100000100010110010100010000100000000001000000000000000000000000000000000000000100001111000010000010000010001100100010000000",
+    "00000100000111110100000100000011100000000001000000000000000000000000000000000000000100001000000010000010000010001000000010000000",
+    "00000100010100000100000100010100100000000001000000000000000000000000000000000000000100001000000010000010000010101000000010000000",
+    "00000011100011100100000011100011110000000000111111111111111111111111111111111111111000001000000111000111000001001000000111000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Excel\n# Written by the HapticPad configurator.\n\nname=Excel\n\n# LED ring - anything omitted follows the device setting\nled_primary=#00FF00\n\nwheel=clicky\nwheel_func=scroll_h\nwheel_detents=4\n\n# button 1\nbtn1_label=Salva\nbtn1_icon=save.bin\nbtn1_action=SHIFT+F12,10\n\n# button 2\nbtn2_label=Nuovo\nbtn2_icon=plus.bin\nbtn2_action=CTRL+N,10\n\n# button 3\nbtn3_label=Annulla\nbtn3_icon=arrow-left.bin\nbtn3_action=CTRL+Z,10\n\n# button 4\nbtn4_label=Cerca\nbtn4_icon=search.bin\nbtn4_action=CTRL+SHIFT+T,10\n\n# button 5\nbtn5_label=Taglia\nbtn5_icon=cut.bin\nbtn5_action=CTRL+X,10\n\n# button 6\nbtn6_label=Filtri\nbtn6_icon=filter.bin\nbtn6_action=CTRL+SHIFT+L,10\n"
+  },
+  "mac-chrome.txt": {
+   "input": "../sd-card/profiles/mac-chrome.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+T,10",
+      "icon": "m-plus.bin",
+      "label": "NewTab",
+      "steps": [
+       {
+        "action": "CMD+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+T,10",
+      "icon": "m-reopen.bin",
+      "label": "Reopen",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+W,10",
+      "icon": "m-close.bin",
+      "label": "Close",
+      "steps": [
+       {
+        "action": "CMD+W",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+L,10",
+      "icon": "m-address.bin",
+      "label": "Addr",
+      "steps": [
+       {
+        "action": "CMD+L",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+F,10",
+      "icon": "m-search.bin",
+      "label": "Find",
+      "steps": [
+       {
+        "action": "CMD+F",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+Y,10",
+      "icon": "m-history.bin",
+      "label": "Hist",
+      "steps": [
+       {
+        "action": "CMD+Y",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "24",
+    "effective_wheel": [
+     "CTRL+TAB",
+     "CTRL+SHIFT+TAB"
+    ],
+    "extra": [],
+    "filename": "mac-chrome.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#FBBC05",
+    "led_secondary": "",
+    "name": "Chrome",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "tabs"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11100011011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011101011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011111010011010011100011001011100011111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11011111001101001101011101010101011101111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11011111011101011111011101010101000001111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011101011101011111011101010101011111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11100011011101011111100011010101100011111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000000111111110000000000000000000000000000000001000000000010000000000000000",
+    "00000000000000000001100000000000000000000000000000000000011110001111110000000000000000000000000000011100000000111000000000000000",
+    "00000000000000000001100000000000000000000000000000000000011000000011110000000000000000000000000000001110000001110000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110000000001110000000000000000000000000000000111000111100000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110000000011110000000000000000000000000000000011100111000000000000000000",
+    "00000000000000000011100000000000000000000000000000000000000000000000000000000000000000000000000000000001111110000000000000000000",
+    "00000000000011111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000001111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111110000000110000000000000000000000000000000011111110000000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111100000001110000000000000000000000000000000011100111000000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111000000001100000000000000000000000000000000111000011100000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111100000011100000000000000000000000000000001110000001110000000000000000",
+    "00000000000000000001100000000000000000000000000000000001101111001111000000000000000000000000000000011100000000110000000000000000",
+    "00000000000000000001100000000000000000000000000000000001000111111100000000000000000000000000000000001000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00100010000000000000111110000000100000000000011110000000000000000000000000000000000000000000111000110000000000000000000000000000",
+    "00100010000000000000101010000000100000000000010001000000000000000000000000000000000000000001000100010000000000000000000000000000",
+    "00110010011100100010001000011000101100000000010001001110001110010110001110010110000000000001000000010000111000111100111000000000",
+    "00101010100010100010001000000100110010000000011110010001010001011001010001011001000000000001000000010001000101000001000100000000",
+    "00100110111110101010001000011100100010000000010100011111010001011001011111010001000000000001000000010001000100111001111100000000",
+    "00100010100000101010001000100100110010000000010010010000010001010110010000010001000000000001000100010001000100000101000000000000",
+    "00100010011100010100001000011110101100000000010001001110001110010000001110010001000000000000111000111000111001111000111000000000",
+    "00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001010000000000000000000000000000000000000111100000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000000001001100100000000000000000000000000000000001111111000000000000000000000000000000000000011111111000000000000000000",
+    "00000000000000111011110110000000000000000000000000000000011111111100000000000000000000000000000000001111111111100000000000000000",
+    "00000000000000110011110011000000000000000000000000000000111111111110000000000000000000000000000000001111100111110000000000000000",
+    "00000000000001110111111011100000000000000000000000000001111111111111000000000000000000000000000000011111100111111000000000000000",
+    "00000000000000000000000000000000000000000000000000000001111111111111000000000000000000000000000000011111100111111000000000000000",
+    "00000000000011110111111011100000000000000000000000000001111111111111000000000000000000000000000000111111100111111000000000000000",
+    "00000000000011101111111011100000000000000000000000000001111111111111000000000000000000000000000000111111100111111000000000000000",
+    "00000000000011101111111011100000000000000000000000000000111111111110000000000000000000000000000000111111100111111000000000000000",
+    "00000000000011110111111011100000000000000000000000000000111111111110000000000000000000000000000000111111110011111000000000000000",
+    "00000000000000000000000000000000000000000000000000000000011111111100000000000000000000000000000000011111110001111000000000000000",
+    "00000000000001110111111011000000000000000000000000000000001111111001000000000000000000000000000000011111111011110000000000000000",
+    "00000000000000110011110011000000000000000000000000000000000111100011100000000000000000000000000000001111111111110000000000000000",
+    "00000000000000011011100110000000000000000000000000000000000000000001110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000001101101000000000000000000000000000000000000000000000110000000000000000000000000000000011111110000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000001000000010000010000000000000000000000000011111000100000000000001000000000000000000001000100010000000000010000000000000",
+    "00000000010100000010000010000000000000000000000000010000000000000000000001000000000000000000001000100000000000000010000000000000",
+    "00000000100010011010011010101100000000000000000000010000001100010110001101000000000000000000001000100110000111101111100000000000",
+    "00000000100010100110100110110010000000000000000000011110000100011001010011000000000000000000001111100010001000000010000000000000",
+    "00000000111110100010100010100000000000000000000000010000000100010001010001000000000000000000001000100010000111000010000000000000",
+    "00000000100010100110100110100000000000000000000000010000000100010001010011000000000000000000001000100010000000100010100000000000",
+    "00000000100010011010011010100000000000000000000000010000001110010001001101000000000000000000001000100111001111000001000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Chrome\n# Written by the HapticPad configurator.\n\nname=Chrome\n\n# LED ring - anything omitted follows the device setting\nled_primary=#FBBC05\n\nwheel=clicky\nwheel_func=tabs\nwheel_detents=24\n\n# button 1\nbtn1_label=NewTab\nbtn1_icon=m-plus.bin\nbtn1_action=CMD+T,10\n\n# button 2\nbtn2_label=Reopen\nbtn2_icon=m-reopen.bin\nbtn2_action=CMD+SHIFT+T,10\n\n# button 3\nbtn3_label=Close\nbtn3_icon=m-close.bin\nbtn3_action=CMD+W,10\n\n# button 4\nbtn4_label=Addr\nbtn4_icon=m-address.bin\nbtn4_action=CMD+L,10\n\n# button 5\nbtn5_label=Find\nbtn5_icon=m-search.bin\nbtn5_action=CMD+F,10\n\n# button 6\nbtn6_label=Hist\nbtn6_icon=m-history.bin\nbtn6_action=CMD+Y,10\n"
+  },
+  "mac-excel.txt": {
+   "input": "../sd-card/profiles/mac-excel.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+SHIFT+T,10",
+      "icon": "m-autosum.bin",
+      "label": "Sum",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+F,10",
+      "icon": "m-filter.bin",
+      "label": "Filter",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+F",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "SHIFT+SPACE,10;CTRL+SHIFT+=,10",
+      "icon": "m-plus.bin",
+      "label": "+Row",
+      "steps": [
+       {
+        "action": "SHIFT+SPACE",
+        "delay": 10
+       },
+       {
+        "action": "CTRL+SHIFT+=",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+1,10",
+      "icon": "m-format.bin",
+      "label": "Format",
+      "steps": [
+       {
+        "action": "CMD+1",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+D,10",
+      "icon": "m-fill-down.bin",
+      "label": "FillDn",
+      "steps": [
+       {
+        "action": "CMD+D",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+Z,10",
+      "icon": "m-arrow-left.bin",
+      "label": "Undo",
+      "steps": [
+       {
+        "action": "CMD+Z",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "24",
+    "effective_wheel": [
+     "SCROLL_RIGHT",
+     "SCROLL_LEFT"
+    ],
+    "extra": [],
+    "filename": "mac-excel.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#217346",
+    "led_secondary": "",
+    "name": "Excel (Mac)",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "scroll_h"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11000001111111111111111111100111111111111011011101111111111111101111111111111111111111111111111111111111111100000111111100000111",
+    "11011111111111111111111111110111111111110111001001111111111111110111111111111111111111111111111111111111111111110111110111110111",
+    "11011111011101100011100011110111111111101111010101100111100011111011111111111111111111111111111111111111111111101111101111110111",
+    "11000011101011011101011101110111111111101111010101111011011101111011111111111111111111111111111111111111111111001111011111101111",
+    "11011111110111011111000001110111111111101111010101100011011111111011111111111111111111111111111111111111111111110110111111011111",
+    "11011111101011011101011111110111111111110111011101011011011101110111111111111111111111111111111111111111111101110101111110111111",
+    "11000001011101100011100011100011111111111011011101100001100011101111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000100000000100000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+    "00000000000000001110000001100000000000000000000000000001111111111111110000000000000000000000000000000000011000000000000000000000",
+    "00000000000000000100000000100000000000000000000000000001111111111111110000000000000000000000000000000000011000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000111111111111110000000000000000000000000000000000011000000000000000000000",
+    "00000000000000000000011000000000000000000000000000000000011111111111100000000000000000000000000000000000011000000000000000000000",
+    "00000000000001000000011000000000000000000000000000000000011111111111000000000000000000000000000000000000011000000000000000000000",
+    "00000000000011100000011000000000000000000000000000000000001111111110000000000000000000000000000000000000111000000000000000000000",
+    "00000000000001001110000001100000000000000000000000000000000111111100000000000000000000000000000000111111111111111000000000000000",
+    "00000000000000001110000001100000000000000000000000000000000011111100000000000000000000000000000000011111111111111000000000000000",
+    "00000000000000001110011001100000000000000000000000000000000001111000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000001001110011001100000000000000000000000000000000001111000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000011101110011001100000000000000000000000000000000001111000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000011101110011001100000000000000000000000000000000000111000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000011101110011001100000000000000000000000000000000000011000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000001000100011000100000000000000000000000000000000000001000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000011100000000000000000000000000000011111000100001100000100000000000000000000000000000000001111000000000000000000000000",
+    "00000000000100010000000000000000000000000000010000000000000100000100000000000000000000000000000010001000100000000000000000000000",
+    "00000000000100000100010110100000000000000000010000001100000100011111001110010110000000000000000010001000100111001000100000000000",
+    "00000000000011100100010101010000000000000000011110000100000100000100010001011001000000000000001111101111001000101000100000000000",
+    "00000000000000010100010101010000000000000000010000000100000100000100011111010000000000000000000010001010001000101010100000000000",
+    "00000000000100010100110101010000000000000000010000000100000100000101010000010000000000000000000010001001001000101010100000000000",
+    "00000000000011100011010101010000000000000000010000001110001110000010001110010000000000000000000000001000100111000101000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000000000110000000000000000000000000000000000000000010000000000000000000000",
+    "00000000000000000011100000000000000000000000000000000000000000110000000000000000000000000000000000000000111000000000000000000000",
+    "00000000000000111111111110000000000000000000000000000000000000110000000000000000000000000000000000000001110000000000000000000000",
+    "00000000000000111111111111000000000000000000000000000000000000110000000000000000000000000000000000000011100000000000000000000000",
+    "00000000000000111111111110000000000000000000000000000000000000110000000000000000000000000000000000000111000000000000000000000000",
+    "00000000000000111111111110000000000000000000000000000000000000110000000000000000000000000000000000001111000000000000000000000000",
+    "00000000000001111100001111000000000000000000000000000000000000110000000000000000000000000000000000011110000000000000000000000000",
+    "00000000000011111100001111100000000000000000000000000000110000110000110000000000000000000000000000111111111111111000000000000000",
+    "00000000000011111100001111100000000000000000000000000000111000110001110000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111100011111000000000000000000000000000000011100110011100000000000000000000000000000001110000000000000000000000000",
+    "00000000000000111111111110000000000000000000000000000000011110110111000000000000000000000000000000001111000000000000000000000000",
+    "00000000000000111111111111000000000000000000000000000000001111111110000000000000000000000000000000000111100000000000000000000000",
+    "00000000000000111111111111000000000000000000000000000000000111111100000000000000000000000000000000000011110000000000000000000000",
+    "00000000000000010011110110000000000000000000000000000000000001111000000000000000000000000000000000000000111000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000000000110000000000000000000000000000000000000000010000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00111110000000000000000000000000001000000000011111000100001100001100011110000000000000000000001000100000000000100000000000000000",
+    "00100000000000000000000000000000001000000000010000000000000100000100010001000000000000000000001000100000000000100000000000000000",
+    "00100000011100101100110100011000111110000000010000001100000100000100010001010110000000000000001000101011000110100111000000000000",
+    "00111100100010110010101010000100001000000000011110000100000100000100010001011001000000000000001000101100101001101000100000000000",
+    "00100000100010100000101010011100001000000000010000000100000100000100010001010001000000000000001000101000101000101000100000000000",
+    "00100000100010100000101010100100001010000000010000000100000100000100010001010001000000000000001000101000101001101000100000000000",
+    "00100000011100100000101010011110000100000000010000001110001110001110011110010001000000000000000111001000100110100111000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Excel (Mac)\n# Written by the HapticPad configurator.\n\nname=Excel (Mac)\n\n# LED ring - anything omitted follows the device setting\nled_primary=#217346\n\nwheel=clicky\nwheel_func=scroll_h\nwheel_detents=24\n\n# button 1\nbtn1_label=Sum\nbtn1_icon=m-autosum.bin\nbtn1_action=CMD+SHIFT+T,10\n\n# button 2\nbtn2_label=Filter\nbtn2_icon=m-filter.bin\nbtn2_action=CMD+SHIFT+F,10\n\n# button 3\nbtn3_label=+Row\nbtn3_icon=m-plus.bin\nbtn3_action=SHIFT+SPACE,10;CTRL+SHIFT+=,10\n\n# button 4\nbtn4_label=Format\nbtn4_icon=m-format.bin\nbtn4_action=CMD+1,10\n\n# button 5\nbtn5_label=FillDn\nbtn5_icon=m-fill-down.bin\nbtn5_action=CMD+D,10\n\n# button 6\nbtn6_label=Undo\nbtn6_icon=m-arrow-left.bin\nbtn6_action=CMD+Z,10\n"
+  },
+  "mac-outlook.txt": {
+   "input": "../sd-card/profiles/mac-outlook.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+N,10",
+      "icon": "m-mail-new.bin",
+      "label": "New",
+      "steps": [
+       {
+        "action": "CMD+N",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+R,10",
+      "icon": "m-reply.bin",
+      "label": "Reply",
+      "steps": [
+       {
+        "action": "CMD+R",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+R,10",
+      "icon": "m-reply-all.bin",
+      "label": "RplAll",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+R",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+J,10",
+      "icon": "m-forward.bin",
+      "label": "Fwd",
+      "steps": [
+       {
+        "action": "CMD+J",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+E,10",
+      "icon": "m-archive.bin",
+      "label": "Archiv",
+      "steps": [
+       {
+        "action": "CTRL+E",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "DELETE,10",
+      "icon": "m-trash.bin",
+      "label": "Delete",
+      "steps": [
+       {
+        "action": "DELETE",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "24",
+    "effective_wheel": [
+     "DOWN",
+     "UP"
+    ],
+    "extra": [],
+    "filename": "mac-outlook.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#0078D4",
+    "led_secondary": "",
+    "name": "Outlook",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "arrow"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11100011111111110111100111111111111111011111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011101111111110111110111111111111111011111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011101011101000001110111100011100011011011111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11011101011101110111110111011101011101010111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11011101011101110111110111011101011101001111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011101011001110101110111011101011101010111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11100011100101111011100011100011100011011011111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000111111111111000000000000000000000000000000011111111111000000000000000000000000000000001111110000000000000000000000",
+    "00000000000011011111111110100000000000000000000000000000111111111111100000000000000000000000000000011111111100000000000000000000",
+    "00000000000011101111111101100000000000000000000000000000111111111111110000000000000000000000000000111111111110000000000000000000",
+    "00000000000011101111111011100000000000000000000000000001111111111111110000000000000000000000000000111111111110100000000000000000",
+    "00000000000011110011110111100000000000000000000000000001111111111111110000000000000000000000000000111111111110111000000000000000",
+    "00000000000011111101101111100000000000000000000000000001111111111111110000000000000000000000000000111111111110111000000000000000",
+    "00000000000011111110011111100000000000000000000000000001111111111111110000000000000000000000000000011111111101111000000000000000",
+    "00000000000011111111111111100000000000000000000000000000111111111111110000000000000000000000000000111111110001111000000000000000",
+    "00000000000011111111111111100000000000000000000000000000111111111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000011111111111111100000000000000000000000000000011111111111100000000000000000000000000000110000001111111000000000000000",
+    "00000000000011111111111111100000000000000000000000000000111111111110000000000000000000000000000000000000011111111000000000000000",
+    "00000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000011000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000100010000000000000000000000000000000011110000000000000001100000000000000000001111000000000110000010000110000110000000",
+    "00000000000100010000000000000000000000000000000010001000000000000000100000000000000000001000100000000010000101000010000010000000",
+    "00000000000110010011100100010000000000000000000010001001110010110000100010001000000000001000101011000010001000100010000010000000",
+    "00000000000101010100010100010000000000000000000011110010001011001000100010001000000000001111001100100010001000100010000010000000",
+    "00000000000100110111110101010000000000000000000010100011111011001000100001111000000000001010001100100010001111100010000010000000",
+    "00000000000100010100000101010000000000000000000010010010000010110000100000001000000000001001001011000010001000100010000010000000",
+    "00000000000100010011100010100000000000000000000010001001110010000001110010001000000000001000101000000111001000100111000111000000",
+    "00000000000000000000000000000000000000000000000000000000000010000000000001110000000000000000001000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000001110000000000000000000000000000000000000000000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000000000000011111000000000000000000000000000000111111000000000000000000000000000000000000001111111111110000000000000000",
+    "00000000000000000000011111100000000000000000000000000001111111100000000000000000000000000000000000001111111111110000000000000000",
+    "00000000000000000000111111000000000000000000000000000001111111111111110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001111111000000000000000000000000000001111111111111110000000000000000000000000000001111111111100000000000000000",
+    "00000000000000111101001110000000000000000000000000000001111111111111110000000000000000000000000000001111111111100000000000000000",
+    "00000000000000111110000000000000000000000000000000000001111111111111110000000000000000000000000000001111111111100000000000000000",
+    "00000000000001111110000000000000000000000000000000000001111111111111110000000000000000000000000000001111111111100000000000000000",
+    "00000000000001111110000000000000000000000000000000000001111111111111110000000000000000000000000000001111111111100000000000000000",
+    "00000000000000111111000000000000000000000000000000000001111111111111110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000111101001110000000000000000000000000000001111111111111110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000111111000000000000000000000000000001111111111111110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000011111100000000000000000000000000001111111111111110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000011111000000000000000000000000000001111111111111110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000011111000000000000000000000000000000111111111111110000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000111110000000000010000000000000000000100000000000000010000000100000000000000001111000000000110000000000010000000000000",
+    "00000000000100000000000000010000000000000000001010000000000000010000000000000000000000001000100000000010000000000010000000000000",
+    "00000000000100000100010011010000000000000000010001010110001110010110001100010001000000001000100111000010000111001111100111000000",
+    "00000000000111100100010100110000000000000000010001011001010001011001000100010001000000001000101000100010001000100010001000100000",
+    "00000000000100000101010100010000000000000000011111010000010000010001000100010001000000001000101111100010001111100010001111100000",
+    "00000000000100000101010100110000000000000000010001010000010001010001000100001010000000001000101000000010001000000010101000000000",
+    "00000000000100000010100011010000000000000000010001010000001110010001001110000100000000001111000111000111000111000001000111000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Outlook\n# Written by the HapticPad configurator.\n\nname=Outlook\n\n# LED ring - anything omitted follows the device setting\nled_primary=#0078D4\n\nwheel=clicky\nwheel_func=arrow\nwheel_detents=24\n\n# button 1\nbtn1_label=New\nbtn1_icon=m-mail-new.bin\nbtn1_action=CMD+N,10\n\n# button 2\nbtn2_label=Reply\nbtn2_icon=m-reply.bin\nbtn2_action=CMD+R,10\n\n# button 3\nbtn3_label=RplAll\nbtn3_icon=m-reply-all.bin\nbtn3_action=CMD+SHIFT+R,10\n\n# button 4\nbtn4_label=Fwd\nbtn4_icon=m-forward.bin\nbtn4_action=CMD+J,10\n\n# button 5\nbtn5_label=Archiv\nbtn5_icon=m-archive.bin\nbtn5_action=CTRL+E,10\n\n# button 6\nbtn6_label=Delete\nbtn6_icon=m-trash.bin\nbtn6_action=DELETE,10\n"
+  },
+  "mac-powerpoint.txt": {
+   "input": "../sd-card/profiles/mac-powerpoint.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+SHIFT+N,10",
+      "icon": "m-plus.bin",
+      "label": "+Slide",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+N",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+D,10",
+      "icon": "m-copy.bin",
+      "label": "Dup",
+      "steps": [
+       {
+        "action": "CMD+D",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+RETURN,10",
+      "icon": "m-play.bin",
+      "label": "Show",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+RETURN",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+RETURN,10",
+      "icon": "m-from-here.bin",
+      "label": "Here",
+      "steps": [
+       {
+        "action": "CMD+RETURN",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "B,10",
+      "icon": "m-black-screen.bin",
+      "label": "Black",
+      "steps": [
+       {
+        "action": "B",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "ESC,10",
+      "icon": "m-force-quit.bin",
+      "label": "End",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "12",
+    "effective_wheel": [
+     "PGDN",
+     "PGUP"
+    ],
+    "extra": [],
+    "filename": "mac-powerpoint.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#D24726",
+    "led_secondary": "",
+    "name": "PowerPoint",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "page"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11000011111111111111111111111111000011111111110111111111110111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011101111111111111111111111111011101111111111111111111110111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011101100011011101100011010011011101100011100111010011000001111111111111111111111111111111111111111111111111101111101111110111",
+    "11000011011101011101011101001101000011011101110111001101110111111111111111111111111111111111111111111111111111001111011111101111",
+    "11011111011101010101000001011111011111011101110111011101110111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011111011101010101011111011111011111011101110111011101110101111111111111111111111111111111111111111111111101110101111110111111",
+    "11011111100011101011100011011111011111100011100011011101111011111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001000000000000000000000000000000000000000011111100000000000000000000000000000000001000000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000000111111101000000000000000000000000000000011110000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000000111111101100000000000000000000000000000011111100000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110111111100000000000000000000000000000000011111111000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110111111111110000000000000000000000000000011111111110000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110111111111110000000000000000000000000000011111111111000000000000000000",
+    "00000000000000000011100000000000000000000000000000000000110111111111110000000000000000000000000000011111111111110000000000000000",
+    "00000000000011111111111111100000000000000000000000000000110111111111110000000000000000000000000000011111111111111000000000000000",
+    "00000000000001111111111111100000000000000000000000000000110111111111110000000000000000000000000000011111111111110000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110111111111110000000000000000000000000000011111111111100000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110111111111110000000000000000000000000000011111111111000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110111111111110000000000000000000000000000011111111100000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110011111111100000000000000000000000000000011111110000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000111000000000000000000000000000000000000000011111100000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000111111111100000000000000000000000000000000011110000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000011100011000001000000010000000000000000000000011110000000000000000000000000000000000000111001000000000000000000000000000",
+    "00001000100010001000000000000010000000000000000000000010001000000000000000000000000000000000001000101000000000000000000000000000",
+    "00001000100000001000011000011010011100000000000000000010001010001010110000000000000000000000001000001011000111001000100000000000",
+    "00111110011100001000001000100110100010000000000000000010001010001011001000000000000000000000000111001100101000101000100000000000",
+    "00001000000010001000001000100010111110000000000000000010001010001011001000000000000000000000000000101000101000101010100000000000",
+    "00001000100010001000001000100110100000000000000000000010001010011010110000000000000000000000001000101000101000101010100000000000",
+    "00000000011100011100011100011010011100000000000000000011110001101010000000000000000000000000000111001000100111000101000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000111000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000011000000000000000000000000000000000000000011111111000000000000000000",
+    "00000000000000000100000000000000000000000000000000000000001110000000000000000000000000000000000000001111111111100000000000000000",
+    "00000000000000001110000000000000000000000000000000000000011110000000000000000000000000000000000000001111111111110000000000000000",
+    "00000000000000000111000000000000000000000000000000000000011110000000000000000000000000000000000000011110111101111000000000000000",
+    "00000000000000000011100000000000000000000000000000000000011100000000000000000000000000000000000000011100011000111000000000000000",
+    "00000000000000000001110000000000000000000000000000000000111100000000000000000000000000000000000000111110000001111000000000000000",
+    "00000000000000000000111000000000000000000000000000000000111100000000000000000000000000000000000000111111000111111000000000000000",
+    "00000000000000000000111000000000000000000000000000000000111110000000000000000000000000000000000000111111000011111000000000000000",
+    "00000000000000000001110000000000000000000000000000000000111110000000000000000000000000000000000000111110010001111000000000000000",
+    "00000000000000000011100000000000000000000000000000000000011110000000000000000000000000000000000000011100011000111000000000000000",
+    "00000000000000000111000000000000000000000000000000000000011111000000000000000000000000000000000000011110111101110000000000000000",
+    "00000000000000001110000000000000000000000000000000000000011111111000110000000000000000000000000000001111111111110000000000000000",
+    "00000000000000000000000000000000000000000000000000000000001111111111100000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000011111110000000000000000000000000000000000011111110000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000100010000000000000000000000000000000000011110001100000000000000010000000000000000000000001111100000000000100000000000000",
+    "00000000100010000000000000000000000000000000000010001000100000000000000010000000000000000000000001000000000000000100000000000000",
+    "00000000100010011100101100011100000000000000000010001000100001100001110010010000000000000000000001000001011000110100000000000000",
+    "00000000111110100010110010100010000000000000000011110000100000010010001010100000000000000000000001111001100101001100000000000000",
+    "00000000100010111110100000111110000000000000000010001000100001110010000011000000000000000000000001000001000101000100000000000000",
+    "00000000100010100000100000100000000000000000000010001000100010010010001010100000000000000000000001000001000101001100000000000000",
+    "00000000100010011100100000011100000000000000000011110001110001111001110010010000000000000000000001111101000100110100000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# PowerPoint\n# Written by the HapticPad configurator.\n\nname=PowerPoint\n\n# LED ring - anything omitted follows the device setting\nled_primary=#D24726\n\nwheel=clicky\nwheel_func=page\nwheel_detents=12\n\n# button 1\nbtn1_label=+Slide\nbtn1_icon=m-plus.bin\nbtn1_action=CMD+SHIFT+N,10\n\n# button 2\nbtn2_label=Dup\nbtn2_icon=m-copy.bin\nbtn2_action=CMD+D,10\n\n# button 3\nbtn3_label=Show\nbtn3_icon=m-play.bin\nbtn3_action=CMD+SHIFT+RETURN,10\n\n# button 4\nbtn4_label=Here\nbtn4_icon=m-from-here.bin\nbtn4_action=CMD+RETURN,10\n\n# button 5\nbtn5_label=Black\nbtn5_icon=m-black-screen.bin\nbtn5_action=B,10\n\n# button 6\nbtn6_label=End\nbtn6_icon=m-force-quit.bin\nbtn6_action=ESC,10\n"
+  },
+  "mac-safari.txt": {
+   "input": "../sd-card/profiles/mac-safari.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+T,10",
+      "icon": "m-plus.bin",
+      "label": "NewTab",
+      "steps": [
+       {
+        "action": "CMD+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+T,10",
+      "icon": "m-reopen.bin",
+      "label": "Reopen",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+W,10",
+      "icon": "m-close.bin",
+      "label": "Close",
+      "steps": [
+       {
+        "action": "CMD+W",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+R,10",
+      "icon": "m-reader.bin",
+      "label": "Reader",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+R",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+F,10",
+      "icon": "m-search.bin",
+      "label": "Find",
+      "steps": [
+       {
+        "action": "CMD+F",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+D,10",
+      "icon": "m-bookmark.bin",
+      "label": "BkMark",
+      "steps": [
+       {
+        "action": "CMD+D",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "24",
+    "effective_wheel": [
+     "CTRL+TAB",
+     "CTRL+SHIFT+TAB"
+    ],
+    "extra": [],
+    "filename": "mac-safari.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#1E90FF",
+    "led_secondary": "",
+    "name": "Safari",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "tabs"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11100011111111111011111111111111110111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011101111111110101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011111100111110111100111010011100111111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11100011111011100011111011001101110111111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11111101100011110111100011011111110111111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011101011011110111011011011111110111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11100011100001110111100001011111100011111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000000111111110000000000000000000000000000000001000000000010000000000000000",
+    "00000000000000000001100000000000000000000000000000000000011110001111110000000000000000000000000000011100000000111000000000000000",
+    "00000000000000000001100000000000000000000000000000000000011000000011110000000000000000000000000000001110000001110000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110000000001110000000000000000000000000000000111000111100000000000000000",
+    "00000000000000000001100000000000000000000000000000000000110000000011110000000000000000000000000000000011100111000000000000000000",
+    "00000000000000000011100000000000000000000000000000000000000000000000000000000000000000000000000000000001111110000000000000000000",
+    "00000000000011111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000001111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000111100000000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111110000000110000000000000000000000000000000011111110000000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111100000001110000000000000000000000000000000011100111000000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111000000001100000000000000000000000000000000111000011100000000000000000",
+    "00000000000000000001100000000000000000000000000000000001111100000011100000000000000000000000000000001110000001110000000000000000",
+    "00000000000000000001100000000000000000000000000000000001101111001111000000000000000000000000000000011100000000110000000000000000",
+    "00000000000000000001100000000000000000000000000000000001000111111100000000000000000000000000000000001000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00100010000000000000111110000000100000000000011110000000000000000000000000000000000000000000111000110000000000000000000000000000",
+    "00100010000000000000101010000000100000000000010001000000000000000000000000000000000000000001000100010000000000000000000000000000",
+    "00110010011100100010001000011000101100000000010001001110001110010110001110010110000000000001000000010000111000111100111000000000",
+    "00101010100010100010001000000100110010000000011110010001010001011001010001011001000000000001000000010001000101000001000100000000",
+    "00100110111110101010001000011100100010000000010100011111010001011001011111010001000000000001000000010001000100111001111100000000",
+    "00100010100000101010001000100100110010000000010010010000010001010110010000010001000000000001000100010001000100000101000000000000",
+    "00100010011100010100001000011110101100000000010001001110001110010000001110010001000000000000111000111000111001111000111000000000",
+    "00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000111100000000000000000000000000000000000000111111111100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000001111111000000000000000000000000000000000001111111111100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000011111111100000000000000000000000000000000001111111111100000000000000000",
+    "00000000000001111111111111100000000000000000000000000000111111111110000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010100000000000100000000000000000000000000001111111111111000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010100000000000100000000000000000000000000001111111111111000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010110000100000100000000000000000000000000001111111111111000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010101110111111100000000000000000000000000001111111111111000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010101110100001100000000000000000000000000000111111111110000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010100000000000100000000000000000000000000000111111111110000000000000000000000000000000001111111111100000000000000000",
+    "00000000000010111111111111100000000000000000000000000000011111111100000000000000000000000000000000001111111111100000000000000000",
+    "00000000000011111111111111100000000000000000000000000000001111111001000000000000000000000000000000001111100111100000000000000000",
+    "00000000000001111111111111100000000000000000000000000000000111100011100000000000000000000000000000001111000011100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000001110000000000000000000000000000001100000001100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000001000000000100000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00111100000000000000000010000000000000000000000000011111000100000000000001000000000000001111001000001000100000000000001000000000",
+    "00100010000000000000000010000000000000000000000000010000000000000000000001000000000000001000101000001101100000000000001000000000",
+    "00100010011100011000011010011100101100000000000000010000001100010110001101000000000000001000101001001010100110001011001001000000",
+    "00111100100010000100100110100010110010000000000000011110000100011001010011000000000000001111001010001010100001001100101010000000",
+    "00101000111110011100100010111110100000000000000000010000000100010001010001000000000000001000101100001010100111001000001100000000",
+    "00100100100000100100100110100000100000000000000000010000000100010001010011000000000000001000101010001000101001001000001010000000",
+    "00100010011100011110011010011100100000000000000000010000001110010001001101000000000000001111001001001000100111101000001001000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Safari\n# Written by the HapticPad configurator.\n\nname=Safari\n\n# LED ring - anything omitted follows the device setting\nled_primary=#1E90FF\n\nwheel=clicky\nwheel_func=tabs\nwheel_detents=24\n\n# button 1\nbtn1_label=NewTab\nbtn1_icon=m-plus.bin\nbtn1_action=CMD+T,10\n\n# button 2\nbtn2_label=Reopen\nbtn2_icon=m-reopen.bin\nbtn2_action=CMD+SHIFT+T,10\n\n# button 3\nbtn3_label=Close\nbtn3_icon=m-close.bin\nbtn3_action=CMD+W,10\n\n# button 4\nbtn4_label=Reader\nbtn4_icon=m-reader.bin\nbtn4_action=CMD+SHIFT+R,10\n\n# button 5\nbtn5_label=Find\nbtn5_icon=m-search.bin\nbtn5_action=CMD+F,10\n\n# button 6\nbtn6_label=BkMark\nbtn6_icon=m-bookmark.bin\nbtn6_action=CMD+D,10\n"
+  },
+  "mac-slack.txt": {
+   "input": "../sd-card/profiles/mac-slack.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+K,10",
+      "icon": "m-search.bin",
+      "label": "Jump",
+      "steps": [
+       {
+        "action": "CMD+K",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+A,10",
+      "icon": "m-unreads.bin",
+      "label": "Unread",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+A",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+T,10",
+      "icon": "m-reply-all.bin",
+      "label": "Thread",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+T",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+H,10",
+      "icon": "m-huddle.bin",
+      "label": "Huddle",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+H",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+SPACE,10",
+      "icon": "m-mute.bin",
+      "label": "Mute",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+SPACE",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+U,10",
+      "icon": "m-upload-file.bin",
+      "label": "Upload",
+      "steps": [
+       {
+        "action": "CMD+U",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "24",
+    "effective_wheel": [
+     "OPT+DOWN",
+     "OPT+UP"
+    ],
+    "extra": [],
+    "filename": "mac-slack.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#ECB22E",
+    "led_secondary": "",
+    "name": "Slack",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "OPT+UP",
+    "wheel_cw": "OPT+DOWN",
+    "wheel_func": "custom"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11100011100111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11011101110111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11011111110111100111100011011011111111111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11100011110111111011011101010111111111111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11111101110111100011011111001111111111111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011101110111011011011101010111111111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11100011100011100001100011011011111111111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000001111000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000011111110000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000111111111000000000000000000000000000000000000011111100000000000000000000000000000000001111110000000000000000000000",
+    "00000000000001111111111100000000000000000000000000000000000111111110000000000000000000000000000000011111111100000000000000000000",
+    "00000000000011111111111110000000000000000000000000000000000111111110000000000000000000000000000000111111111110000000000000000000",
+    "00000000000011111111111110000000000000000000000000000000001111111111000000000000000000000000000000111111111110100000000000000000",
+    "00000000000011111111111110000000000000000000000000000000001111111111000000000000000000000000000000111111111110111000000000000000",
+    "00000000000011111111111110000000000000000000000000000000001111111111000000000000000000000000000000111111111110111000000000000000",
+    "00000000000001111111111100000000000000000000000000000000001111111111000000000000000000000000000000011111111101111000000000000000",
+    "00000000000001111111111100000000000000000000000000000000011111111111000000000000000000000000000000111111110001111000000000000000",
+    "00000000000000111111111000000000000000000000000000000000011111111111000000000000000000000000000000111111100111111000000000000000",
+    "00000000000000011111110010000000000000000000000000000000111111111111100000000000000000000000000000110000001111111000000000000000",
+    "00000000000000001111000111000000000000000000000000000000011111111111100000000000000000000000000000000000011111111000000000000000",
+    "00000000000000000000000011100000000000000000000000000000000000000000000000000000000000000000000000000000000000011000000000000000",
+    "00000000000000000000000001100000000000000000000000000000000001111000000000000000000000000000000000000000000000001000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000001110000000000000000000000000000000010001000000000000000000000000000001000000001111101000000000000000000000000000100000",
+    "00000000000100000000000000000000000000000000010001000000000000000000000000000001000000001010101000000000000000000000000000100000",
+    "00000000000100100010110100101100000000000000010001010110010110001110001100001101000000000010001011001011000111000110000110100000",
+    "00000000000100100010101010110010000000000000010001011001011001010001000010010011000000000010001100101100101000100001001001100000",
+    "00000000000100100010101010110010000000000000010001010001010000011111001110010001000000000010001000101000001111100111001000100000",
+    "00000000100100100110101010101100000000000000010001010001010000010000010010010011000000000010001000101000001000001001001001100000",
+    "00000000011000011010101010100000000000000000001110010001010000001110001111001101000000000010001000101000000111000111100110100000",
+    "00000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111000000000000000000",
+    "00000000000000000100001000000000000000000000000000000000000000110000000000000000000000000000000000000000001111100000000000000000",
+    "00000000000000010000000010000000000000000000000000000000000001110000000000000000000000000000000000000000011000110000000000000000",
+    "00000000000000100000000001000000000000000000000000000000000011110000000000000000000000000000000000000000110010110000000000000000",
+    "00000000000001000000000000100000000000000000000000000000000111110000000000000000000000000000000000000011100110110000000000000000",
+    "00000000000000000000000000100000000000000000000000000001111111110100010000000000000000000000000000000011001110110000000000000000",
+    "00000000000010000000000000000000000000000000000000000001111111110010100000000000000000000000000000000110011001100000000000000000",
+    "00000000000010000000000000000000000000000000000000000001111111110001000000000000000000000000000000001100110011000000000000000000",
+    "00000000000010110000000011000000000000000000000000000001111111110011100000000000000000000000000000011001100110010000000000000000",
+    "00000000000011110000000011100000000000000000000000000001111111110110110000000000000000000000000000011011001100110000000000000000",
+    "00000000000011110000000011100000000000000000000000000001111111110100010000000000000000000000000000011011011001100000000000000000",
+    "00000000000011110000000011100000000000000000000000000000000111110000000000000000000000000000000000011011110011000000000000000000",
+    "00000000000011110000000011100000000000000000000000000000000011110000000000000000000000000000000000001001100110000000000000000000",
+    "00000000000001110000000011100000000000000000000000000000000001110000000000000000000000000000000000001100001100000000000000000000",
+    "00000000000001110000000011100000000000000000000000000000000000110000000000000000000000000000000000000111111000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00100010000000000010000010011000000000000000000000010001000000000100000000000000000000001000100000000110000000000000000000100000",
+    "00100010000000000010000010001000000000000000000000011011000000000100000000000000000000001000100000000010000000000000000000100000",
+    "00100010100010011010011010001000011100000000000000010101010001011111001110000000000000001000101011000010000111000110000110100000",
+    "00111110100010100110100110001000100010000000000000010101010001000100010001000000000000001000101100100010001000100001001001100000",
+    "00100010100010100010100010001000111110000000000000010101010001000100011111000000000000001000101100100010001000100111001000100000",
+    "00100010100110100110100110001000100000000000000000010001010011000101010000000000000000001000101011000010001000101001001001100000",
+    "00100010011010011010011010011100011100000000000000010001001101000010001110000000000000000111001000000111000111000111100110100000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000"
+   ],
+   "serialized": "# Slack\n# Written by the HapticPad configurator.\n\nname=Slack\n\n# LED ring - anything omitted follows the device setting\nled_primary=#ECB22E\n\nwheel=clicky\nwheel_func=custom\nwheel_detents=24\nwheel_cw=OPT+DOWN\nwheel_ccw=OPT+UP\n\n# button 1\nbtn1_label=Jump\nbtn1_icon=m-search.bin\nbtn1_action=CMD+K,10\n\n# button 2\nbtn2_label=Unread\nbtn2_icon=m-unreads.bin\nbtn2_action=CMD+SHIFT+A,10\n\n# button 3\nbtn3_label=Thread\nbtn3_icon=m-reply-all.bin\nbtn3_action=CMD+SHIFT+T,10\n\n# button 4\nbtn4_label=Huddle\nbtn4_icon=m-huddle.bin\nbtn4_action=CMD+SHIFT+H,10\n\n# button 5\nbtn5_label=Mute\nbtn5_icon=m-mute.bin\nbtn5_action=CMD+SHIFT+SPACE,10\n\n# button 6\nbtn6_label=Upload\nbtn6_icon=m-upload-file.bin\nbtn6_action=CMD+U,10\n"
+  },
+  "mac-system.txt": {
+   "input": "../sd-card/profiles/mac-system.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+SPACE,10",
+      "icon": "m-search.bin",
+      "label": "Search",
+      "steps": [
+       {
+        "action": "CMD+SPACE",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+4,10",
+      "icon": "m-screenshot.bin",
+      "label": "Shot",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+4",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+UP,10",
+      "icon": "m-grid.bin",
+      "label": "Spaces",
+      "steps": [
+       {
+        "action": "CTRL+UP",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "F11,10",
+      "icon": "m-desktop.bin",
+      "label": "Desk",
+      "steps": [
+       {
+        "action": "F11",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "OPT+CMD+ESC,10",
+      "icon": "m-force-quit.bin",
+      "label": "ForceQ",
+      "steps": [
+       {
+        "action": "OPT+CMD+ESC",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CTRL+CMD+Q,10",
+      "icon": "m-lock.bin",
+      "label": "Lock",
+      "steps": [
+       {
+        "action": "CTRL+CMD+Q",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "16",
+    "effective_wheel": [
+     "VOL_UP",
+     "VOL_DOWN"
+    ],
+    "extra": [],
+    "filename": "mac-system.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#FFFFFF",
+    "led_secondary": "",
+    "name": "macOS",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "volume"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111100011100011111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11111111111111111111011101011101111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11001011100111100011011101011111111111111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11010101111011011101011101100011111111111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11010101100011011111011101111101111111111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11010101011011011101011101011101111111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11010101100001100011100011100011111111111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000001111000000000000000000000000000000000000111111111111110000000000000000000000000000011111000111111000000000000000",
+    "00000000000000011111110000000000000000000000000000000001111111111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000000111111111000000000000000000000000000000001111111111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000001111111111100000000000000000000000000000001100001111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000011111111111110000000000000000000000000000001100001111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000011111111111110000000000000000000000000000001100001111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000011111111111110000000000000000000000000000001110011111011110000000000000000000000000000011111100111111000000000000000",
+    "00000000000011111111111110000000000000000000000000000001111111110001110000000000000000000000000000000000000000000000000000000000",
+    "00000000000001111111111100000000000000000000000000000000111111100000110000000000000000000000000000000000000000000000000000000000",
+    "00000000000001111111111100000000000000000000000000000000011111001100010000000000000000000000000000111111100111111000000000000000",
+    "00000000000000111111111000000000000000000000000000000001001110001110010000000000000000000000000000111111100111111000000000000000",
+    "00000000000000011111110010000000000000000000000000000001100100011111000000000000000000000000000000111111100111111000000000000000",
+    "00000000000000001111000111000000000000000000000000000001110000111111100000000000000000000000000000111111100111111000000000000000",
+    "00000000000000000000000011100000000000000000000000000001111001111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000000000000000001100000000000000000000000000001111111111111110000000000000000000000000000111111100111111000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00011100000000000000000000000000100000000000000000001110010000000000000100000000000000000111000000000000000000000000000000000000",
+    "00100010000000000000000000000000100000000000000000010001010000000000000100000000000000001000100000000000000000000000000000000000",
+    "00100000011100011000101100011100101100000000000000010000010110001110011111000000000000001000001011000110000111000111000111100000",
+    "00011100100010000100110010100010110010000000000000001110011001010001000100000000000000000111001100100001001000101000101000000000",
+    "00000010111110011100100000100000100010000000000000000001010001010001000100000000000000000000101100100111001000001111100111000000",
+    "00100010100000100100100000100010100010000000000000010001010001010001000101000000000000001000101011001001001000101000000000100000",
+    "00011100011100011110100000011100100010000000000000001110010001001110000010000000000000000111001000000111100111000111001111000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001000000000000000000000000000000000000000001111000000000000000000000000000000000000000011000000000000000000000",
+    "00000000000000000011100000000000000000000000000000000000000111111110000000000000000000000000000000000001111110000000000000000000",
+    "00000000000000000111111000000000000000000000000000000000011111111111000000000000000000000000000000000011000110000000000000000000",
+    "00000000000000001111111100000000000000000000000000000000011111111111100000000000000000000000000000000011000011000000000000000000",
+    "00000000000000011111111110000000000000000000000000000000111101111011110000000000000000000000000000000011000011000000000000000000",
+    "00000000000000111111111110000000000000000000000000000000111000110001110000000000000000000000000000000011000011000000000000000000",
+    "00000000000001111111111111000000000000000000000000000001111100000011110000000000000000000000000000000011000011000000000000000000",
+    "00000000000011111111111111100000000000000000000000000001111110001111110000000000000000000000000000001111111111110000000000000000",
+    "00000000000000111111111110000000000000000000000000000001111110000111110000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111111111110000000000000000000000000000001111100100011110000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111111111110000000000000000000000000000000111000110001110000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111100001110000000000000000000000000000000111101111011100000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111100001110000000000000000000000000000000011111111111100000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111100001110000000000000000000000000000000001111111111000000000000000000000000000000011111111111111000000000000000",
+    "00000000000000111100001110000000000000000000000000000000000111111100000000000000000000000000000000011111111111111000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000111100000000000000100000000000000000011111000000000000000000000000001110000000000000001000000000000000001000000000000000",
+    "00000000100010000000000000100000000000000000010000000000000000000000000000010001000000000000001000000000000000001000000000000000",
+    "00000000100010011100011110100100000000000000010000001110010110001110001110010001000000000000001000000111000111001001000000000000",
+    "00000000100010100010100000101000000000000000011110010001011001010001010001010001000000000000001000001000101000101010000000000000",
+    "00000000100010111110011100110000000000000000010000010001010000010000011111010101000000000000001000001000101000001100000000000000",
+    "00000000100010100000000010101000000000000000010000010001010000010001010000010010000000000000001000001000101000101010000000000000",
+    "00000000111100011100111100100100000000000000010000001110010000001110001110001101000000000000001111100111000111001001000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# macOS\n# Written by the HapticPad configurator.\n\nname=macOS\n\n# LED ring - anything omitted follows the device setting\nled_primary=#FFFFFF\n\nwheel=clicky\nwheel_func=volume\nwheel_detents=16\n\n# button 1\nbtn1_label=Search\nbtn1_icon=m-search.bin\nbtn1_action=CMD+SPACE,10\n\n# button 2\nbtn2_label=Shot\nbtn2_icon=m-screenshot.bin\nbtn2_action=CMD+SHIFT+4,10\n\n# button 3\nbtn3_label=Spaces\nbtn3_icon=m-grid.bin\nbtn3_action=CTRL+UP,10\n\n# button 4\nbtn4_label=Desk\nbtn4_icon=m-desktop.bin\nbtn4_action=F11,10\n\n# button 5\nbtn5_label=ForceQ\nbtn5_icon=m-force-quit.bin\nbtn5_action=OPT+CMD+ESC,10\n\n# button 6\nbtn6_label=Lock\nbtn6_icon=m-lock.bin\nbtn6_action=CTRL+CMD+Q,10\n"
+  },
+  "mac-teams.txt": {
+   "input": "../sd-card/profiles/mac-teams.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+SHIFT+M,10",
+      "icon": "m-mute.bin",
+      "label": "Mute",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+M",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+O,10",
+      "icon": "m-video.bin",
+      "label": "Video",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+O",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+E,10",
+      "icon": "m-share-screen.bin",
+      "label": "Share",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+E",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+K,10",
+      "icon": "m-raise-hand.bin",
+      "label": "Hand",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+K",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+2,10",
+      "icon": "m-chat.bin",
+      "label": "Chat",
+      "steps": [
+       {
+        "action": "CMD+2",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+H,10",
+      "icon": "m-leave.bin",
+      "label": "Leave",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+H",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "16",
+    "effective_wheel": [
+     "VOL_UP",
+     "VOL_DOWN"
+    ],
+    "extra": [],
+    "filename": "mac-teams.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#6264A7",
+    "led_secondary": "",
+    "name": "Teams",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "volume"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11000001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11010101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11110111100011100111001011100001111111111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11110111011101111011010101011111111111111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11110111000001100011010101100011111111111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11110111011111011011010101111101111111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11110111100011100001010101000011111111111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000111111111111110000000000000000000000000000000000111000000000000000000000",
+    "00000000000000000011100000000000000000000000000000000001000001000000010000000000000000000000000000000001111110000000000000000000",
+    "00000000000000000111100000000000000000000000000000000001111110000000010000000000000000000000000000000011111111000000000000000000",
+    "00000000000000001111100000000000000000000000000000000001000000000000010000000000000000000000000000000111111111100000000000000000",
+    "00000000000011111111101000100000000000000000000000000001111111111111110000000000000000000000000000001111011011100000000000000000",
+    "00000000000011111111100101000000000000000000000000000001111111001111110000000000000000000000000000000100011001100000000000000000",
+    "00000000000011111111100010000000000000000000000000000001111100000011110000000000000000000000000000000000011000000000000000000000",
+    "00000000000011111111100111000000000000000000000000000001111000010011110000000000000000000000000000000000011000000000000000000000",
+    "00000000000011111111101101100000000000000000000000000001111000111001110000000000000000000000000000000000011000000000000000000000",
+    "00000000000011111111101000100000000000000000000000000001111000111001110000000000000000000000000000000000011000000000000000000000",
+    "00000000000000001111100000000000000000000000000000000001111001110011110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000111100000000000000000000000000000000001111100000011110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000011100000000000000000000000000000000001111111001111110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000111111111111110000000000000000000000000000011111111111111000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000100010000000001000000000000000000000000010001000100000001000000000000000000000000000111001000000000000000000000000000000",
+    "00000000110110000000001000000000000000000000000010001000000000001000000000000000000000000001000101000000000000000000000000000000",
+    "00000000101010100010111110011100000000000000000010001001100001101001110001110000000000000001000001011000110001011000111000000000",
+    "00000000101010100010001000100010000000000000000010001000100010011010001010001000000000000000111001100100001001100101000100000000",
+    "00000000101010100010001000111110000000000000000010001000100010001011111010001000000000000000000101000100111001000001111100000000",
+    "00000000100010100110001010100000000000000000000001010000100010011010000010001000000000000001000101000101001001000001000000000000",
+    "00000000100010011010000100011100000000000000000000100001110001101001110001110000000000000000111001000100111101000000111000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000110000000000000000000000000000",
+    "00000000000000001111111100000000000000000000000000000000011111111111000000000000000000000000000000110000000110000000000000000000",
+    "00000000000000011111111110000000000000000000000000000000111111111111100000000000000000000000000000110000000111000000000000000000",
+    "00000000000000011111101110000000000000000000000000000000111111111111110000000000000000000000000000110000000111100000000000000000",
+    "00000000000000011111000110000000000000000000000000000001111111111111110000000000000000000000000000110000000011100000000000000000",
+    "00000000000000011000001110000000000000000000000000000001110001001000110000000000000000000000000000110000000001110000000000000000",
+    "00000000000000011100011110000000000000000000000000000001110000001000110000000000000000000000000000110011111111111000000000000000",
+    "00000000000000011110111110000000000000000000000000000001111011011101110000000000000000000000000000110011111111111000000000000000",
+    "00000000000001011111111110100000000000000000000000000000111111111111110000000000000000000000000000110000000001110000000000000000",
+    "00000000000011011111111110100000000000000000000000000000111111111111110000000000000000000000000000110000000011100000000000000000",
+    "00000000000010000000000000100000000000000000000000000000011111111111100000000000000000000000000000110000000111000000000000000000",
+    "00000000000011111111111111100000000000000000000000000000111111111110000000000000000000000000000000110000000110000000000000000000",
+    "00000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000110000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000100010000000000000000010000000000000000000001110010000000000000100000000000000000001000000000000000000000000000000000000",
+    "00000000100010000000000000000010000000000000000000010001010000000000000100000000000000000001000000000000000000000000000000000000",
+    "00000000100010011000101100011010000000000000000000010000010110001100011111000000000000000001000000111000110001000100111000000000",
+    "00000000111110000100110010100110000000000000000000010000011001000010000100000000000000000001000001000100001001000101000100000000",
+    "00000000100010011100100010100010000000000000000000010000010001001110000100000000000000000001000001111100111001000101111100000000",
+    "00000000100010100100100010100110000000000000000000010001010001010010000101000000000000000001000001000001001000101001000000000000",
+    "00000000100010011110100010011010000000000000000000001110010001001111000010000000000000000001111100111000111100010000111000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Teams\n# Written by the HapticPad configurator.\n\nname=Teams\n\n# LED ring - anything omitted follows the device setting\nled_primary=#6264A7\n\nwheel=clicky\nwheel_func=volume\nwheel_detents=16\n\n# button 1\nbtn1_label=Mute\nbtn1_icon=m-mute.bin\nbtn1_action=CMD+SHIFT+M,10\n\n# button 2\nbtn2_label=Video\nbtn2_icon=m-video.bin\nbtn2_action=CMD+SHIFT+O,10\n\n# button 3\nbtn3_label=Share\nbtn3_icon=m-share-screen.bin\nbtn3_action=CMD+SHIFT+E,10\n\n# button 4\nbtn4_label=Hand\nbtn4_icon=m-raise-hand.bin\nbtn4_action=CMD+SHIFT+K,10\n\n# button 5\nbtn5_label=Chat\nbtn5_icon=m-chat.bin\nbtn5_action=CMD+2,10\n\n# button 6\nbtn6_label=Leave\nbtn6_icon=m-leave.bin\nbtn6_action=CMD+SHIFT+H,10\n"
+  },
+  "mac-zoom.txt": {
+   "input": "../sd-card/profiles/mac-zoom.txt",
+   "json": {
+    "buttons": [
+     {
+      "action": "CMD+SHIFT+A,10",
+      "icon": "m-mute.bin",
+      "label": "Mute",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+A",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+V,10",
+      "icon": "m-video.bin",
+      "label": "Video",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+V",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+S,10",
+      "icon": "m-share-screen.bin",
+      "label": "Share",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+S",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "OPT+Y,10",
+      "icon": "m-raise-hand.bin",
+      "label": "Hand",
+      "steps": [
+       {
+        "action": "OPT+Y",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+SHIFT+H,10",
+      "icon": "m-chat.bin",
+      "label": "Chat",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+H",
+        "delay": 10
+       }
+      ]
+     },
+     {
+      "action": "CMD+W,10",
+      "icon": "m-leave.bin",
+      "label": "Leave",
+      "steps": [
+       {
+        "action": "CMD+W",
+        "delay": 10
+       }
+      ]
+     }
+    ],
+    "detents": "16",
+    "effective_wheel": [
+     "VOL_UP",
+     "VOL_DOWN"
+    ],
+    "extra": [],
+    "filename": "mac-zoom.txt",
+    "led_brightness": "",
+    "led_mode": "",
+    "led_overrides": {
+     "brightness": false,
+     "mode": false,
+     "primary": true,
+     "secondary": false
+    },
+    "led_primary": "#2D8CFF",
+    "led_secondary": "",
+    "name": "Zoom",
+    "strength": "",
+    "wheel": "clicky",
+    "wheel_ccw": "",
+    "wheel_cw": "",
+    "wheel_func": "volume"
+   },
+   "preview": [
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11000001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111100000111",
+    "11111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111110111110111",
+    "11111011100011100011001011111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111101111110111",
+    "11100011011101011101010101111111111111111111111111111111111111111111111111111111111111111111111111111111111111001111011111101111",
+    "11101111011101011101010101111111111111111111111111111111111111111111111111111111111111111111111111111111111111110110111111011111",
+    "11011111011101011101010101111111111111111111111111111111111111111111111111111111111111111111111111111111111101110101111110111111",
+    "11000001100011100011010101111111111111111111111111111111111111111111111111111111111111111111111111111111111110001111111101111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000111111111111110000000000000000000000000000000000111000000000000000000000",
+    "00000000000000000011100000000000000000000000000000000001000001000000010000000000000000000000000000000001111110000000000000000000",
+    "00000000000000000111100000000000000000000000000000000001111110000000010000000000000000000000000000000011111111000000000000000000",
+    "00000000000000001111100000000000000000000000000000000001000000000000010000000000000000000000000000000111111111100000000000000000",
+    "00000000000011111111101000100000000000000000000000000001111111111111110000000000000000000000000000001111011011100000000000000000",
+    "00000000000011111111100101000000000000000000000000000001111111001111110000000000000000000000000000000100011001100000000000000000",
+    "00000000000011111111100010000000000000000000000000000001111100000011110000000000000000000000000000000000011000000000000000000000",
+    "00000000000011111111100111000000000000000000000000000001111000010011110000000000000000000000000000000000011000000000000000000000",
+    "00000000000011111111101101100000000000000000000000000001111000111001110000000000000000000000000000000000011000000000000000000000",
+    "00000000000011111111101000100000000000000000000000000001111000111001110000000000000000000000000000000000011000000000000000000000",
+    "00000000000000001111100000000000000000000000000000000001111001110011110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000111100000000000000000000000000000000001111100000011110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000011100000000000000000000000000000000001111111001111110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000001100000000000000000000000000000000000111111111111110000000000000000000000000000011111111111111000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000100010000000001000000000000000000000000010001000100000001000000000000000000000000000111001000000000000000000000000000000",
+    "00000000110110000000001000000000000000000000000010001000000000001000000000000000000000000001000101000000000000000000000000000000",
+    "00000000101010100010111110011100000000000000000010001001100001101001110001110000000000000001000001011000110001011000111000000000",
+    "00000000101010100010001000100010000000000000000010001000100010011010001010001000000000000000111001100100001001100101000100000000",
+    "00000000101010100010001000111110000000000000000010001000100010001011111010001000000000000000000101000100111001000001111100000000",
+    "00000000100010100110001010100000000000000000000001010000100010011010000010001000000000000001000101000101001001000001000000000000",
+    "00000000100010011010000100011100000000000000000000100001110001101001110001110000000000000000111001000100111101000000111000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000110000000000000000000000000000",
+    "00000000000000001111111100000000000000000000000000000000011111111111000000000000000000000000000000110000000110000000000000000000",
+    "00000000000000011111111110000000000000000000000000000000111111111111100000000000000000000000000000110000000111000000000000000000",
+    "00000000000000011111101110000000000000000000000000000000111111111111110000000000000000000000000000110000000111100000000000000000",
+    "00000000000000011111000110000000000000000000000000000001111111111111110000000000000000000000000000110000000011100000000000000000",
+    "00000000000000011000001110000000000000000000000000000001110001001000110000000000000000000000000000110000000001110000000000000000",
+    "00000000000000011100011110000000000000000000000000000001110000001000110000000000000000000000000000110011111111111000000000000000",
+    "00000000000000011110111110000000000000000000000000000001111011011101110000000000000000000000000000110011111111111000000000000000",
+    "00000000000001011111111110100000000000000000000000000000111111111111110000000000000000000000000000110000000001110000000000000000",
+    "00000000000011011111111110100000000000000000000000000000111111111111110000000000000000000000000000110000000011100000000000000000",
+    "00000000000010000000000000100000000000000000000000000000011111111111100000000000000000000000000000110000000111000000000000000000",
+    "00000000000011111111111111100000000000000000000000000000111111111110000000000000000000000000000000110000000110000000000000000000",
+    "00000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000110000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000100010000000000000000010000000000000000000001110010000000000000100000000000000000001000000000000000000000000000000000000",
+    "00000000100010000000000000000010000000000000000000010001010000000000000100000000000000000001000000000000000000000000000000000000",
+    "00000000100010011000101100011010000000000000000000010000010110001100011111000000000000000001000000111000110001000100111000000000",
+    "00000000111110000100110010100110000000000000000000010000011001000010000100000000000000000001000001000100001001000101000100000000",
+    "00000000100010011100100010100010000000000000000000010000010001001110000100000000000000000001000001111100111001000101111100000000",
+    "00000000100010100100100010100110000000000000000000010001010001010010000101000000000000000001000001000001001000101001000000000000",
+    "00000000100010011110100010011010000000000000000000001110010001001111000010000000000000000001111100111000111100010000111000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "serialized": "# Zoom\n# Written by the HapticPad configurator.\n\nname=Zoom\n\n# LED ring - anything omitted follows the device setting\nled_primary=#2D8CFF\n\nwheel=clicky\nwheel_func=volume\nwheel_detents=16\n\n# button 1\nbtn1_label=Mute\nbtn1_icon=m-mute.bin\nbtn1_action=CMD+SHIFT+A,10\n\n# button 2\nbtn2_label=Video\nbtn2_icon=m-video.bin\nbtn2_action=CMD+SHIFT+V,10\n\n# button 3\nbtn3_label=Share\nbtn3_icon=m-share-screen.bin\nbtn3_action=CMD+SHIFT+S,10\n\n# button 4\nbtn4_label=Hand\nbtn4_icon=m-raise-hand.bin\nbtn4_action=OPT+Y,10\n\n# button 5\nbtn5_label=Chat\nbtn5_icon=m-chat.bin\nbtn5_action=CMD+SHIFT+H,10\n\n# button 6\nbtn6_label=Leave\nbtn6_icon=m-leave.bin\nbtn6_action=CMD+W,10\n"
+  }
+ },
+ "vocabulary": {
+  "buttons": 6,
+  "icon_modes": [
+   "auto",
+   "alpha",
+   "dark",
+   "light"
+  ],
+  "led_modes": [
+   {
+    "help": "ring dark",
+    "name": "off"
+   },
+   {
+    "help": "steady primary colour",
+    "name": "solid"
+   },
+   {
+    "help": "hue sweep around the ring",
+    "name": "rainbow"
+   },
+   {
+    "help": "primary colour, slow fade",
+    "name": "breath"
+   },
+   {
+    "help": "primary and secondary, rotating",
+    "name": "bands"
+   },
+   {
+    "help": "a bright arc that follows the wheel",
+    "name": "halo"
+   },
+   {
+    "help": "brightness tracks how fast you spin",
+    "name": "reactive"
+   },
+   {
+    "help": "the profile's own colour, steady",
+    "name": "profile"
+   }
+  ],
+  "max_steps": 8,
+  "wheel_funcs": [
+   {
+    "ccw": "SCROLL_DOWN",
+    "cw": "SCROLL_UP",
+    "help": "Vertical mouse wheel",
+    "name": "scroll"
+   },
+   {
+    "ccw": "SCROLL_LEFT",
+    "cw": "SCROLL_RIGHT",
+    "help": "Horizontal scroll - Excel columns, video timelines",
+    "name": "scroll_h"
+   },
+   {
+    "ccw": "CTRL+SCROLL_DOWN",
+    "cw": "CTRL+SCROLL_UP",
+    "help": "Ctrl + wheel: zoom in CAD, Photoshop, browsers",
+    "name": "zoom"
+   },
+   {
+    "ccw": "VOL_DOWN",
+    "cw": "VOL_UP",
+    "help": "System volume",
+    "name": "volume"
+   },
+   {
+    "ccw": "PGUP",
+    "cw": "PGDN",
+    "help": "Page Down / Page Up",
+    "name": "page"
+   },
+   {
+    "ccw": "CTRL+SHIFT+TAB",
+    "cw": "CTRL+TAB",
+    "help": "Next / previous tab",
+    "name": "tabs"
+   },
+   {
+    "ccw": "ALT+LEFT",
+    "cw": "ALT+RIGHT",
+    "help": "Forward / back navigation",
+    "name": "history"
+   },
+   {
+    "ccw": "CTRL+Z",
+    "cw": "CTRL+Y",
+    "help": "Redo / undo",
+    "name": "undo_redo"
+   },
+   {
+    "ccw": "UP",
+    "cw": "DOWN",
+    "help": "Down / up arrow keys",
+    "name": "arrow"
+   },
+   {
+    "ccw": "LEFT",
+    "cw": "RIGHT",
+    "help": "Right / left arrow keys, frame by frame",
+    "name": "timeline"
+   },
+   {
+    "ccw": "",
+    "cw": "",
+    "help": "Whatever you put in the two fields below",
+    "name": "custom"
+   }
+  ],
+  "wheel_modes": [
+   "clicky",
+   "free",
+   "off"
+  ]
+ }
+}

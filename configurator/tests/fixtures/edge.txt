@@ -1,0 +1,16 @@
+# a hand-written profile
+[section headers are ignored]
+name = Odd one
+colour=#FF8800
+LED=Breath
+wheel=4points
+hap_str=1.5
+wheel_cw=CTRL+RIGHT
+btn1_label=Paste,then
+btn1_action=CTRL+V,250;TEXT:a,b,c;ENTER , 10;
+btn2_icon=copy.bin
+btn7_label=ignored: there is no button 7
+btn3_action=A;B;C;D;E;F;G;H;I;J
+unknown_key = kept verbatim
+; a comment
+=no key
