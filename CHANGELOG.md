@@ -17,9 +17,6 @@
 - **`TUNE` and `SCOPE` serial commands.** `TUNE` changes the clicky-detent
   constants on the running device; `SCOPE` captures the FOC loop at up to
   4 kHz. See the serial protocol's "Tuning the wheel's feel".
-- **Experimental `TONE` serial command.** Plays a sine through the motor's
-  q axis, 20–2000 Hz at up to 2 V for up to 5 s, as a test of whether the
-  wheel can beep. See the serial protocol's "Tones (experimental)".
 - **Printed case top for standard keycaps.** `Macro Pad - Printed Version -
   18.2mm Keys.STL` widens the six key holes from 18 × 17.1 mm (shaped for the
   included custom keycap) to 18.2 × 18.2 mm with 1 mm corners, so standard
