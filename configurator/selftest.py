@@ -277,7 +277,7 @@ def test_webserver():
     try:
         status, body = request("/")
         page = body.decode()
-        check("web UI is served", status == 200 and "HapticPad Configurator" in page)
+        check("web UI is served", status == 200 and "<title>HapticPad v" in page)
 
         match = re.search(r'window\.HP_TOKEN = "([^"]+)"', page)
         token = match.group(1) if match else ""

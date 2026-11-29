@@ -46,7 +46,7 @@ happened.
 
 ## Backing up
 
-In the configurator, **Pad settings → Advanced → Back up the pad** saves every
+In the configurator, **Pad settings → Tools → Back up the pad** saves every
 file as one zip, and **Restore from a backup…** puts a zip back. A restore
 makes the pad match the backup exactly: files not in it are removed, and the
 pad picks up the restored settings and profiles straight away.

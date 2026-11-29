@@ -70,21 +70,35 @@ connected by itself when you plug it in. Hovering over a part of the drawing
 outlines it and names it. A tips card under the pad says the same: the first
 time, it stays until you dismiss it; after that it shows for 3.5 seconds each
 time the configurator opens, while the clickable parts pulse twice, then fades
-(**Advanced** can bring the lasting version back).
+(**Pad settings → Tools** can bring the lasting version back).
 
 The few things the page remembers between launches (whether you have seen the
 tips, the screen colour) are kept in `~/.config/hapticpad/configurator.json`,
 or `%APPDATA%\hapticpad\configurator.json` on Windows, rather than in the
 browser, because the browser forgets them when the server's port changes.
 
-**Profiles** — the menu at the top lists every profile on the pad, with a
-search box; the arrows beside it, and the two small buttons above the wheel in
-the drawing, step through them the way the pad's own two buttons do.
+**Profiles** — the profile's name sits above the pad, with arrows either side
+that step through the profiles the way the pad's PREV and NEXT do. The `2 / 6`
+counter beside the name opens a list of every profile on the pad, with a
+search box, to jump straight to one.
 Choosing a profile also makes it the active one on the pad, so what you edit is
 what the pad is doing. It works the other way too: change the profile on the
 pad, with its own buttons or menu, and the page switches to it within about a
 second, saving any edits to the old one first. Rename a profile by typing over its name above the pad;
-the `⋯` menu beside it duplicates or deletes it. The pad holds up to 32.
+the `⋯` menu beside it makes a new one, duplicates or deletes it. The pad holds up to 32.
+
+**New profile** starts from a blank profile, a copy of the current one, or a
+preset (`hp/webui/presets.json`): Media, Web video, Presenter, Reading, Data
+entry, Photoshop tools, Figma tools and Free keys (F13–F18) work the same on any
+computer; Browser and Editing come in Mac and Windows versions. The chips
+filter them; the ones for this computer are on to begin with. Each preset is
+shown as the pad will draw it, and is added as an ordinary profile, its
+icons written to the pad as for any library icon.
+
+**PREV and NEXT** — clicking either of the two small buttons above the wheel
+explains what they do on the pad: tap for the previous or next profile, hold
+for the profile list, both together for the settings menu, with the two
+screens they open drawn as the pad draws them.
 
 **Keys** — a key's settings are on two tabs, **Action** and **Icon & label**.
 Click a step and press the shortcut on your keyboard; it is recorded and shown
@@ -113,13 +127,12 @@ profile is the active one, the wheel picks up a change as soon as it is saved.
 **Light ring** — either the pad's default lighting, or the profile's own
 effect, colours and brightness.
 
-**Pad settings** (top right) — screen brightness and sleep, rotation, the
-colour of the screen in the drawing (white, blue or yellow, to match your
-panel; remembered on this computer only), the
-wheel's defaults and direction, sounds (the volume of the motor's startup
-chime, off by default, and which of the ten plays, with a Play button
-to hear it), and the default lighting. **Advanced** holds
-the device log level, live diagnostics (FOC loop rate, wheel position, HID
+**Pad settings** (top right) — five tabs. **Screen**: brightness and sleep,
+rotation, the colour of the screen in the drawing (white, blue or yellow, to
+match your panel; remembered on this computer only). **Wheel**: the defaults
+and direction. **Light**: the default lighting. **Sound**: the volume of the
+motor's startup chime, off by default, and which of the ten plays, with a Play
+button to hear it. **Tools**: the device log level, live diagnostics (FOC loop rate, wheel position, HID
 queue depth, dropped reports, the device log and a box for typing protocol
 commands), Back up the pad and Restore from a backup (every file as one zip;
 a restore makes the pad match the zip exactly), restart, Kitty mode and
@@ -228,16 +241,18 @@ command list is at the top of `../firmware/src/cdc_protocol.h`.
 | `hp/webserver.py` | local HTTP server and JSON API |
 | `hp/webui/` | the interface: `index.html`, `app.css`, `app.js` |
 | `hp/webui/pixelarticons.json` | the Pixelarticons icon paths ([licence](hp/webui/pixelarticons-LICENSE.txt)) |
+| `hp/webui/presets.json` | the preset profiles New profile offers |
 | `hp/transport.py` | port discovery; pyserial or a raw termios fallback |
 | `hp/protocol.py` | the request/response client |
 | `hp/profiles.py` | profile files, parsed the way the firmware parses them |
 | `hp/images.py` | PNG/BMP decoding and 24×24 monochrome conversion |
 | `hp/preview.py` | renders the OLED screen |
 | `hp/font5x7.py` | the firmware's font, generated from `src/font5x7.h` |
+| `hp/font3x5.py` | the small key-label font, as `src/font3x5.h` |
 | `selftest.py` | offline checks |
 | `hp/webui/local.js` | the browser version's backend: `webserver.py`'s calls, in the page |
 | `hp/webui/serial.js` | the serial protocol over Web Serial (`transport.py` and `protocol.py`) |
-| `hp/webui/profiles.js`, `icons.js`, `preview.js`, `font5x7.js` | ports of `profiles.py`, `images.py`, `preview.py`, `font5x7.py` |
+| `hp/webui/profiles.js`, `icons.js`, `preview.js`, `font5x7.js`, `font3x5.js` | ports of `profiles.py`, `images.py`, `preview.py`, `font5x7.py`, `font3x5.py` |
 | `hp/webui/gif.js`, `song.js`, `kitty.js`, `backup.js` | ports of `gif.py`, `song.py`, `kitty.py`, `backup.py` |
 | `hp/webui/cat.gif`, `cat.rtttl` | Kitty mode's animation and tune, served to both versions |
 | `hp/webui/serial-test.html` | a page that exercises `serial.js` against a pad |

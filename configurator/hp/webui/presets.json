@@ -1,0 +1,980 @@
+{
+ "_comment": "Preset profiles offered by New profile. Icons are Pixelarticons (px-<name>.bin) or, under \"icons\", drawings made for the pad's 16x16 cells (hp-<name>.bin), as SVG paths on the 24x24 grid; either is written to the pad when a preset is added.",
+ "presets": [
+  {
+   "id": "media",
+   "group": "any",
+   "summary": "Wheel: volume",
+   "note": "",
+   "profile": {
+    "name": "Media",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Play",
+      "icon": "px-play.bin",
+      "steps": [
+       {
+        "action": "PLAY",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Previous",
+      "icon": "px-arrow-bar-left.bin",
+      "steps": [
+       {
+        "action": "PREV",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Next",
+      "icon": "px-arrow-bar-right.bin",
+      "steps": [
+       {
+        "action": "NEXT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mute",
+      "icon": "hp-mute.bin",
+      "steps": [
+       {
+        "action": "MUTE",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Stop",
+      "icon": "px-stop.bin",
+      "steps": [
+       {
+        "action": "STOP",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "",
+      "icon": "",
+      "steps": [
+       {
+        "action": "",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "web-video",
+   "group": "any",
+   "summary": "Wheel: seek 5 s. YouTube and most web players",
+   "note": "",
+   "profile": {
+    "name": "Web video",
+    "wheel": "clicky",
+    "wheel_func": "timeline",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Play",
+      "icon": "px-play.bin",
+      "steps": [
+       {
+        "action": "K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Back 10 s",
+      "icon": "px-arrow-left.bin",
+      "steps": [
+       {
+        "action": "J",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Fwd 10 s",
+      "icon": "px-arrow-right.bin",
+      "steps": [
+       {
+        "action": "L",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Full",
+      "icon": "px-expand.bin",
+      "steps": [
+       {
+        "action": "F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mute",
+      "icon": "hp-mute.bin",
+      "steps": [
+       {
+        "action": "M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Captions",
+      "icon": "px-badge-captions.bin",
+      "steps": [
+       {
+        "action": "C",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "presenter",
+   "group": "any",
+   "summary": "Wheel: slides. PowerPoint, Keynote, Google Slides",
+   "note": "Starting the show differs by OS, so it is left out. Check B and W in your app.",
+   "profile": {
+    "name": "Presenter",
+    "wheel": "clicky",
+    "wheel_func": "arrow",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Next",
+      "icon": "px-arrow-right.bin",
+      "steps": [
+       {
+        "action": "RIGHT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Back",
+      "icon": "px-arrow-left.bin",
+      "steps": [
+       {
+        "action": "LEFT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Black",
+      "icon": "px-moon.bin",
+      "steps": [
+       {
+        "action": "B",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "White",
+      "icon": "px-sun.bin",
+      "steps": [
+       {
+        "action": "W",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "First",
+      "icon": "px-home.bin",
+      "steps": [
+       {
+        "action": "HOME",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "End show",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "reading",
+   "group": "any",
+   "summary": "Wheel: scroll. PDFs, e-books, long pages",
+   "note": "",
+   "profile": {
+    "name": "Reading",
+    "wheel": "clicky",
+    "wheel_func": "scroll",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Page up",
+      "icon": "px-arrow-bar-up.bin",
+      "steps": [
+       {
+        "action": "PGUP",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Page down",
+      "icon": "px-arrow-bar-down.bin",
+      "steps": [
+       {
+        "action": "PGDN",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Top",
+      "icon": "px-arrow-up.bin",
+      "steps": [
+       {
+        "action": "HOME",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Bottom",
+      "icon": "px-arrow-down.bin",
+      "steps": [
+       {
+        "action": "END",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Space",
+      "icon": "px-book-open.bin",
+      "steps": [
+       {
+        "action": "SPACE",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Escape",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "data-entry",
+   "group": "any",
+   "summary": "Wheel: up and down. Forms, spreadsheets, lists",
+   "note": "",
+   "profile": {
+    "name": "Data entry",
+    "wheel": "clicky",
+    "wheel_func": "arrow",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Enter",
+      "icon": "px-corner-down-left.bin",
+      "steps": [
+       {
+        "action": "ENTER",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Tab",
+      "icon": "px-tab.bin",
+      "steps": [
+       {
+        "action": "TAB",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Back tab",
+      "icon": "px-arrow-left.bin",
+      "steps": [
+       {
+        "action": "SHIFT+TAB",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Backspace",
+      "icon": "px-arrow-bar-left.bin",
+      "steps": [
+       {
+        "action": "BACKSPACE",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Delete",
+      "icon": "px-delete.bin",
+      "steps": [
+       {
+        "action": "DELETE",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Escape",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "photoshop",
+   "group": "any",
+   "summary": "Wheel: brush size. Krita shares most of these",
+   "note": "",
+   "profile": {
+    "name": "Photoshop tools",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "]",
+    "wheel_ccw": "[",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Brush",
+      "icon": "px-brush.bin",
+      "steps": [
+       {
+        "action": "B",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Eraser",
+      "icon": "px-eraser.bin",
+      "steps": [
+       {
+        "action": "E",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Move",
+      "icon": "px-move.bin",
+      "steps": [
+       {
+        "action": "V",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Swap",
+      "icon": "px-colors-swatch.bin",
+      "steps": [
+       {
+        "action": "X",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reset",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Lasso",
+      "icon": "px-lasso.bin",
+      "steps": [
+       {
+        "action": "L",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "figma",
+   "group": "any",
+   "summary": "Wheel: scroll. Also Penpot",
+   "note": "",
+   "profile": {
+    "name": "Figma tools",
+    "wheel": "clicky",
+    "wheel_func": "scroll",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Move",
+      "icon": "px-cursor-minimal.bin",
+      "steps": [
+       {
+        "action": "V",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Frame",
+      "icon": "px-frame.bin",
+      "steps": [
+       {
+        "action": "F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Rectangle",
+      "icon": "px-square.bin",
+      "steps": [
+       {
+        "action": "R",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Text",
+      "icon": "px-text-cursor.bin",
+      "steps": [
+       {
+        "action": "T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Pen",
+      "icon": "px-pencil.bin",
+      "steps": [
+       {
+        "action": "P",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "H",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "free-keys",
+   "group": "any",
+   "summary": "Keys no app uses, to bind in OBS, Discord, AutoHotkey and the like. Wheel: volume",
+   "note": "",
+   "profile": {
+    "name": "Free keys",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "F13",
+      "icon": "px-keyboard.bin",
+      "steps": [
+       {
+        "action": "F13",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "F14",
+      "icon": "px-keyboard.bin",
+      "steps": [
+       {
+        "action": "F14",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "F15",
+      "icon": "px-keyboard.bin",
+      "steps": [
+       {
+        "action": "F15",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "F16",
+      "icon": "px-keyboard.bin",
+      "steps": [
+       {
+        "action": "F16",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "F17",
+      "icon": "px-keyboard.bin",
+      "steps": [
+       {
+        "action": "F17",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "F18",
+      "icon": "px-keyboard.bin",
+      "steps": [
+       {
+        "action": "F18",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "browser-mac",
+   "group": "mac",
+   "summary": "Wheel: tabs. Chrome, Firefox, Edge, Safari",
+   "note": "",
+   "profile": {
+    "name": "Browser",
+    "wheel": "clicky",
+    "wheel_func": "tabs",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "New tab",
+      "icon": "px-plus.bin",
+      "steps": [
+       {
+        "action": "CMD+T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reopen",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Close",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "CMD+W",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Address",
+      "icon": "px-home.bin",
+      "steps": [
+       {
+        "action": "CMD+L",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Find",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CMD+F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reload",
+      "icon": "px-reload.bin",
+      "steps": [
+       {
+        "action": "CMD+R",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "browser-win",
+   "group": "win",
+   "summary": "Wheel: tabs. Chrome, Firefox, Edge",
+   "note": "",
+   "profile": {
+    "name": "Browser",
+    "wheel": "clicky",
+    "wheel_func": "tabs",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "New tab",
+      "icon": "px-plus.bin",
+      "steps": [
+       {
+        "action": "CTRL+T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reopen",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Close",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "CTRL+W",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Address",
+      "icon": "px-home.bin",
+      "steps": [
+       {
+        "action": "CTRL+L",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Find",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CTRL+F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reload",
+      "icon": "px-reload.bin",
+      "steps": [
+       {
+        "action": "CTRL+R",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "editing-mac",
+   "group": "mac",
+   "summary": "Wheel: undo and redo",
+   "note": "",
+   "profile": {
+    "name": "Editing",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "CMD+SHIFT+Z",
+    "wheel_ccw": "CMD+Z",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Copy",
+      "icon": "px-copy.bin",
+      "steps": [
+       {
+        "action": "CMD+C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Paste",
+      "icon": "px-clipboard.bin",
+      "steps": [
+       {
+        "action": "CMD+V",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Cut",
+      "icon": "px-cut.bin",
+      "steps": [
+       {
+        "action": "CMD+X",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Undo",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "CMD+Z",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Redo",
+      "icon": "px-redo.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+Z",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "All",
+      "icon": "px-grid-3x3.bin",
+      "steps": [
+       {
+        "action": "CMD+A",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "editing-win",
+   "group": "win",
+   "summary": "Wheel: undo and redo",
+   "note": "",
+   "profile": {
+    "name": "Editing",
+    "wheel": "clicky",
+    "wheel_func": "undo_redo",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Copy",
+      "icon": "px-copy.bin",
+      "steps": [
+       {
+        "action": "CTRL+C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Paste",
+      "icon": "px-clipboard.bin",
+      "steps": [
+       {
+        "action": "CTRL+V",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Cut",
+      "icon": "px-cut.bin",
+      "steps": [
+       {
+        "action": "CTRL+X",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Undo",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "CTRL+Z",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Redo",
+      "icon": "px-redo.bin",
+      "steps": [
+       {
+        "action": "CTRL+Y",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "All",
+      "icon": "px-grid-3x3.bin",
+      "steps": [
+       {
+        "action": "CTRL+A",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "icons": {
+  "hp-mute.bin": "M10 4h2v1h-2zM9 5h3v1h-3zM8 6h4v1h-4zM7 7h2v1h-2zM10 7h2v1h-2zM4 8h4v1h-4zM10 8h2v1h-2zM4 9h2v1h-2zM10 9h2v1h-2zM14 9h1v1h-1zM18 9h1v1h-1zM4 10h2v1h-2zM10 10h2v1h-2zM15 10h1v1h-1zM17 10h1v1h-1zM4 11h2v1h-2zM10 11h2v1h-2zM16 11h1v1h-1zM4 12h2v1h-2zM10 12h2v1h-2zM15 12h1v1h-1zM17 12h1v1h-1zM4 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM18 13h1v1h-1zM4 14h4v1h-4zM10 14h2v1h-2zM7 15h2v1h-2zM10 15h2v1h-2zM8 16h4v1h-4zM9 17h3v1h-3zM10 18h2v1h-2z"
+ }
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HapticPad Configurator</title>
+<title>HapticPad v2.1.0</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -13,31 +13,8 @@
   <header class="topbar">
     <a class="brand" href="https://github.com/pjfweeks/HapticpadV2" target="_blank" rel="noopener noreferrer" title="HapticPad on GitHub (opens in a new tab)">
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
-      HapticPad
+      HapticPad <span class="brand-version">v2.1.0</span>
     </a>
-
-    <div class="profile-picker">
-      <button id="profile-button" class="pick" aria-haspopup="listbox" aria-expanded="false" disabled>
-        <span class="hint">Profile</span>
-        <span id="profile-button-name" class="pick-name">–</span>
-        <span id="profile-button-count" class="hint"></span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <button id="profile-prev" class="btn quiet icon" aria-label="Previous profile" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-      </button>
-      <button id="profile-next" class="btn quiet icon" aria-label="Next profile" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <div id="profile-menu" class="pop hidden" style="left:0;top:48px;width:340px">
-        <input id="profile-search" class="field" type="search" placeholder="Find a profile" aria-label="Find a profile">
-        <div id="profile-list" role="listbox" aria-label="Profiles" class="profile-list"></div>
-        <div class="pop-foot">
-          <button id="profile-new" class="btn quiet">+ New profile</button>
-          <span id="profile-count" class="hint"></span>
-        </div>
-      </div>
-    </div>
 
     <div id="save-status" class="hint save-status" aria-live="polite"><span class="dot"></span><span class="text"></span></div>
 
@@ -53,15 +30,33 @@
 
   <main class="layout">
     <section class="stage" aria-label="Your pad">
-      <div class="name-row">
-        <input id="profile-name" class="name-input" aria-label="Profile name" title="Click to rename this profile" maxlength="19" disabled>
-        <button id="profile-more" class="btn quiet icon" aria-label="Profile options" aria-expanded="false" disabled>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      <div class="profile-nav">
+        <button id="profile-prev" class="nav-arrow" aria-label="Previous profile" title="Previous profile" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
-        <div id="profile-more-menu" class="pop hidden" style="right:0;top:48px">
-          <button id="profile-duplicate" class="btn quiet">Duplicate profile</button>
-          <button id="profile-delete" class="btn quiet danger">Delete profile</button>
+        <div class="name-row">
+          <input id="profile-name" class="name-input" aria-label="Profile name" title="Click to rename this profile" maxlength="19" disabled>
+          <button id="profile-button" class="count-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="All profiles" title="All profiles" disabled>
+            <span id="profile-button-count"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button id="profile-more" class="btn quiet icon" aria-label="Profile options" aria-expanded="false" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+          <div id="profile-menu" class="pop hidden" style="left:0;top:60px;width:340px">
+            <input id="profile-search" class="field" type="search" placeholder="Find a profile" aria-label="Find a profile">
+            <div id="profile-list" role="listbox" aria-label="Profiles" class="profile-list"></div>
+            <div class="pop-foot"><span id="profile-count" class="hint"></span></div>
+          </div>
+          <div id="profile-more-menu" class="pop hidden" style="right:0;top:60px">
+            <button id="profile-new" class="btn quiet">New profile…</button>
+            <button id="profile-duplicate" class="btn quiet">Duplicate profile</button>
+            <button id="profile-delete" class="btn quiet danger">Delete profile</button>
+          </div>
         </div>
+        <button id="profile-next" class="nav-arrow" aria-label="Next profile" title="Next profile" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
       </div>
 
       <div class="device-scroll">
@@ -69,11 +64,11 @@
           <div class="wheel-side">
             <div class="menu-buttons">
               <div class="menu-key">
-                <button id="menu-prev" class="menu-btn" aria-label="Previous profile" data-tip="Previous profile"></button>
+                <button id="menu-prev" class="menu-btn" aria-label="PREV: what it does" data-tip="PREV and NEXT"></button>
                 <span class="engrave" aria-hidden="true">PREV</span>
               </div>
               <div class="menu-key">
-                <button id="menu-next" class="menu-btn" aria-label="Next profile" data-tip="Next profile"></button>
+                <button id="menu-next" class="menu-btn" aria-label="NEXT: what it does" data-tip="PREV and NEXT"></button>
                 <span class="engrave" aria-hidden="true">NEXT</span>
               </div>
             </div>
@@ -96,7 +91,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6 M12 7.5v.5"/></svg>
         <div>
           <strong>Click any part of the pad to change it.</strong>
-          <span class="hint">Each key, the wheel and the light ring around it have their own settings. PREV and NEXT switch profiles.</span>
+          <span class="hint">Each key, the wheel and the light ring around it have their own settings. The arrows by the name switch profiles.</span>
         </div>
         <button class="btn small" data-act="dismiss-tips">Got it</button>
       </div>
@@ -110,6 +105,10 @@
   <div id="drawer" class="drawer hidden">
     <button class="drawer-scrim" data-act="close-drawer" aria-label="Close settings"></button>
     <div class="drawer-body" role="dialog" aria-label="Pad settings" id="drawer-body"></div>
+  </div>
+
+  <div id="new-dialog" class="modal hidden">
+    <div id="new-body" class="modal-body new-body" role="dialog" aria-modal="true" aria-label="New profile"></div>
   </div>
 
   <div id="diag" class="modal hidden">

@@ -4,6 +4,13 @@
 
 ### Added
 
+- **Preset profiles in the configurator.** New profile (in the `⋯` menu by
+  the profile's name) starts from a blank profile, a copy, or one of twelve
+  presets, each shown as the pad will draw it: Media, Web video, Presenter,
+  Reading, Data entry, Photoshop tools, Figma tools and Free keys (F13–F18)
+  work the same on any computer; Browser and Editing come in Mac and Windows
+  versions. They live in `configurator/hp/webui/presets.json`.
+
 - **The profile list is back, as in v1.** Hold NEXT or PREV to open a list
   of every profile by name; the wheel scrolls it, the highlighted one held
   in the middle, and NEXT or PREV switches to it. The settings menu's
@@ -89,6 +96,17 @@ fitted, the first boot copies it into flash.
   support and flexed; it stops 0.1 mm short of the key PCB.
 
 ### Changed
+
+- **The configurator's profile controls sit by the name.** The dropdown in
+  the top bar is gone: arrows either side of the profile's name step through
+  profiles, the `2 / 6` counter beside it opens the searchable list, and the
+  `⋯` menu adds New profile to Duplicate and Delete. Clicking PREV or NEXT in
+  the drawing now explains what they do on the pad (tap, hold, both
+  together), with the profile list and settings menu drawn as the pad draws
+  them. Pad settings is split into Screen, Wheel, Light, Sound and Tools
+  tabs, Tools taking over from Advanced. The side panel is wider, so the
+  wheel's and the light ring's choices sit three to a row and the wheel's
+  settings fit without scrolling.
 
 - **The settings menu labels its keys.** A row along the top names what the
   keys above the screen do: key 3 is SELECT, or EDIT on a value and DONE

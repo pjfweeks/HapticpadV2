@@ -161,7 +161,10 @@ const state = {
   previewTimer: null,
   settingsSaveTimer: null,
   drawer: false,
-  advanced: false,
+  drawerTab: "screen",
+  presets: null,             // presets.json, once fetched
+  presetIcons: {},           // its own icons: file name -> path on the 24x24 grid
+  newDlg: {open: false, source: "preset", filters: {any: true, mac: IS_MAC, win: !IS_MAC}, query: "", pick: null},
   update: null,              // {version, uf2, notes}: newer firmware than the pad's
   diag: false,
   loading: false,
@@ -392,9 +395,8 @@ async function loadCardIcons() {
 
 async function ensureIconOnCard(id) {
   if (!id || state.cardNames.includes(id)) return true;
-  if (!id.startsWith(LIB_PREFIX)) return false;
-  const name = id.slice(LIB_PREFIX.length, -4);
-  const d = state.library[name];
+  // A library icon, or one drawn for the pad's cells that ships with the presets.
+  const d = id.startsWith(LIB_PREFIX) ? state.library[id.slice(LIB_PREFIX.length, -4)] : state.presetIcons[id];
   if (!d) return false;
   const result = await guarded(() => api("/api/icon/upload", {name: id, data: pathToIconBytes(d)}));
   if (!result) return false;
@@ -763,14 +765,14 @@ function uniqueFile(name) {
   return file;
 }
 
-async function newProfile(copyOf) {
+async function newProfile(copyOf, baseName) {
   if (state.profiles.length >= MAX_PROFILES) {
     say("The pad holds " + MAX_PROFILES + " profiles. Delete one to make room.", true);
     return;
   }
   await flushSave();
   const profile = copyOf ? normalise(clone(copyOf)) : blankProfile();
-  profile.name = uniqueName(copyOf ? (copyOf.name || "Profile") + " copy" : "New profile");
+  profile.name = uniqueName(baseName || (copyOf ? (copyOf.name || "Profile") + " copy" : "New profile"));
   profile.filename = uniqueFile(profile.name);
 
   const saved = await guarded(() => api("/api/profile/save", {profile: toServer(profile)}));
@@ -810,6 +812,118 @@ async function deleteProfile() {
   const next = state.profiles[Math.max(0, Math.min(index, state.profiles.length - 1))];
   if (next) await openProfile(next.file, true);
   say("Deleted “" + name + "”");
+}
+
+/* --- new profile: blank, a copy, or a preset ------------------------- */
+
+const PRESET_GROUPS = [["any", "Any computer"], ["mac", "Mac"], ["win", "Windows & Linux"]];
+
+async function openNewDialog() {
+  if (state.profiles.length >= MAX_PROFILES) {
+    say("The pad holds " + MAX_PROFILES + " profiles. Delete one to make room.", true);
+    return;
+  }
+  closeMenus();
+  if (!state.presets) {
+    try {
+      const data = await (await fetch("presets.json")).json();
+      state.presets = data.presets;
+      state.presetIcons = data.icons || {};
+    } catch (err) { state.presets = []; }
+  }
+  Object.assign(state.newDlg, {open: true, source: state.presets.length ? "preset" : "blank", query: "", pick: null});
+  $("new-dialog").classList.remove("hidden");
+  renderNewDialog();
+}
+
+function closeNewDialog() {
+  state.newDlg.open = false;
+  $("new-dialog").classList.add("hidden");
+}
+
+function visiblePresets() {
+  const {filters, query} = state.newDlg;
+  const q = query.trim().toLowerCase();
+  return (state.presets || []).filter((p) => filters[p.group] &&
+    (!q || (p.profile.name + " " + p.summary).toLowerCase().includes(q)));
+}
+
+function renderNewDialog() {
+  const dlg = state.newDlg;
+  if (!dlg.open) return;
+  const shown = visiblePresets();
+  if (dlg.source === "preset" && !shown.some((p) => p.id === dlg.pick)) dlg.pick = shown.length ? shown[0].id : null;
+  const picked = (state.presets || []).find((p) => p.id === dlg.pick);
+  const tag = (g) => (g === "mac" ? '<span class="preset-tag">Mac</span>' : g === "win" ? '<span class="preset-tag">Windows</span>' : "");
+  const source = (id, title, sub) =>
+    '<button class="new-source" data-act="new-source" data-source="' + id + '" aria-pressed="' + (dlg.source === id) + '">' +
+    "<strong>" + title + '</strong><span class="hint">' + sub + "</span></button>";
+  const createText = dlg.source === "blank" ? "Create blank profile"
+    : dlg.source === "copy" ? "Duplicate “" + esc(state.profile ? state.profile.name : "") + "”"
+    : picked ? "Add “" + esc(picked.profile.name) + "”" : "Add";
+
+  $("new-body").innerHTML =
+    '<div class="new-side"><h2>New profile</h2><span class="hint">Start from</span>' +
+    source("preset", "A preset", "Ready-made keys and wheel") +
+    source("blank", "Blank", "Six empty keys") +
+    (state.profile ? source("copy", "A copy", "Of “" + esc(state.profile.name) + "”") : "") +
+    '<span class="hint" style="margin-top:auto">' + state.profiles.length + " of " + MAX_PROFILES + " profiles used</span></div>" +
+    '<div class="new-main">' +
+    '<div class="new-filters">' + PRESET_GROUPS.map(([id, name]) =>
+      '<button class="chip" data-act="new-filter" data-filter="' + id + '" aria-pressed="' + !!dlg.filters[id] + '">' + name + "</button>").join("") +
+    '<input id="new-search" class="field" type="search" placeholder="Find a preset" aria-label="Find a preset" value="' + esc(dlg.query) + '"></div>' +
+    '<div class="preset-grid' + (dlg.source === "preset" ? "" : " dim") + '">' +
+    (shown.length ? shown.map((p) =>
+      '<button class="preset" data-act="new-pick" data-id="' + esc(p.id) + '" aria-pressed="' + (dlg.source === "preset" && p.id === dlg.pick) + '">' +
+      '<canvas class="preset-oled" data-preset="' + esc(p.id) + '" width="256" height="128" aria-hidden="true"></canvas>' +
+      "<strong>" + esc(p.profile.name) + " " + tag(p.group) + '</strong><span class="hint">' + esc(p.summary) + "</span></button>").join("")
+      : '<p class="hint">No preset matches.</p>') + "</div>" +
+    (dlg.source === "preset" && picked && picked.note ? '<p class="hint" style="margin:0">' + esc(picked.note) + "</p>" : "") +
+    '<div class="new-foot"><span class="hint">Added as an ordinary profile: change anything afterwards.</span>' +
+    '<button class="btn" data-act="new-cancel">Cancel</button>' +
+    '<button class="btn primary" data-act="new-create"' + (dlg.source === "preset" && !picked ? " disabled" : "") + ">" + createText + "</button></div></div>";
+
+  const search = $("new-search");
+  search.addEventListener("input", () => {
+    dlg.query = search.value;
+    const at = search.selectionStart;
+    renderNewDialog();
+    $("new-search").focus();
+    $("new-search").setSelectionRange(at, at);
+  });
+  drawPresetScreens(shown);
+}
+
+/* The 72 bytes of a library or preset icon, for the preset previews. */
+function libraryIconBytes(id) {
+  if (!id) return null;
+  const d = id.startsWith(LIB_PREFIX) ? state.library[id.slice(LIB_PREFIX.length, -4)] : state.presetIcons[id];
+  return d ? Uint8Array.from(atob(pathToIconBytes(d)), (c) => c.charCodeAt(0)) : null;
+}
+
+async function drawPresetScreens(shown) {
+  if (!previewModule) previewModule = await import("./preview.js");
+  for (const p of shown) {
+    const element = document.querySelector('canvas[data-preset="' + p.id + '"]');
+    if (!element) continue;
+    const icons = {};
+    for (const b of p.profile.buttons) if (b.icon) icons[b.icon] = libraryIconBytes(b.icon);
+    paintCanvas(element, previewModule.renderProfile(p.profile, icons));
+  }
+}
+
+async function createFromDialog() {
+  const dlg = state.newDlg;
+  if (dlg.source === "blank") { closeNewDialog(); await newProfile(null); return; }
+  if (dlg.source === "copy") { closeNewDialog(); await newProfile(state.profile); return; }
+  const preset = (state.presets || []).find((p) => p.id === dlg.pick);
+  if (!preset) return;
+  closeNewDialog();
+  say("Adding “" + preset.profile.name + "”…");
+  for (const b of preset.profile.buttons) {
+    if (b.icon && !(await ensureIconOnCard(b.icon))) b.icon = "";
+  }
+  await newProfile(clone(preset.profile), preset.profile.name);
 }
 
 /* --- editing and saving ---------------------------------------------- */
@@ -1054,11 +1168,11 @@ function renderHeader() {
   const has = !!state.profile;
   const index = state.profiles.findIndex((p) => p.file === state.activeFile);
   $("profile-button").disabled = !state.connected || !state.profiles.length;
-  $("profile-button-name").textContent = has ? (state.profile.name || displayName(state.activeFile)) : "–";
-  $("profile-button-count").textContent = has && index >= 0 ? (index + 1) + "/" + state.profiles.length : "";
+  $("profile-button-count").textContent = has && index >= 0 ? (index + 1) + " / " + state.profiles.length : "";
   $("profile-prev").disabled = $("profile-next").disabled = state.profiles.length < 2;
   $("settings-button").disabled = !state.connected;
   $("profile-more").disabled = !has;
+  $("profile-new").disabled = state.profiles.length >= MAX_PROFILES;
   const name = $("profile-name");
   name.disabled = !has;
   // Leave the box alone while it is being typed in - unless it now belongs
@@ -1119,12 +1233,14 @@ function buildPad() {
     key.dataset.padKey = i;
     (i < 3 ? top : bottom).appendChild(key);
 
-    // The screen cell over the same key, where preview.py draws it.
+    // The screen cell over the same key, where preview.py draws it: 42 px
+    // wide, rows 0-25 at the top and 39-63 at the bottom, at 3x.
     const cell = document.createElement("button");
     cell.className = "oled-cell";
     cell.dataset.padKey = i;
     cell.style.left = (i % 3) * 43 * 3 + "px";
-    cell.style.top = (13 + Math.floor(i / 3) * 26) * 3 + "px";
+    cell.style.top = (i < 3 ? 0 : 39) * 3 + "px";
+    cell.style.height = (i < 3 ? 26 : 25) * 3 + "px";
     cells.appendChild(cell);
   }
   for (const element of document.querySelectorAll("[data-pad-key]")) {
@@ -1147,8 +1263,10 @@ function buildPad() {
   }
   $("ring").addEventListener("click", () => select({kind: "ring"}));
   // The two buttons above the wheel do on screen what they do on the pad.
-  $("menu-prev").addEventListener("click", () => goToProfile(-1));
-  $("menu-next").addEventListener("click", () => goToProfile(1));
+  // PREV and NEXT are built in, so clicking them explains what they do;
+  // the arrows by the profile's name switch profiles.
+  $("menu-prev").addEventListener("click", () => select({kind: "nav"}));
+  $("menu-next").addEventListener("click", () => select({kind: "nav"}));
   $("knob").addEventListener("click", () => select({kind: "wheel"}));
 
   const dots = $("ring-dots");
@@ -1174,6 +1292,8 @@ function renderPad() {
   }
   $("ring").classList.toggle("on", !!p && sel.kind === "ring");
   $("knob").classList.toggle("on", !!p && sel.kind === "wheel");
+  $("menu-prev").classList.toggle("on", !!p && sel.kind === "nav");
+  $("menu-next").classList.toggle("on", !!p && sel.kind === "nav");
 
   // Light ring
   const led = effectiveLed();
@@ -1261,6 +1381,8 @@ function renderPanel() {
     html = keyPanel(state.sel.i);
   } else if (state.sel.kind === "wheel") {
     html = wheelPanel();
+  } else if (state.sel.kind === "nav") {
+    html = navPanel();
   } else {
     html = ringPanel();
   }
@@ -1272,6 +1394,7 @@ function renderPanel() {
   if (list) list.scrollTop = state.stepsToEnd ? list.scrollHeight : oldScroll;
   state.stepsToEnd = false;
   if (state.sel && state.sel.kind === "key" && state.profile) renderIconArea();
+  if (state.sel && state.sel.kind === "nav" && state.profile) drawNavScreens();
 
   const focus = panel.querySelector(".rec, [data-field=raw]");
   if (focus) focus.focus();
@@ -1395,7 +1518,7 @@ function wheelPanel() {
   const funcs = (state.vocab && state.vocab.wheel_funcs) || [];
   const tiles = funcs.map((f) => {
     const [name, sub] = WHEEL_FUNC_TEXT[f.name] || [f.name, f.help];
-    return '<button class="tile' + (f.name === "custom" ? " wide" : "") + '" data-act="func" data-name="' + esc(f.name) +
+    return '<button class="tile" data-act="func" data-name="' + esc(f.name) +
       '" aria-pressed="' + (p.wheel_func === f.name) + '">' + esc(name) + "<small>" + esc(sub) + "</small></button>";
   }).join("");
 
@@ -1439,6 +1562,48 @@ function wheelPanel() {
     '<p class="hint" style="margin:18px 0 0">Changes reach the wheel a moment after you make them, so you can feel them before you move on.</p></div>';
 }
 
+/* PREV and NEXT: what tapping, holding and pressing both do on the pad,
+ * with the two screens they open drawn as the pad draws them. */
+function navPanel() {
+  const row = (what, sub, text, screen) =>
+    '<div class="gesture"><div><div class="what">' + what + '</div><div class="hint">' + sub + "</div></div>" +
+    '<p class="hint">' + text + "</p>" +
+    (screen ? '<canvas class="mini-oled" id="' + screen + '" width="256" height="128" aria-hidden="true"></canvas>' : "<span></span>") + "</div>";
+  return "<h2>PREV and NEXT</h2>" +
+    '<p class="hint" style="margin:6px 0 4px">Built into the pad: the same in every profile, so there is nothing to set here.</p>' +
+    row("Tap", "either one", "Previous or next profile, in order. The arrows beside the profile's name do the same here.", "") +
+    row("Hold", "either one", "Opens the profile list. Turn the wheel to move through it, then tap PREV or NEXT to switch.", "nav-list") +
+    row("Both", "together", "Opens the settings menu. The wheel moves; key 3 selects or edits, key 2 goes back or cancels an edit.", "nav-menu");
+}
+
+let previewModule = null;
+async function drawNavScreens() {
+  if (!previewModule) previewModule = await import("./preview.js");
+  const {renderProfileList, renderMenu} = previewModule;
+  const names = state.profiles.map((p) => displayName(p.file));
+  const active = Math.max(0, state.profiles.findIndex((p) => p.file === state.activeFile));
+  const s = state.settings || {};
+  const pct = (v) => Math.round((parseInt(v, 10) || 0) * 100 / 255) + "%";
+  const menu = [["Back", ""], ["LED mode", s.led_mode || "rainbow"], ["Brightness", pct(s.led_brightness)],
+    ["Haptic", (parseFloat(s.haptic_strength) || 1).toFixed(1)]];
+  paintScreen("nav-list", renderProfileList(names.length ? names : ["My profile"], active, active));
+  paintScreen("nav-menu", renderMenu(menu, 1, 14, ["SETTINGS", "BACK", "EDIT"]));
+}
+
+function paintScreen(id, canvas) {
+  const element = $(id);
+  if (element) paintCanvas(element, canvas);
+}
+
+function paintCanvas(element, canvas) {
+  const context = element.getContext("2d");
+  const scale = element.width / canvas.width;
+  context.fillStyle = "#05080a";
+  context.fillRect(0, 0, element.width, element.height);
+  context.fillStyle = screenColour();
+  canvas.rows.forEach((row, y) => row.forEach((on, x) => { if (on) context.fillRect(x * scale, y * scale, scale, scale); }));
+}
+
 function effectSwatch(mode, led) {
   if (mode === "off") return "background:var(--s2)";
   if (mode === "rainbow") return "background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";
@@ -1464,7 +1629,7 @@ function ringPanel() {
   let body;
   if (usingPad) {
     body = '<p class="hint" style="margin:8px 0 0">This profile follows the lighting in ' +
-      '<button class="btn quiet small" style="padding:0 4px;color:var(--accent)" data-act="open-drawer">Pad settings</button>. Turn the switch off to give it its own.</p>';
+      '<button class="btn quiet small" style="padding:0 4px;color:var(--accent)" data-act="open-drawer" data-tab="light">Pad settings</button>. Turn the switch off to give it its own.</p>';
   } else {
     const modes = ((state.vocab && state.vocab.led_modes) || []).map((m) => m.name).filter((m) => m !== "profile");
     body = '<div class="section"><div class="label">Effect</div><div class="tiles">' +
@@ -1499,7 +1664,7 @@ function soundSection(s) {
   if (s.sound_volume === undefined) return "";
   const volume = parseInt(s.sound_volume, 10) || 0;
   const chime = parseInt(s.boot_chime, 10) || 6;
-  return '<div class="section"><div class="label">Sounds</div>' +
+  return '<div class="section first">' +
     '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Volume</span>' +
     '<span class="hint" id="out-sound">' + volumeText(volume) + "</span></span>" +
     '<input type="range" min="0" max="100" step="1" value="' + volume + '" data-setting="sound_volume" data-out="out-sound">' +
@@ -1537,58 +1702,68 @@ function renderDrawer() {
   const modes = ((state.vocab && state.vocab.led_modes) || []).map((m) => m.name);
   const level = String(s.log_level || "info");
 
+  const tabs = {
+    screen: ["Screen",
+      '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +
+      '<span class="hint" id="out-contrast">' + Math.round((parseInt(s.contrast, 10) || 0) / 2.55) + "%</span></span>" +
+      slider("contrast", 0, 255, 1, parseInt(s.contrast, 10) || 0, "out-contrast") + "</label>" +
+      '<label class="row"><span>Turn off when idle</span><select class="field" style="width:150px" data-setting="screensaver_sec">' +
+      saverOptions.map(([v, t]) => '<option value="' + v + '"' + (v === saver ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label>" +
+      toggle("display_flip", "Turn screen upside down") +
+      '<label class="row"><span>Screen colour in this drawing</span><select class="field" style="width:120px" data-local="screenColour">' +
+      Object.entries(SCREEN_COLOURS).map(([id, [, name]]) => '<option value="' + id + '"' + (id === state.screenColour ? " selected" : "") + ">" + name + "</option>").join("") +
+      "</select></label>"],
+    wheel: ["Wheel",
+      '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Clicks per turn</span>' +
+      '<span class="hint" id="out-detents">' + (parseInt(s.haptic_detents, 10) || 24) + "</span></span>" +
+      slider("haptic_detents", 2, 100, 1, parseInt(s.haptic_detents, 10) || 24, "out-detents") + "</label>" +
+      '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Click strength</span></span>' +
+      slider("haptic_strength", 0.2, 5, 0.1, parseFloat(s.haptic_strength) || 1) +
+      '<span class="ends"><span>Gentle</span><span>Firm</span></span></label>' +
+      toggle("encoder_invert", "Reverse direction")],
+    light: ["Light",
+      '<label class="row"><span>Effect</span><select class="field" style="width:190px" data-setting="led_mode">' +
+      modes.map((m) => '<option value="' + m + '"' + (m === ledMode ? " selected" : "") + ">" + esc(EFFECT_TEXT[m] || m) + "</option>").join("") + "</select></label>" +
+      (["off", "rainbow"].includes(ledMode) ? "" : '<div style="margin:10px 0">' + colourPicker("dev-colour", "led_primary", primary) + "</div>") +
+      (ledMode === "bands" ? '<div class="hint" style="margin-top:6px">Second colour</div><div style="margin:8px 0 10px">' + colourPicker("dev-colour", "led_secondary", secondary) + "</div>" : "") +
+      '<label style="display:block"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +
+      '<span class="hint" id="out-led">' + Math.round((parseInt(s.led_brightness, 10) || 0) / 2.55) + "%</span></span>" +
+      slider("led_brightness", 0, 255, 1, parseInt(s.led_brightness, 10) || 0, "out-led") + "</label>"],
+    sound: ["Sound", soundSection(s)],
+    tools: ["Tools",
+      '<div class="stack">' +
+      '<button class="btn" data-act="backup">Back up the pad</button>' +
+      '<button class="btn" data-act="restore">Restore from a backup…</button>' +
+      '<input type="file" id="restore-file" accept=".zip,application/zip" hidden>' +
+      '<button class="btn" data-act="reboot">Restart the pad</button>' +
+      '<button class="btn" data-act="open-diag">Live diagnostics and log</button>' +
+      '<label class="row"><span>Device log detail</span><select class="field" style="width:150px" data-setting="log_level">' +
+      ["error", "warn", "info", "debug"].map((l) => '<option value="' + l + '"' + (l === level ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
+      '<button class="btn" data-act="show-tips"' + (state.tipsDismissed ? "" : " disabled") + ">Show the tips again</button>" +
+      '<button class="btn kitty" data-act="kitty">Kitty mode</button>' +
+      '<button class="btn danger" data-act="bootsel">Firmware update mode</button>' +
+      '<p class="hint" style="margin:4px 0 0">' + esc(state.greeting) + " · <code>" + esc(state.device) + "</code></p></div>"],
+  };
+  if (!tabs.sound[1]) delete tabs.sound;         // firmware without sounds
+  if (!tabs[state.drawerTab]) state.drawerTab = "screen";
+  const icons = {
+    screen: '<rect x="3" y="5" width="18" height="12" rx="1"/><path d="M8 21h8"/>',
+    wheel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    light: '<path d="M12 3v2 M12 19v2 M3 12h2 M19 12h2 M6 6l1.5 1.5 M16.5 16.5L18 18 M6 18l1.5-1.5 M16.5 7.5L18 6"/><circle cx="12" cy="12" r="4"/>',
+    sound: '<path d="M4 10v4h4l5 4V6L8 10z M16 9a4 4 0 0 1 0 6"/>',
+    tools: '<path d="M14 6l4 4 M4 20l6-1 10-10-5-5L5 14z"/>',
+  };
+
   $("drawer-body").innerHTML =
     '<div class="panel-head"><h2>Pad settings</h2><button class="btn quiet icon" data-act="close-drawer" aria-label="Close settings">' + ICON_CLOSE + "</button></div>" +
-    '<p class="hint" style="margin:6px 0 0">These apply to every profile, unless a profile sets its own.</p>' +
+    '<p class="hint" style="margin:6px 0 0">For every profile, unless a profile sets its own.</p>' +
     updateNotice() +
-
-    '<div class="section"><div class="label">Screen</div>' +
-    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +
-    '<span class="hint" id="out-contrast">' + Math.round((parseInt(s.contrast, 10) || 0) / 2.55) + "%</span></span>" +
-    slider("contrast", 0, 255, 1, parseInt(s.contrast, 10) || 0, "out-contrast") + "</label>" +
-    '<label class="row"><span>Turn off when idle</span><select class="field" style="width:150px" data-setting="screensaver_sec">' +
-    saverOptions.map(([v, t]) => '<option value="' + v + '"' + (v === saver ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label>" +
-    toggle("display_flip", "Turn screen upside down") +
-    '<label class="row"><span>Screen colour in this drawing</span><select class="field" style="width:120px" data-local="screenColour">' +
-    Object.entries(SCREEN_COLOURS).map(([id, [, name]]) => '<option value="' + id + '"' + (id === state.screenColour ? " selected" : "") + ">" + name + "</option>").join("") +
-    "</select></label>" + "</div>" +
-
-    '<div class="section"><div class="label">Wheel</div>' +
-    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Default clicks per turn</span>' +
-    '<span class="hint" id="out-detents">' + (parseInt(s.haptic_detents, 10) || 24) + "</span></span>" +
-    slider("haptic_detents", 2, 100, 1, parseInt(s.haptic_detents, 10) || 24, "out-detents") + "</label>" +
-    '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Default click strength</span></span>' +
-    slider("haptic_strength", 0.2, 5, 0.1, parseFloat(s.haptic_strength) || 1) +
-    '<span class="ends"><span>Gentle</span><span>Firm</span></span></label>' +
-    toggle("encoder_invert", "Reverse direction") + "</div>" +
-
-    soundSection(s) +
-
-    '<div class="section"><div class="label">Default lighting</div>' +
-    '<label class="row"><span>Effect</span><select class="field" style="width:190px" data-setting="led_mode">' +
-    modes.map((m) => '<option value="' + m + '"' + (m === ledMode ? " selected" : "") + ">" + esc(EFFECT_TEXT[m] || m) + "</option>").join("") + "</select></label>" +
-    (["off", "rainbow"].includes(ledMode) ? "" : '<div style="margin:10px 0">' + colourPicker("dev-colour", "led_primary", primary) + "</div>") +
-    (ledMode === "bands" ? '<div class="hint" style="margin-top:6px">Second colour</div><div style="margin:8px 0 10px">' + colourPicker("dev-colour", "led_secondary", secondary) + "</div>" : "") +
-    '<label style="display:block"><span class="row" style="min-height:0;margin-bottom:6px"><span>Brightness</span>' +
-    '<span class="hint" id="out-led">' + Math.round((parseInt(s.led_brightness, 10) || 0) / 2.55) + "%</span></span>" +
-    slider("led_brightness", 0, 255, 1, parseInt(s.led_brightness, 10) || 0, "out-led") + "</label></div>" +
-
-    '<div class="section"><button class="btn quiet" style="padding:0 6px" data-act="toggle-advanced" aria-expanded="' + state.advanced + '">' +
-    '<svg class="chev' + (state.advanced ? " open" : "") + '" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> Advanced</button>' +
-    (state.advanced
-      ? '<div class="stack" style="margin-top:12px">' +
-        '<label class="row"><span>Device log detail</span><select class="field" style="width:150px" data-setting="log_level">' +
-        ["error", "warn", "info", "debug"].map((l) => '<option value="' + l + '"' + (l === level ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
-        '<button class="btn" data-act="open-diag">Live diagnostics and log</button>' +
-        '<button class="btn" data-act="show-tips"' + (state.tipsDismissed ? "" : " disabled") + ">Show the tips again</button>" +
-        '<button class="btn" data-act="backup">Back up the pad</button>' +
-        '<button class="btn" data-act="restore">Restore from a backup…</button>' +
-        '<input type="file" id="restore-file" accept=".zip,application/zip" hidden>' +
-        '<button class="btn" data-act="reboot">Restart the pad</button>' +
-        '<button class="btn kitty" data-act="kitty">Kitty mode</button>' +
-        '<button class="btn danger" data-act="bootsel">Firmware update mode</button>' +
-        '<p class="hint" style="margin:4px 0 0">' + esc(state.greeting) + " · <code>" + esc(state.device) + "</code></p></div>"
-      : "") + "</div>";
+    '<div class="drawer-tabs" role="tablist" aria-label="Pad settings">' +
+    Object.entries(tabs).map(([id, [title]]) =>
+      '<button role="tab" data-act="drawer-tab" data-tab="' + id + '" aria-selected="' + (id === state.drawerTab) + '">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      icons[id] + "</svg>" + title + "</button>").join("") + "</div>" +
+    '<div class="drawer-tab" role="tabpanel">' + tabs[state.drawerTab][1] + "</div>";
 }
 
 /* --- diagnostics ----------------------------------------------------- */
@@ -1638,7 +1813,16 @@ function closeMenus() {
 
 const ACTIONS = {
   "open-profile": (el) => { closeMenus(); openProfile(el.dataset.file, true); },
-  "new-profile": () => newProfile(null),
+  "new-profile": () => openNewDialog(),
+  "new-source": (el) => { state.newDlg.source = el.dataset.source; renderNewDialog(); },
+  "new-filter": (el) => {
+    const f = state.newDlg.filters;
+    f[el.dataset.filter] = !f[el.dataset.filter];
+    renderNewDialog();
+  },
+  "new-pick": (el) => { state.newDlg.source = "preset"; state.newDlg.pick = el.dataset.id; renderNewDialog(); },
+  "new-cancel": () => closeNewDialog(),
+  "new-create": () => createFromDialog(),
   "connect": (el) => { closeMenus(); connect(el.dataset.port, false); },
   "disconnect": () => { closeMenus(); disconnect(); },
   "open-conn": () => { toggleMenu("conn-menu", "conn-button", true); renderConn(); },
@@ -1734,7 +1918,7 @@ const ACTIONS = {
   }),
   "colour": (el) => edit((p) => { p[el.dataset.which] = el.dataset.hex; }),
 
-  "open-drawer": () => { state.drawer = true; $("drawer").classList.remove("hidden"); renderDrawer(); },
+  "open-drawer": (el) => { if (el && el.dataset && el.dataset.tab) state.drawerTab = el.dataset.tab; state.drawer = true; $("drawer").classList.remove("hidden"); renderDrawer(); },
   "close-drawer": () => { state.drawer = false; $("drawer").classList.add("hidden"); },
   "setting-toggle": (el) => {
     const key = el.dataset.skey;
@@ -1761,7 +1945,7 @@ const ACTIONS = {
     renderTips();
     renderDrawer();
   },
-  "toggle-advanced": () => { state.advanced = !state.advanced; renderDrawer(); },
+  "drawer-tab": (el) => { state.drawerTab = el.dataset.tab; renderDrawer(); },
   "open-diag": () => { state.diag = true; $("diag").classList.remove("hidden"); },
   "close-diag": () => { state.diag = false; $("diag").classList.add("hidden"); },
   "backup": async () => {
@@ -1862,6 +2046,8 @@ function onRecordKey(event) {
 }
 
 function wireEvents() {
+  // A click on the dimmed backdrop closes the New profile dialog.
+  $("new-dialog").addEventListener("click", (event) => { if (event.target === event.currentTarget) closeNewDialog(); });
   document.addEventListener("click", (event) => {
     const el = event.target.closest("[data-act]");
     if (el && !el.disabled && ACTIONS[el.dataset.act]) {
@@ -1968,7 +2154,7 @@ function wireEvents() {
       if (first) { closeMenus(); openProfile(first.dataset.file, true); }
     }
   });
-  $("profile-new").addEventListener("click", () => newProfile(null));
+  $("profile-new").addEventListener("click", () => { closeMenus(); openNewDialog(); });
   $("profile-prev").addEventListener("click", () => goToProfile(-1));
   $("profile-next").addEventListener("click", () => goToProfile(1));
   $("profile-more").addEventListener("click", () => toggleMenu("profile-more-menu", "profile-more"));
@@ -1998,7 +2184,8 @@ function wireEvents() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || event.target.classList.contains("rec")) return;
-    if (state.diag) ACTIONS["close-diag"]();
+    if (state.newDlg.open) closeNewDialog();
+    else if (state.diag) ACTIONS["close-diag"]();
     else if (state.drawer) ACTIONS["close-drawer"]();
     else closeMenus();
   });
