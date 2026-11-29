@@ -44,10 +44,24 @@ int hp_gfx_text_centered(int cx, int y, const char *s, int scale, hp_ink_t ink);
  * not fit - profile labels are user-supplied and routinely too long. */
 int hp_gfx_text_clipped(int x, int y, const char *s, int scale, int max_w, hp_ink_t ink);
 
+/* The 3x5 capitals used for key labels: 4 px a character.  Lowercase is
+ * drawn as capitals.  The width is
+ * of the ink, without a gap after the last glyph. */
+int hp_gfx_small_width(const char *s);
+int hp_gfx_small_text_clipped(int x, int y, const char *s, int max_w, hp_ink_t ink);
+
 /* XBM bit order: within each byte the least significant bit is the leftmost
  * pixel, rows padded up to whole bytes.  This matches the existing .bin icon
  * files on the SD card, so they keep working unchanged. */
 void hp_gfx_xbm(int x, int y, int w, int h, const uint8_t *data, hp_ink_t ink);
+
+/* Draws a 24x24 icon (72 bytes, as above) inside a 16x16 box at x, y.  A
+ * drawing that already fits in 16x16, as most do, is drawn pixel for pixel;
+ * a bigger one is shrunk by 2/3, a pixel lit where its 1.5 x 1.5 source area
+ * is at least a third lit, which keeps one-pixel lines.  Either way it is
+ * centred in the box.  The configurator's preview (preview.py, preview.js)
+ * does exactly the same. */
+void hp_gfx_icon16(int x, int y, const uint8_t *icon72);
 
 #ifdef __cplusplus
 }

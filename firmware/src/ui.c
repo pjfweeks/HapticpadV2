@@ -25,6 +25,12 @@
 
 #define TAG "ui"
 
+/* The profile screen's grid (see draw_profile). */
+#define STRIP_Y   26                    /* the name strip: y 26..38 */
+#define STRIP_H   13
+#define CELL_W    42                    /* cells at x 0, 43, 86 */
+#define CELL_X(c) ((c) * (CELL_W + 1))
+
 #define REDRAW_INTERVAL_MS 100      /* upper bound; normally event-driven */
 #define TOAST_MS          1400
 
@@ -43,9 +49,10 @@ static uint32_t s_toast_until;
 static int  s_menu_index;
 static int  s_menu_scroll;
 static bool s_menu_editing;
+/* The settings as they were when editing began, for CANCEL. */
+static hp_settings_t s_menu_before_edit;
 
 static int  s_list_index;
-static int  s_list_scroll;
 
 /* Set when NEXT+PREV fire the menu toggle, so the releases that follow do not
  * also switch profiles. */
@@ -231,14 +238,6 @@ static void draw_header(const char *text, const char *right) {
 static void draw_profile(void) {
     const hp_profile_t *p = hp_profile_current();
 
-    char counter[16];
-    if (hp_profile_count() > 0) {
-        snprintf(counter, sizeof counter, "%d/%d", hp_profile_active() + 1, hp_profile_count());
-    } else {
-        snprintf(counter, sizeof counter, "--");
-    }
-    draw_header(p->name, counter);
-
     if (hp_profile_count() == 0) {
         uint32_t chip = hp_storage_flash_chip_bytes();
         if (!hp_storage_ready() && chip && chip < 16u * 1024u * 1024u) {
@@ -258,40 +257,71 @@ static void draw_profile(void) {
         return;
     }
 
-    /* Two rows of three, matching the physical key layout. */
+    /* The v1 layout: three cells along the top and three along the bottom,
+     * each beside its key, and the profile's name in a strip across the
+     * middle between two lines.  Top cells put the icon at the top edge with the
+     * label under it; bottom cells the other way up, so every icon sits
+     * next to its key.  preview.py and preview.js draw the same. */
+    char counter[16];
+    snprintf(counter, sizeof counter, "%d/%d", hp_profile_active() + 1, hp_profile_count());
+    int cw = hp_gfx_text_width(counter, 1);
+    hp_gfx_hline(0, STRIP_Y, HP_DISP_W, HP_INK_ON);              /* open at both ends */
+    hp_gfx_hline(0, STRIP_Y + STRIP_H - 1, HP_DISP_W, HP_INK_ON);
+    hp_gfx_text_clipped(3, STRIP_Y + 3, p->name, 1, HP_DISP_W - cw - 10, HP_INK_ON);
+    hp_gfx_text(HP_DISP_W - cw - 3, STRIP_Y + 3, counter, 1, HP_INK_ON);
+    for (int c = 1; c < 3; c++) {
+        hp_gfx_vline(CELL_X(c) - 1, 0, STRIP_Y, HP_INK_ON);
+        hp_gfx_vline(CELL_X(c) - 1, STRIP_Y + STRIP_H, HP_DISP_H - STRIP_Y - STRIP_H, HP_INK_ON);
+    }
+
     for (int i = 0; i < HP_MACRO_COUNT; i++) {
         const hp_button_t *b = &p->buttons[i];
-        int col = i % 3, row = i / 3;
-        int x = col * 43;
-        int y = 13 + row * 26;
-        int w = 41, h = 24;
+        bool top = i < 3;
+        int x = CELL_X(i % 3);
+        int y = top ? 0 : STRIP_Y + STRIP_H;
+        int h = top ? STRIP_Y : HP_DISP_H - y;
+        int tw = hp_gfx_small_width(b->label);
+        int tx = tw <= CELL_W - 2 ? x + (CELL_W - tw) / 2 : x + 1;
 
+        /* Icon 16 px against the key, label in 3x5 capitals 2 px from both
+         * it and the strip. */
         if (b->has_icon) {
-            hp_gfx_xbm(x + (w - HP_ICON_W) / 2, y, HP_ICON_W, HP_ICON_H, b->icon, HP_INK_ON);
-            /* Label sits in a knocked-out strip over the icon's lower edge,
-             * which is the only way both fit in a 41x24 cell. */
+            int iy = top ? 1 : HP_DISP_H - 16;
+            hp_gfx_icon16(x + (CELL_W - 16) / 2, iy, b->icon);
             if (b->label[0]) {
-                hp_gfx_fill(x, y + 17, w, 7, HP_INK_OFF);
-                int tw = hp_gfx_text_width(b->label, 1);
-                int tx = tw < w ? x + (w - tw) / 2 : x;
-                hp_gfx_text_clipped(tx, y + 17, b->label, 1, w, HP_INK_ON);
+                int ly = top ? 19 : y + 2;
+                hp_gfx_small_text_clipped(tx, ly, b->label, CELL_W - 2, HP_INK_ON);
             }
-        } else {
-            hp_gfx_round_rect(x, y, w, h, HP_INK_ON);
-            int tw = hp_gfx_text_width(b->label, 1);
-            int tx = tw < w - 4 ? x + (w - tw) / 2 : x + 2;
-            hp_gfx_text_clipped(tx, y + 9, b->label, 1, w - 4, HP_INK_ON);
+        } else if (b->label[0]) {
+            hp_gfx_small_text_clipped(tx, y + (h - 5) / 2, b->label, CELL_W - 2, HP_INK_ON);
         }
 
-        /* A pressed key inverts, so it is obvious which macro just ran. */
+        /* A pressed key inverts its cell, so it is obvious which macro ran. */
         if (hp_input_is_down(i)) {
-            for (int yy = y; yy < y + h; yy++) hp_gfx_hline(x, yy, w, HP_INK_XOR);
+            for (int yy = y; yy < y + h; yy++) hp_gfx_hline(x, yy, CELL_W, HP_INK_XOR);
         }
     }
 }
 
+/* Labels for the three keys above the screen, each over its key, in the
+ * same cells as the profile screen; NULL leaves a cell empty. */
+static void draw_key_hints(const char *k1, const char *k2, const char *k3) {
+    const char *labels[3] = {k1, k2, k3};
+    for (int c = 0; c < 3; c++) {
+        if (c) hp_gfx_vline(CELL_X(c) - 1, 0, 8, HP_INK_ON);
+        if (!labels[c]) continue;
+        int w = hp_gfx_small_width(labels[c]);
+        hp_gfx_small_text_clipped(CELL_X(c) + (CELL_W - w) / 2, 1, labels[c], CELL_W, HP_INK_ON);
+    }
+    hp_gfx_hline(0, 8, HP_DISP_W, HP_INK_ON);
+}
+
 static void draw_menu(void) {
-    draw_header("Settings", NULL);
+    /* Key 2 backs out, key 3 picks: the labels say what each does now. */
+    menu_id_t id = (menu_id_t)s_menu_index;
+    if (s_menu_editing)           draw_key_hints("SETTINGS", "CANCEL", "DONE");
+    else if (menu_is_editable(id)) draw_key_hints("SETTINGS", "BACK", "EDIT");
+    else                           draw_key_hints("SETTINGS", "BACK", "SELECT");
 
     const int rows = 4, line_h = 12;
     for (int r = 0; r < rows; r++) {
@@ -327,28 +357,23 @@ static void draw_menu(void) {
 }
 
 static void draw_profile_list(void) {
-    draw_header("Profiles", NULL);
-
-    const int rows = 4, line_h = 12;
+    /* As v1 drew it: every profile by name, the highlighted one inverted and
+     * held in the middle of the screen while the wheel scrolls the rest past
+     * it.  NEXT or PREV (or key 1) picks it. */
+    const int line_h = 10, mid = 27;
     int count = hp_profile_count();
-
     if (count == 0) {
-        hp_gfx_text_centered(64, 32, "none found", 1, HP_INK_ON);
+        hp_gfx_text_centered(64, 28, "No profiles", 1, HP_INK_ON);
         return;
     }
-
-    for (int r = 0; r < rows; r++) {
-        int idx = s_list_scroll + r;
-        if (idx >= count) break;
-
-        int y = 14 + r * line_h;
-        bool selected = (idx == s_list_index);
-        if (selected) hp_gfx_fill(0, y - 1, HP_DISP_W, line_h - 1, HP_INK_ON);
-
+    for (int idx = 0; idx < count; idx++) {
+        int y = mid + (idx - s_list_index) * line_h;
+        if (y < -line_h || y > HP_DISP_H) continue;
+        bool selected = idx == s_list_index;
+        if (selected) hp_gfx_fill(0, y - 2, HP_DISP_W, line_h, HP_INK_ON);
         hp_ink_t ink = selected ? HP_INK_OFF : HP_INK_ON;
-        hp_gfx_text_clipped(4, y, hp_profile_filename(idx), 1, 112, ink);
-
-        if (idx == hp_profile_active()) hp_gfx_text(HP_DISP_W - 8, y, "*", 1, ink);
+        hp_gfx_text_clipped(4, y, hp_profile_name(idx), 1, 112, ink);
+        if (idx == hp_profile_active()) hp_gfx_text(HP_DISP_W - 9, y, "*", 1, ink);
     }
 }
 
@@ -439,11 +464,17 @@ static void menu_move(int delta) {
     hp_ui_invalidate();
 }
 
+static void open_profile_list(void) {
+    s_list_index = hp_profile_active() < 0 ? 0 : hp_profile_active();
+    go(HP_SCREEN_PROFILE_LIST);
+}
+
 static void menu_activate(void) {
     menu_id_t id = (menu_id_t)s_menu_index;
 
     if (menu_is_editable(id)) {
-        s_menu_editing = !s_menu_editing;
+        if (!s_menu_editing) s_menu_before_edit = *hp_settings();
+        s_menu_editing = !s_menu_editing;        /* DONE keeps the new value */
         hp_ui_invalidate();
         return;
     }
@@ -453,9 +484,7 @@ static void menu_activate(void) {
             go(HP_SCREEN_PROFILE);
             break;
         case MI_PROFILES:
-            s_list_index = hp_profile_active() < 0 ? 0 : hp_profile_active();
-            scroll_into_view(s_list_index, &s_list_scroll, hp_profile_count(), 4);
-            go(HP_SCREEN_PROFILE_LIST);
+            open_profile_list();
             break;
         case MI_CALIBRATE: {
             hp_haptic_cmd_t cmd;
@@ -554,6 +583,17 @@ void hp_ui_button(int index, hp_btn_event_t event) {
         return;
     }
 
+    /* Holding NEXT or PREV alone opens the profile list, as v1 did. */
+    if (is_nav && event == HP_BTN_LONG) {
+        int other = (index == HP_BTN_NEXT) ? HP_BTN_PREV : HP_BTN_NEXT;
+        if (s_screen == HP_SCREEN_PROFILE && !s_combo_used[index] &&
+            !hp_input_is_down(other) && hp_profile_count() > 0) {
+            s_combo_used[index] = true;             /* its release is not a step */
+            open_profile_list();
+        }
+        return;
+    }
+
     if (is_nav && event == HP_BTN_UP) {
         if (s_combo_used[index]) { s_combo_used[index] = false; return; }
 
@@ -564,9 +604,7 @@ void hp_ui_button(int index, hp_btn_event_t event) {
                 else menu_move(delta);
                 break;
             case HP_SCREEN_PROFILE_LIST:
-                s_list_index = (s_list_index + delta + hp_profile_count()) % hp_profile_count();
-                scroll_into_view(s_list_index, &s_list_scroll, hp_profile_count(), 4);
-                hp_ui_invalidate();
+                select_profile_from_list();      /* the wheel moves; NEXT/PREV pick */
                 break;
             default:
                 change_profile(delta);
@@ -586,7 +624,18 @@ void hp_ui_button(int index, hp_btn_event_t event) {
     if (index >= HP_MACRO_COUNT) return;
 
     if (s_screen == HP_SCREEN_MENU) {
-        if (event == HP_BTN_DOWN && index == 0) menu_activate();
+        if (event != HP_BTN_DOWN) return;
+        if (index == 2) {
+            menu_activate();                     /* SELECT / EDIT / DONE */
+        } else if (index == 1 && s_menu_editing) {
+            *hp_settings() = s_menu_before_edit; /* CANCEL: put it back */
+            hp_settings_apply();
+            hp_settings_touch();
+            s_menu_editing = false;
+            hp_ui_invalidate();
+        } else if (index == 1) {
+            go(HP_SCREEN_PROFILE);               /* BACK */
+        }
         return;
     }
     if (s_screen == HP_SCREEN_PROFILE_LIST) {
@@ -614,13 +663,15 @@ bool hp_ui_wheel(int8_t dir) {
             else menu_move(dir);
             return true;
 
-        case HP_SCREEN_PROFILE_LIST:
-            if (hp_profile_count() > 0) {
-                s_list_index = (s_list_index + dir + hp_profile_count()) % hp_profile_count();
-                scroll_into_view(s_list_index, &s_list_scroll, hp_profile_count(), 4);
+        case HP_SCREEN_PROFILE_LIST: {
+            /* Stops at either end, as v1 did, rather than wrapping. */
+            int n = s_list_index + dir;
+            if (n >= 0 && n < hp_profile_count() && n != s_list_index) {
+                s_list_index = n;
                 hp_ui_invalidate();
             }
             return true;
+        }
 
         case HP_SCREEN_CALIBRATE:
             return true;         /* swallowed: turning it is the test */

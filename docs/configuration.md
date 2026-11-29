@@ -61,8 +61,10 @@ see [profile-format.md](profile-format.md#inheritance).
 ## Changing them
 
 **On the pad.** Press both navigation keys together to open the menu. The
-wheel or the navigation keys move and change values; key 1 selects or enters
-edit mode. A value the active profile has taken over is shown in brackets.
+wheel or the navigation keys move and change values. The keys above the
+screen are labelled: **key 3** selects an entry or starts and finishes
+editing a value, **key 2** goes back, or while editing cancels the change.
+A value the active profile has taken over is shown in brackets.
 
 **From the configurator.** The **Pad settings** button at the top right.
 Every change takes effect immediately, so you can feel it, and is saved on
@@ -88,9 +90,15 @@ every click.
 ## On-device controls
 
 - **Macro keys 1–6** run their macros.
-- **Either navigation key** switches profile.
+- **Either navigation key**, tapped, switches to the next or previous profile.
+- **Holding either navigation key** (0.7 s) opens the profile list: every
+  profile by name, the highlighted one in the middle. Turn the **wheel** to
+  move through it, then press **either navigation key** (or key 1) to switch
+  to that profile. The settings menu's **Profiles** entry opens the same list.
 - **Both navigation keys together** open and close the settings menu.
-- In a menu, the **wheel** or the navigation keys move and change values, and
-  **key 1** selects or enters edit mode.
+- In the settings menu, the **wheel** or the navigation keys move and change
+  values. **Key 3** selects, or starts and finishes editing a value
+  (EDIT/DONE); **key 2** goes back, or cancels an edit (BACK/CANCEL). The
+  screen labels both keys.
 - The menu's **Firmware update** entry reboots into the USB bootloader — no
   BOOTSEL button.

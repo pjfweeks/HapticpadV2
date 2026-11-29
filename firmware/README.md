@@ -223,5 +223,7 @@ that leaves that key alone.
 - **Macro keys 1–6** run their macros.
 - **Either navigation key** switches profile.
 - **Both navigation keys together** open and close the settings menu.
-- In a menu, the **wheel** or the navigation keys move and change values, and
-  **key 1** selects or enters edit mode.
+- In the settings menu, the **wheel** or the navigation keys move and change
+  values. **Key 3** selects, or starts and finishes editing a value
+  (EDIT/DONE); **key 2** goes back, or cancels an edit (BACK/CANCEL). The
+  screen labels both keys.

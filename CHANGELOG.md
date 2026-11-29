@@ -4,6 +4,11 @@
 
 ### Added
 
+- **The profile list is back, as in v1.** Hold NEXT or PREV to open a list
+  of every profile by name; the wheel scrolls it, the highlighted one held
+  in the middle, and NEXT or PREV switches to it. The settings menu's
+  Profiles entry opens the same list, which now shows names, not files.
+
 - **The configurator's serial protocol in the browser.** First step towards
   a configurator that runs from a web page in Chrome or Edge with nothing to
   install. `configurator/hp/webui/serial.js` speaks the pad's protocol over
@@ -84,6 +89,20 @@ fitted, the first boot copies it into flash.
   support and flexed; it stops 0.1 mm short of the key PCB.
 
 ### Changed
+
+- **The settings menu labels its keys.** A row along the top names what the
+  keys above the screen do: key 3 is SELECT, or EDIT on a value and DONE
+  while editing; key 2 is BACK, or CANCEL while editing, which puts the
+  value back as it was. Key 1 no longer selects.
+
+- **The v1 screen layout.** Three cells along the top and three along the
+  bottom, each beside its key and divided by lines, with the profile name
+  and the 2/6 counter in a strip between two lines across the middle; the
+  header bar is gone. Icons are drawn at 16x16 next to their key, with the
+  label between icon and strip in small 3x5 capitals (ten characters fit).
+  An icon that fits in 16x16, as most do, is drawn pixel for pixel, a bigger
+  one is shrunk by 2/3. Icon files are unchanged. The configurator's screen preview draws the same, in both
+  versions.
 
 - **Profiles and settings live in flash.** A littlefs filesystem in the
   RP2040-Plus's own flash, 1 MB to 16 MB, replaces the SD card as the pad's

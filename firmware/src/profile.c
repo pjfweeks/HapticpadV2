@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 
 #include "ini.h"
 #include "log.h"
@@ -12,6 +13,7 @@
 #define PROFILE_DIR "/profiles"
 
 static char  s_files[HP_MAX_PROFILES][HP_PATH_LEN];
+static char  s_names[HP_MAX_PROFILES][HP_NAME_LEN];
 static int   s_count;
 static int   s_active = -1;
 static hp_profile_t s_current;
@@ -64,6 +66,41 @@ static bool collect(const hp_dirent_t *entry, void *ctx) {
     return true;
 }
 
+/* Reads the name= line of profile i into s_names[i]; falls back to the file
+ * name without its extension. */
+static void read_name(int i) {
+    static char buf[HP_FILE_BUF_BYTES + 1];
+    char path[HP_PATH_LEN * 2];
+    size_t len = 0;
+    hp_ini_copy(s_names[i], HP_NAME_LEN, s_files[i]);
+    char *dot = strrchr(s_names[i], '.');
+    if (dot) *dot = '\0';
+
+    int n = snprintf(path, sizeof path, "%s/%s", PROFILE_DIR, s_files[i]);
+    if (n < 0 || (size_t)n >= sizeof path) return;
+
+    if (!hp_storage_read(path, buf, HP_FILE_BUF_BYTES, &len)) return;
+    buf[len] = '\0';
+    for (char *line = buf; line && *line; ) {
+        char *next = strchr(line, '\n');
+        if (next) *next++ = '\0';
+        while (*line == ' ' || *line == '\t') line++;
+        if (!strncasecmp(line, "name", 4)) {
+            char *p = line + 4;
+            while (*p == ' ' || *p == '\t') p++;
+            if (*p == '=') {
+                p++;
+                while (*p == ' ' || *p == '\t') p++;
+                char *end = p + strlen(p);
+                while (end > p && (end[-1] == '\r' || end[-1] == ' ' || end[-1] == '\t')) *--end = '\0';
+                if (*p) hp_ini_copy(s_names[i], HP_NAME_LEN, p);
+                return;
+            }
+        }
+        line = next;
+    }
+}
+
 void hp_profile_scan(void) {
     s_count = 0;
 
@@ -87,6 +124,9 @@ void hp_profile_scan(void) {
         memcpy(s_files[j + 1], key, HP_PATH_LEN);
     }
 
+    /* Each profile's name, for the profile list. */
+    for (int i = 0; i < s_count; i++) read_name(i);
+
     HP_LOGI(TAG, "%d profile(s) in %s", s_count, PROFILE_DIR);
 }
 
@@ -94,6 +134,10 @@ int hp_profile_count(void) { return s_count; }
 
 const char *hp_profile_filename(int index) {
     return (index >= 0 && index < s_count) ? s_files[index] : "";
+}
+
+const char *hp_profile_name(int index) {
+    return (index >= 0 && index < s_count) ? s_names[index] : "";
 }
 
 int hp_profile_active(void) { return s_active; }

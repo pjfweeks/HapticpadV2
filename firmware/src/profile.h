@@ -86,6 +86,9 @@ typedef struct {
 void hp_profile_scan(void);
 int  hp_profile_count(void);
 const char *hp_profile_filename(int index);
+/* The profile's name= line, read when the list was scanned; the file name
+ * without its extension when it has none. */
+const char *hp_profile_name(int index);
 
 bool hp_profile_load(int index);
 bool hp_profile_load_by_name(const char *filename);
