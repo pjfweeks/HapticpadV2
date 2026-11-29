@@ -131,6 +131,8 @@ const state = {
   names: {},                 // file -> name shown on screen
   cache: {},                 // file -> last profile read or written
   activeFile: null,
+  padActive: null,           // the profile the pad last reported being on
+  profileEpoch: 0,           // bumped when this page switches the pad's profile
   profile: null,             // the profile being edited
   sel: null,                 // {kind: "key", i} | {kind: "wheel"} | {kind: "ring"}
   rec: null,                 // "k<step>" | "cw" | "ccw" while recording a shortcut
@@ -493,6 +495,7 @@ async function onConnected(device, greeting) {
   if (settings) state.settings = settings.settings;
 
   const active = await loadProfileList();
+  state.padActive = (state.profiles.find((p) => p.active) || {}).file || null;
   state.loading = false;
   if (active) await openProfile(active, false);
   else renderAll();
@@ -529,8 +532,16 @@ async function disconnect() {
 async function poll() {
   if (state.connected && !state.connecting) {
     try {
+      const epoch = state.profileEpoch;
       const data = await api(state.diag ? "/api/status" : "/api/logs");
       (data.logs || []).forEach(appendLog);
+      if (data.active && epoch === state.profileEpoch) {
+        try {
+          await followPad(data.active);
+        } catch (err) {
+          appendLog("! could not follow the pad: " + err.message);
+        }
+      }
       if (data.status) {
         for (const [key] of STATUS_FIELDS) {
           const cell = $("st-" + key);
@@ -549,6 +560,18 @@ async function poll() {
 }
 
 /* --- profiles -------------------------------------------------------- */
+
+/* PREV/NEXT on the pad itself, or its profile menu, changed the profile:
+ * show the same one here.  Edits to the old one are saved first. */
+async function followPad(file) {
+  if (file === state.padActive) return;
+  state.padActive = file;
+  if (!state.profiles.some((p) => p.file === file)) await loadProfileList();
+  state.profiles.forEach((p) => { p.active = p.file === file; });
+  if (file === state.activeFile) { renderAll(); return; }
+  await openProfile(file, false);
+  say("The pad switched to “" + displayName(file) + "”");
+}
 
 function prettyFile(file) {
   const base = String(file || "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
@@ -635,8 +658,12 @@ async function openProfile(file, activate) {
   if (state.sel.kind === "key") state.iconPage = pageOfIcon(state.profile.buttons[state.sel.i].icon);
 
   if (activate) {
+    // A poll already in flight reports the old profile: make it stale.
+    state.profileEpoch++;
     const ok = await guarded(() => api("/api/profile/activate", {file}));
+    state.profileEpoch++;
     if (ok) {
+      state.padActive = file;
       state.profiles.forEach((p) => { p.active = p.file === file; });
       say("The pad is now on “" + displayName(file) + "”");
     }

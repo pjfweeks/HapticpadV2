@@ -73,6 +73,16 @@ def save_prefs(changes):
     return prefs
 
 
+def active_file(client):
+    """The profile the pad is on, so the page can follow PREV/NEXT pressed on
+    the pad itself.  PROFILES is answered from memory, so it is cheap enough
+    to ask on every poll."""
+    for _, filename, active in client.profiles():
+        if active:
+            return filename
+    return None
+
+
 class Session(object):
     """Owns the link to the pad.  One at a time, guarded by a lock."""
 
@@ -347,10 +357,11 @@ class Handler(BaseHTTPRequestHandler):
                     "greeting": session.greeting, "icon_dir": session.icon_dir}
 
         if path == "/api/status":
-            return {"status": client.status(), "logs": session.drain_logs()}
+            return {"status": client.status(), "logs": session.drain_logs(),
+                    "active": active_file(client)}
 
         if path == "/api/logs":
-            return {"logs": session.drain_logs()}
+            return {"logs": session.drain_logs(), "active": active_file(client)}
 
         if path == "/api/settings":
             if payload:

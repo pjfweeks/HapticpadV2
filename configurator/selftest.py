@@ -144,6 +144,18 @@ def test_chime_command():
     check("bad chime requests rejected", True)
 
 
+def test_active_file():
+    from hp.webserver import active_file
+
+    class Fake(object):
+        def __init__(self, rows): self.rows = rows
+        def profiles(self): return self.rows
+
+    check("active profile found for the page to follow",
+          active_file(Fake([(0, "a.txt", False), (1, "b.txt", True)])) == "b.txt")
+    check("no active profile reported as None", active_file(Fake([(0, "a.txt", False)])) is None)
+
+
 def test_webserver():
     """Starts the real server and exercises the endpoints that need no pad.
 
@@ -261,6 +273,7 @@ def main():
     test_icons()
     test_preview()
     test_chime_command()
+    test_active_file()
     test_webserver()
 
     print()

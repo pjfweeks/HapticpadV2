@@ -75,7 +75,9 @@ browser, because the browser forgets them when the server's port changes.
 search box; the arrows beside it, and the two small buttons above the wheel in
 the drawing, step through them the way the pad's own two buttons do.
 Choosing a profile also makes it the active one on the pad, so what you edit is
-what the pad is doing. Rename a profile by typing over its name above the pad;
+what the pad is doing. It works the other way too: change the profile on the
+pad, with its own buttons or menu, and the page switches to it within about a
+second, saving any edits to the old one first. Rename a profile by typing over its name above the pad;
 the `⋯` menu beside it duplicates or deletes it. The pad holds up to 32.
 
 **Keys** — a key's settings are on two tabs, **Action** and **Icon & label**.

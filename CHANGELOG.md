@@ -42,7 +42,8 @@
   key, the wheel or the light ring and the side panel shows only that part's
   settings. Shortcuts are recorded by pressing them instead of typed; macros
   are built step by step; changes save themselves; the pad connects by itself;
-  choosing a profile makes it active on the pad. Profiles are picked from a
+  choosing a profile makes it active on the pad, and changing it on the pad
+  switches the page to it within a second. Profiles are picked from a
   searchable menu. Device settings moved to a side drawer, and the monitor to
   **Advanced** inside it. The server's API is unchanged apart from a new
   `/api/prefs`, which keeps the page's few preferences in
