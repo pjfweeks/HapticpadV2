@@ -39,6 +39,18 @@ add_executable(hapticpad
     src/show.c
 )
 
+# The starter set: sd-card/ packed into the firmware (src/starter.h).
+set(STARTER_DIR ${CMAKE_CURRENT_LIST_DIR}/../sd-card)
+set(STARTER_C ${CMAKE_CURRENT_BINARY_DIR}/generated/starter_files.c)
+file(GLOB_RECURSE STARTER_FILES CONFIGURE_DEPENDS ${STARTER_DIR}/*)
+add_custom_command(OUTPUT ${STARTER_C}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/generated
+    COMMAND ${CMAKE_COMMAND} -DSRC=${STARTER_DIR} -DOUT=${STARTER_C}
+            -P ${CMAKE_CURRENT_LIST_DIR}/cmake/embed_starter.cmake
+    DEPENDS ${STARTER_FILES} ${CMAKE_CURRENT_LIST_DIR}/cmake/embed_starter.cmake
+    VERBATIM)
+target_sources(hapticpad PRIVATE ${STARTER_C})
+
 target_include_directories(hapticpad PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/src
     ${CMAKE_CURRENT_LIST_DIR}   # for tusb_config.h

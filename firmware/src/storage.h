@@ -10,7 +10,10 @@
  * authors typed them.
  *
  * The microSD card is optional.  When one is fitted it is mounted too, for
- * importing and exporting files (hp_storage_card_*); nothing else reads it.
+ * importing and exporting files; nothing else reads it.
+ *
+ * The first boot on blank flash fills it: from the card if one is fitted,
+ * otherwise from the starter set built into the firmware (starter.h).
  */
 #ifndef HP_STORAGE_H
 #define HP_STORAGE_H
@@ -60,6 +63,19 @@ uint32_t hp_storage_flash_chip_bytes(void);
 /* The optional card. */
 bool hp_storage_card_ready(void);
 bool hp_storage_card_stat(uint64_t *free_bytes, uint64_t *total_bytes);
+bool hp_storage_card_read(const char *path, void *buf, size_t buf_size, size_t *out_len);
+bool hp_storage_card_list(const char *dir, hp_dir_cb cb, void *ctx);
+
+/* Whole-filesystem copies.  Each returns the number of files copied, or -1
+ * with hp_storage_last_error() saying why.  Files already at the
+ * destination are replaced; files only at the destination are left alone.
+ * The caller reloads settings and profiles after import and factory. */
+int hp_storage_import(void);      /* card -> flash */
+int hp_storage_export(void);      /* flash -> card */
+int hp_storage_factory(void);     /* erase flash, unpack the starter set */
+
+/* How the flash was filled on this boot: "existing", "card", "starter". */
+const char *hp_storage_first_boot(void);
 
 #ifdef __cplusplus
 }

@@ -39,12 +39,15 @@ OK
 | `SAVE` | flush settings to the card now |
 | `PROFILES` | list profile files |
 | `PROFILE <file>` | make that profile active |
-| `RESCAN` | re-read the card and reload the active profile |
-| `LIST <dir>` | directory listing |
-| `READ <path>` | file contents, base64 |
+| `RESCAN` | re-mount the files and reload the active profile |
+| `LIST <dir>` | directory listing; `sd:<dir>` lists the SD card instead |
+| `READ <path>` | file contents, base64; `sd:<path>` reads the SD card instead |
 | `WRITE <path>` | base64 lines follow, terminated by a line containing `.` |
 | `DELETE <path>` | remove a file |
 | `MKDIR <path>` | create a directory |
+| `IMPORT` | copy every file from the SD card into flash, then reload settings and profiles |
+| `EXPORT` | copy every file from flash onto the SD card |
+| `FACTORY YES` | erase flash back to the built-in starter set, then reload |
 | `TEST <action>` | perform one action now, e.g. `TEST CTRL+C` |
 | `TUNE [<key> <value>]` | list or change the live haptic constants; not saved |
 | `SCOPE <hz>` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz, then read it back |
@@ -122,6 +125,24 @@ it can never drive more current than a hard detent does; while a detent is
 pushing back, the tone is quietened to keep the sum in that clean range. The duration limit
 means a tone can't be left playing by mistake; long loud tones still warm
 the motor. Nothing plays while the motor is parked.
+
+### Files: flash and the SD card
+
+The pad's files live in its own flash; the SD card is optional. `IMPORT`
+and `EXPORT` copy every file between the two and answer `OK <n> files`. A
+file already at the destination is replaced and a file only at the
+destination is left alone, so an import adds to what flash holds rather
+than replacing it. `FACTORY YES` (the `YES` is required) erases flash and
+unpacks the starter set built into the firmware, the repo's `sd-card/`
+folder. Import and factory reload settings and profiles straight away.
+
+On a first boot, when the pad finds its flash blank, it imports from the
+card if one is fitted and unpacks the starter set if not. `INFO`'s
+`first_boot` says which happened this boot: `card`, `starter`, or
+`existing` for flash that already had files.
+
+`READ sd:/config.txt` and `LIST sd:/profiles` read the card directly,
+without copying anything, to check what is on it.
 
 ### Animations
 

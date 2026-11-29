@@ -6,6 +6,7 @@
 
 #include "board.h"
 #include "log.h"
+#include "starter.h"
 
 #include "hardware/flash.h"
 #include "hardware/sync.h"
@@ -40,6 +41,8 @@ static uint32_t s_chip_bytes;
 
 static FATFS    s_card_fs;
 static bool     s_card;
+static bool     s_fresh;                       /* formatted on this boot */
+static const char *s_first_boot = "existing";
 
 static void set_error(const char *what, int err) {
     snprintf(s_error, sizeof s_error, "%s: littlefs error %d", what, err);
@@ -159,6 +162,7 @@ static bool mount_flash(void) {
                 (unsigned)(FS_BYTES / 1024));
         err = lfs_format(&s_lfs, &s_cfg);
         if (!err) err = lfs_mount(&s_lfs, &s_cfg);
+        s_fresh = !err;
     }
     if (err) { set_error("mount", err); s_mounted = false; return false; }
     s_mounted = true;
@@ -181,6 +185,19 @@ bool hp_storage_init(void) {
     if (mount_card()) HP_LOGI(TAG, "SD card present (used only for import and export)");
 
     if (!chip_ok() || !mount_flash()) return false;
+
+    /* Blank flash: fill it before anyone reads settings or profiles. */
+    if (s_fresh) {
+        int n = s_card ? hp_storage_import() : -1;
+        if (n > 0) {
+            s_first_boot = "card";
+            HP_LOGI(TAG, "first boot: copied %d files from the card", n);
+        } else {
+            n = hp_storage_factory();
+            s_first_boot = "starter";
+            HP_LOGI(TAG, "first boot: unpacked %d starter files", n);
+        }
+    }
 
     uint64_t freeb = 0, totalb = 0;
     hp_storage_stat_fs(&freeb, &totalb);
@@ -208,7 +225,9 @@ bool hp_storage_remount(void) {
 /* Finds `path` as spelled or, failing that, with any capitalisation, and
  * writes the spelling on flash to `out`.  False if neither exists. */
 static bool resolve(const char *path, char *out, size_t out_size) {
-    struct lfs_info info;
+    /* Static: refilled after the recursion below returns, never read across
+     * it, and 264 bytes a level is too much for core 0's 4 KB stack. */
+    static struct lfs_info info;
     if (lfs_stat(&s_lfs, path, &info) == 0) {
         snprintf(out, out_size, "%s", path);
         return true;
@@ -395,5 +414,194 @@ bool hp_storage_card_stat(uint64_t *free_bytes, uint64_t *total_bytes) {
     uint64_t cluster_bytes = (uint64_t)fs->csize * 512u;
     if (free_bytes)  *free_bytes  = (uint64_t)free_clusters * cluster_bytes;
     if (total_bytes) *total_bytes = (uint64_t)(fs->n_fatent - 2) * cluster_bytes;
+    return true;
+}
+
+/* --- copying ---------------------------------------------------------- */
+
+/* Copies go a chunk at a time through one buffer, so file size is never a
+ * limit.  Depth is capped: the layout is /profiles/icons at its deepest.
+ *
+ * Core 0 has a 4 KB stack, directly below core 1's, so the recursion keeps
+ * only what each level needs after its child returns - its directory handle
+ * and its own path - and everything else is static.  With a FatFs FIL
+ * (512-byte buffer) and directory entries on the stack, two levels down
+ * overflowed into core 1's stack and crashed the motor loop. */
+#define COPY_CHUNK 1024
+#define COPY_DEPTH 4
+
+static uint8_t         s_chunk[COPY_CHUNK];
+static FIL             s_fil;
+static FILINFO         s_fno;
+static lfs_file_t      s_lfile;
+static struct lfs_info s_info;
+static char            s_real[HP_PATH_LEN];
+
+static bool join(char *out, size_t size, const char *dir, const char *name) {
+    int n = snprintf(out, size, "%s%s%s", dir, strcmp(dir, "/") ? "/" : "", name);
+    return n > 0 && (size_t)n < size;
+}
+
+static bool card_skip(const FILINFO *fno) {
+    /* The debris Windows and macOS leave on removable media, and FatFs's
+     * own half-written saves. */
+    size_t n = strlen(fno->fname);
+    return fno->fname[0] == '.' || (fno->fattrib & (AM_HID | AM_SYS)) ||
+           (n > 4 && !strcasecmp(fno->fname + n - 4, ".tmp"));
+}
+
+static int card_to_flash(const char *dir, int depth) {
+    if (depth > COPY_DEPTH) return 0;
+    DIR d;
+    if (f_opendir(&d, dir) != FR_OK) return 0;
+    int count = 0;
+    char path[HP_PATH_LEN];
+    while (f_readdir(&d, &s_fno) == FR_OK && s_fno.fname[0]) {
+        if (card_skip(&s_fno) || !join(path, sizeof path, dir, s_fno.fname)) continue;
+        if (s_fno.fattrib & AM_DIR) {
+            hp_storage_mkdir(path);
+            count += card_to_flash(path, depth + 1);
+            continue;
+        }
+        if (f_open(&s_fil, path, FA_READ) != FR_OK) continue;
+        if (!resolve(path, s_real, sizeof s_real)) snprintf(s_real, sizeof s_real, "%s", path);
+        if (lfs_file_opencfg(&s_lfs, &s_lfile, s_real, LFS_O_WRONLY | LFS_O_CREAT | LFS_O_TRUNC,
+                             &s_file_cfg) == 0) {
+            UINT got;
+            bool ok = true;
+            while (f_read(&s_fil, s_chunk, sizeof s_chunk, &got) == FR_OK && got) {
+                if (lfs_file_write(&s_lfs, &s_lfile, s_chunk, got) != (lfs_ssize_t)got) { ok = false; break; }
+            }
+            if (lfs_file_close(&s_lfs, &s_lfile) == 0 && ok) count++;
+            else HP_LOGW(TAG, "import: %s failed", path);
+        }
+        f_close(&s_fil);
+    }
+    f_closedir(&d);
+    return count;
+}
+
+static int flash_to_card(const char *dir, int depth) {
+    if (depth > COPY_DEPTH) return 0;
+    lfs_dir_t d;
+    if (lfs_dir_open(&s_lfs, &d, dir) != 0) return 0;
+    int count = 0;
+    char path[HP_PATH_LEN];
+    while (lfs_dir_read(&s_lfs, &d, &s_info) > 0) {
+        if (s_info.name[0] == '.' || !join(path, sizeof path, dir, s_info.name)) continue;
+        if (s_info.type == LFS_TYPE_DIR) {
+            f_mkdir(path);                                  /* FR_EXIST is fine */
+            count += flash_to_card(path, depth + 1);
+            continue;
+        }
+        if (lfs_file_opencfg(&s_lfs, &s_lfile, path, LFS_O_RDONLY, &s_file_cfg) != 0) continue;
+        if (f_open(&s_fil, path, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+            lfs_ssize_t got;
+            UINT wrote;
+            bool ok = true;
+            while ((got = lfs_file_read(&s_lfs, &s_lfile, s_chunk, sizeof s_chunk)) > 0) {
+                if (f_write(&s_fil, s_chunk, (UINT)got, &wrote) != FR_OK || wrote != (UINT)got) { ok = false; break; }
+            }
+            if (f_close(&s_fil) == FR_OK && ok && got >= 0) count++;
+            else HP_LOGW(TAG, "export: %s failed", path);
+        }
+        lfs_file_close(&s_lfs, &s_lfile);
+    }
+    lfs_dir_close(&s_lfs, &d);
+    return count;
+}
+
+int hp_storage_import(void) {
+    if (!s_mounted) return -1;
+    if (!s_card) { snprintf(s_error, sizeof s_error, "no SD card"); return -1; }
+    int n = card_to_flash("/", 0);
+    HP_LOGI(TAG, "imported %d files from the card", n);
+    s_error[0] = '\0';
+    return n;
+}
+
+int hp_storage_export(void) {
+    if (!s_mounted) return -1;
+    if (!s_card) { snprintf(s_error, sizeof s_error, "no SD card"); return -1; }
+    int n = flash_to_card("/", 0);
+    HP_LOGI(TAG, "exported %d files to the card", n);
+    s_error[0] = '\0';
+    return n;
+}
+
+static void mkdirs_for(const char *path) {
+    char dir[HP_PATH_LEN];
+    snprintf(dir, sizeof dir, "%s", path);
+    for (char *p = dir + 1; *p; p++) {
+        if (*p != '/') continue;
+        *p = '\0';
+        lfs_mkdir(&s_lfs, dir);                              /* LFS_ERR_EXIST is fine */
+        *p = '/';
+    }
+}
+
+int hp_storage_factory(void) {
+    if (!s_mounted) return -1;
+    lfs_unmount(&s_lfs);
+    int err = lfs_format(&s_lfs, &s_cfg);
+    if (!err) err = lfs_mount(&s_lfs, &s_cfg);
+    if (err) { s_mounted = false; set_error("format", err); return -1; }
+
+    int n = 0;
+    for (int i = 0; i < hp_starter_count; i++) {
+        const hp_starter_file_t *f = &hp_starter_files[i];
+        mkdirs_for(f->path);
+        if (hp_storage_write(f->path, f->data, f->len)) n++;
+    }
+    HP_LOGI(TAG, "unpacked %d of %d starter files", n, hp_starter_count);
+    return n;
+}
+
+const char *hp_storage_first_boot(void) { return s_first_boot; }
+
+/* --- reading the card directly (sd: paths) --------------------------- */
+
+bool hp_storage_card_read(const char *path, void *buf, size_t buf_size, size_t *out_len) {
+    if (out_len) *out_len = 0;
+    if (!s_card) { snprintf(s_error, sizeof s_error, "no SD card"); return false; }
+    FIL f;
+    if (f_open(&f, path, FA_READ) != FR_OK) {
+        snprintf(s_error, sizeof s_error, "open sd:%s: not found", path);
+        return false;
+    }
+    FSIZE_t size = f_size(&f);
+    UINT got = 0;
+    FRESULT fr = f_read(&f, buf, (UINT)buf_size, &got);
+    f_close(&f);
+    if (fr != FR_OK || size > (FSIZE_t)buf_size) {
+        snprintf(s_error, sizeof s_error, "read sd:%s failed", path);
+        return false;
+    }
+    s_error[0] = '\0';
+    if (out_len) *out_len = got;
+    return true;
+}
+
+bool hp_storage_card_list(const char *dir, hp_dir_cb cb, void *ctx) {
+    if (!s_card) { snprintf(s_error, sizeof s_error, "no SD card"); return false; }
+    DIR d;
+    if (f_opendir(&d, dir) != FR_OK) {
+        snprintf(s_error, sizeof s_error, "opendir sd:%s: not found", dir);
+        return false;
+    }
+    s_error[0] = '\0';
+    hp_dirent_t entry;
+    FILINFO fno;
+    while (f_readdir(&d, &fno) == FR_OK && fno.fname[0]) {
+        if (card_skip(&fno)) continue;
+        size_t n = strlen(fno.fname);
+        if (n >= sizeof entry.name) n = sizeof entry.name - 1;
+        memcpy(entry.name, fno.fname, n);
+        entry.name[n] = '\0';
+        entry.size   = (uint32_t)fno.fsize;
+        entry.is_dir = (fno.fattrib & AM_DIR) != 0;
+        if (!cb(&entry, ctx)) break;
+    }
+    f_closedir(&d);
     return true;
 }

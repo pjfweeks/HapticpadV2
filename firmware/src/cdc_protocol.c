@@ -211,6 +211,18 @@ static void split(char *line, char **verb, char **arg1, char **rest) {
     *rest = sp2;
 }
 
+/* After IMPORT or FACTORY replaced the files: read settings and profiles
+ * again, as at boot, so the pad uses them without a restart. */
+static void reload_everything(void) {
+    hp_settings_defaults();
+    hp_settings_load();
+    hp_profile_scan();
+    const char *last = hp_settings()->last_profile;
+    if (hp_profile_count() > 0 && (!last[0] || !hp_profile_load_by_name(last))) hp_profile_load(0);
+    hp_settings_apply();
+    hp_ui_invalidate();
+}
+
 static bool list_cb(const hp_dirent_t *entry, void *ctx) {
     (void)ctx;
     emitf("+%s\t%lu\t%s\r\n", entry->name, (unsigned long)entry->size,
@@ -235,6 +247,7 @@ static void cmd_info(void) {
         emitf("+storage_error\t%s\r\n", hp_storage_last_error());
     }
     emitf("+flash_chip\t%lu\r\n", (unsigned long)hp_storage_flash_chip_bytes());
+    emitf("+first_boot\t%s\r\n", hp_storage_first_boot());
     emitf("+flash_free\t%llu\r\n", (unsigned long long)freeb);
     emitf("+flash_total\t%llu\r\n", (unsigned long long)totalb);
     /* The card is optional: present only for import and export. */
@@ -370,6 +383,22 @@ static void handle_command(char *line) {
         hp_ui_invalidate();
         reply_ok("%s", hp_profile_current()->name);
     }
+    else if (!strcasecmp(verb, "IMPORT") || !strcasecmp(verb, "EXPORT") ||
+             !strcasecmp(verb, "FACTORY")) {
+        /* IMPORT        card -> flash, then reload settings and profiles
+         * EXPORT        flash -> card
+         * FACTORY YES   erase flash back to the starter set, then reload */
+        bool factory = !strcasecmp(verb, "FACTORY");
+        if (factory && !(arg1 && !strcmp(arg1, "YES"))) {
+            reply_err("FACTORY erases every profile and setting; send FACTORY YES");
+            return;
+        }
+        int n = factory ? hp_storage_factory()
+              : !strcasecmp(verb, "IMPORT") ? hp_storage_import() : hp_storage_export();
+        if (n < 0) { reply_err("%s", hp_storage_last_error()); return; }
+        if (strcasecmp(verb, "EXPORT")) reload_everything();
+        reply_ok("%d files", n);
+    }
     else if (!strcasecmp(verb, "RESCAN")) {
         hp_storage_remount();
         hp_profile_scan();
@@ -381,7 +410,10 @@ static void handle_command(char *line) {
         reply_ok("%d", hp_profile_count());
     }
     else if (!strcasecmp(verb, "LIST")) {
-        if (!hp_storage_list(arg1 ? arg1 : "/", list_cb, NULL)) {
+        const char *dir = arg1 ? arg1 : "/";
+        bool card = !strncasecmp(dir, "sd:", 3);
+        if (card ? !hp_storage_card_list(dir[3] ? dir + 3 : "/", list_cb, NULL)
+                 : !hp_storage_list(dir, list_cb, NULL)) {
             reply_err("%s", hp_storage_last_error());
             return;
         }
@@ -391,7 +423,9 @@ static void handle_command(char *line) {
         if (!arg1) { reply_err("usage: READ <path>"); return; }
         static uint8_t buf[HP_FILE_BUF_BYTES];
         size_t len = 0;
-        if (!hp_storage_read(arg1, buf, sizeof buf, &len)) {
+        bool card = !strncasecmp(arg1, "sd:", 3);
+        if (card ? !hp_storage_card_read(arg1 + 3, buf, sizeof buf, &len)
+                 : !hp_storage_read(arg1, buf, sizeof buf, &len)) {
             reply_err("%s", hp_storage_last_error());
             return;
         }

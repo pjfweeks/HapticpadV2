@@ -52,6 +52,13 @@
   pause the motor loop for about 50 ms. `INFO` reports `storage`,
   `flash_free` and `flash_total`; `sd`, `sd_free` and `sd_total` now
   describe the optional card.
+- **Import, export and a built-in starter set.** A first boot on blank flash
+  copies everything from the SD card if one is fitted, or unpacks the
+  starter set (the repo's `sd-card/` folder, built into the firmware) if
+  not. `IMPORT` and `EXPORT` copy every file between the card and flash,
+  `FACTORY YES` goes back to the starter set, and `READ`/`LIST` take
+  `sd:` paths to look at the card directly. FatFs now uses code page 437,
+  which keeps 59 KB of Japanese conversion tables out of the firmware.
 - **The motor loop runs from RAM, at about 11 kHz.** SimpleFOC, the loop and
   the float routines it uses are placed in RAM by
   `firmware/memmap_hapticpad.ld`. From flash the loop ran at 6.4 to 8.7 kHz,
