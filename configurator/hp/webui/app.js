@@ -12,6 +12,15 @@
 "use strict";
 
 const TOKEN = window.HP_TOKEN;
+/* hapticpad.py puts a real token in the page.  Left as the placeholder, the
+ * page was served as plain files (GitHub Pages, or any static server): it
+ * then runs its backend itself, over Web Serial (local.js). */
+const LOCAL = !TOKEN || TOKEN === "__" + "TOKEN__";
+let localBackend = null;
+async function backend() {
+  if (!localBackend) localBackend = new (await import("./local.js")).LocalBackend();
+  return localBackend;
+}
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -166,6 +175,7 @@ const state = {
 /* --- server ---------------------------------------------------------- */
 
 async function api(path, body) {
+  if (LOCAL) return (await backend()).api(path, body);
   const options = {method: body === undefined ? "GET" : "POST", headers: {"X-HapticPad-Token": TOKEN}};
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
@@ -446,6 +456,10 @@ async function findPad() {
     return;
   }
   state.ports = data.ports;
+  if (data.supported !== undefined && state.webSerial !== data.supported) {
+    state.webSerial = data.supported;
+    renderPanel();
+  }
   renderConn();
 
   if (data.connected) {
@@ -964,6 +978,13 @@ function renderConn() {
       '<div style="padding:8px 8px 4px;font-weight:600">Connected automatically</div>' +
       '<div class="hint" style="padding:0 8px 8px">' + esc(state.greeting) + " on <code>" + esc(state.device) + "</code></div>" +
       '<button class="btn" data-act="disconnect">Disconnect</button>';
+  } else if (LOCAL) {
+    menu.innerHTML =
+      '<div style="padding:8px 8px 4px;font-weight:600">' + (state.manualOff ? "Not connected" : "Looking for your pad…") + "</div>" +
+      (state.webSerial === false
+        ? '<div class="hint" style="padding:0 8px 8px">This browser cannot reach a USB pad. Open this page in Chrome or Edge.</div>'
+        : '<div class="hint" style="padding:0 8px 8px">Plug the pad in with a USB cable, then choose it once. After that it connects by itself.</div>' +
+          '<button class="btn" data-act="choose-pad">Connect your HapticPad</button>');
   } else {
     const ports = state.ports.length
       ? state.ports.map((p) =>
@@ -1165,8 +1186,13 @@ function renderPanel() {
   let html;
   if (!state.connected) {
     html = '<div class="empty"><div class="title">' + (state.connecting ? "Connecting…" : "Plug in your HapticPad") + "</div>" +
-      '<p class="hint">It connects by itself as soon as it is found. Nothing to choose.</p>' +
-      '<button class="btn quiet" data-act="open-conn">Choose a port yourself</button></div>';
+      (LOCAL
+        ? (state.webSerial === false
+            ? '<p class="hint">This browser cannot reach a USB pad. Open this page in Chrome or Edge.</p></div>'
+            : '<p class="hint">Plug it in with a USB cable, then choose it once. After that it connects by itself.</p>' +
+              '<button class="btn" data-act="choose-pad">Connect your HapticPad</button></div>')
+        : '<p class="hint">It connects by itself as soon as it is found. Nothing to choose.</p>' +
+          '<button class="btn quiet" data-act="open-conn">Choose a port yourself</button></div>');
   } else if (state.loading) {
     html = '<div class="empty"><div class="title">Reading your pad…</div></div>';
   } else if (!state.profile) {
@@ -1564,6 +1590,19 @@ const ACTIONS = {
   "connect": (el) => { closeMenus(); connect(el.dataset.port, false); },
   "disconnect": () => { closeMenus(); disconnect(); },
   "open-conn": () => { toggleMenu("conn-menu", "conn-button", true); renderConn(); },
+  "choose-pad": async () => {
+    // The browser's chooser: only a click may open it.
+    closeMenus();
+    let device;
+    try {
+      device = await (await backend()).choose();
+    } catch (err) {
+      if (err.name !== "NotFoundError") say("Couldn't open the pad: " + err.message, true);   // NotFoundError = cancelled
+      return;
+    }
+    state.manualOff = false;
+    await connect(device, false);
+  },
   "pick-key": (el) => select({kind: "key", i: +el.dataset.i}),
   "pick-wheel": () => select({kind: "wheel"}),
   "pick-ring": () => select({kind: "ring"}),

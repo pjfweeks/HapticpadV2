@@ -1,6 +1,6 @@
 """Kitty mode: cat.gif on the pad's screen and cat.rtttl through the motor.
 
-Both files live in the configurator folder.  They are turned into the
+Both files live in configurator/hp/webui, served to the browser version too.  They are turned into the
 folder the firmware's SHOW command plays (see firmware/src/show.h), written
 to /kitty on the card, and started.  The upload is skipped when the card
 already has the same animation and tune, so only the first press waits.
@@ -13,7 +13,8 @@ import zlib
 from . import gif, song
 from .images import ImageError
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# In webui/, so the browser version serves the same two files.
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "webui")
 GIF_PATH = os.path.join(HERE, "cat.gif")
 TUNE_PATH = os.path.join(HERE, "cat.rtttl")
 CARD_DIR = "/kitty"
@@ -83,7 +84,7 @@ def load_assets():
         with open(TUNE_PATH) as fh:
             rtttl = fh.read()
     except OSError as exc:
-        raise KittyError("kitty mode needs cat.gif and cat.rtttl in the configurator folder (%s)" % exc)
+        raise KittyError("kitty mode needs cat.gif and cat.rtttl in configurator/hp/webui (%s)" % exc)
     return gif_bytes, rtttl
 
 

@@ -121,7 +121,7 @@ firmware update mode.
 
 **Kitty mode** shows `cat.gif` (128×64) on the pad and plays `cat.rtttl`
 through the motor for 30 seconds, or until you press a key or turn the
-wheel. Both files go in this folder. The first press copies them to the
+wheel. Both files live in `hp/webui/`. The first press copies them to the
 pad's `/kitty` folder, which takes about a second; after that it starts
 straight away unless the files change.
 
@@ -140,20 +140,32 @@ The browser version's code has its own tests, run with Node 18 or later:
 node --test tests/
 ```
 
-## The browser version (in progress)
+## The browser version
 
-The configurator is moving into the browser, talking to the pad directly
-over Web Serial in Chrome or Edge, so a new owner installs nothing; this
-Python version stays for Firefox, Safari and offline use. So far there is
-`hp/webui/serial.js`, the serial protocol in the browser, and
-`hp/webui/serial-test.html`, a page that exercises it. To try it, serve the
-folder on `localhost` (Web Serial needs a secure page, and `localhost` is one),
-close the Python configurator, and open it in Chrome or Edge:
+The same page also runs without Python, as plain files in Chrome or Edge: it
+then talks to the pad itself over Web Serial, so a new owner installs
+nothing. It knows which it is from the token `hapticpad.py` writes into the
+page; left as the placeholder, the page loads `hp/webui/local.js`, its own
+backend, which answers the same 30 calls as `hp/webserver.py`. The first time,
+**Connect your HapticPad** opens the browser's chooser; after that it
+connects by itself. Firefox and Safari have no Web Serial, so this Python
+version stays for them and for working offline.
+
+To try it, close the Python configurator (one program at a time on the pad),
+serve the folder on `localhost` (Web Serial needs a secure page, and
+`localhost` is one) and open it:
 
 ```bash
 python3 -m http.server 8766 --bind 127.0.0.1 -d hp/webui
-# then open http://127.0.0.1:8766/serial-test.html
+# then open http://127.0.0.1:8766/ in Chrome or Edge
 ```
+
+`serial-test.html` in the same folder exercises the serial protocol alone.
+
+The tests in `tests/` run the browser modules under Node and check them
+against this Python version on the same inputs (they need `python3`):
+profiles parsed and saved, the screen preview's pixels, icon conversion,
+the font, Kitty mode's files and backup zips must all come out identical.
 
 ## Talking to the pad without any of this
 
@@ -181,6 +193,10 @@ command list is at the top of `../firmware/src/cdc_protocol.h`.
 | `hp/preview.py` | renders the OLED screen |
 | `hp/font5x7.py` | the firmware's font, generated from `src/font5x7.h` |
 | `selftest.py` | offline checks |
-| `hp/webui/serial.js` | the browser version's serial protocol, over Web Serial |
+| `hp/webui/local.js` | the browser version's backend: `webserver.py`'s calls, in the page |
+| `hp/webui/serial.js` | the serial protocol over Web Serial (`transport.py` and `protocol.py`) |
+| `hp/webui/profiles.js`, `icons.js`, `preview.js`, `font5x7.js` | ports of `profiles.py`, `images.py`, `preview.py`, `font5x7.py` |
+| `hp/webui/gif.js`, `song.js`, `kitty.js`, `backup.js` | ports of `gif.py`, `song.py`, `kitty.py`, `backup.py` |
+| `hp/webui/cat.gif`, `cat.rtttl` | Kitty mode's animation and tune, served to both versions |
 | `hp/webui/serial-test.html` | a page that exercises `serial.js` against a pad |
-| `tests/` | Node tests for the browser version's code |
+| `tests/` | Node tests for the browser version, checked against this Python version |

@@ -10,6 +10,15 @@
   Web Serial, the same calls as `hp/protocol.py`, and reconnects on its own
   on a later visit; `serial-test.html` exercises it against a pad, and
   `configurator/tests/` tests it under Node with a simulated pad.
+- **The whole configurator in the browser.** Served as plain files, the
+  page now runs its own backend (`hp/webui/local.js`), the same 30 calls as
+  the Python server, over Web Serial: profiles, icons, the screen preview,
+  settings, chimes, Kitty mode, backup and restore. The first visit asks to
+  pick the pad once (**Connect your HapticPad**); later visits connect by
+  themselves. Served by `hapticpad.py` it behaves exactly as before. Tests
+  under Node require the browser modules to give the Python version's
+  results on the same inputs. Kitty mode's `cat.gif` and `cat.rtttl` moved
+  into `hp/webui/` so both versions serve them.
 
 ## 2.1.0
 
