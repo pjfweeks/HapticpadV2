@@ -7,8 +7,8 @@ screen /dev/cu.usbmodem* 115200
 ```
 
 `STATUS` reports the FOC loop rate, the HID queue depth and how many reports or
-encoder ticks have been dropped. `INFO` reports the firmware version and what
-the card looks like. `LOG debug` turns up the detail. That turns most of the
+encoder ticks have been dropped. `INFO` reports the firmware version, the
+flash chip and its free space, and whether an SD card is fitted. `LOG debug` turns up the detail. That turns most of the
 questions below into a number instead of a guess.
 
 ## The pad does nothing when plugged in
@@ -19,16 +19,28 @@ questions below into a number instead of a guess.
 - No `RPI-RP2` drive appears: try another cable. Charge-only USB cables are the
   most common cause.
 
-## No profiles, or the screen says the card is missing
+## No profiles
 
-`INFO` says whether the card mounted. If it did not:
+The screen says why:
+
+- **Needs the 16 MB board.** The RP2040-Plus is the 4 MB version, and the
+  firmware will not write past the end of its flash. `INFO`'s `flash_chip`
+  shows the size it found. Fit the 16 MB version.
+- **No profiles.** The files are there but `/profiles/` is empty. Add one in
+  the configurator, restore a backup, or send `FACTORY YES` for the starter
+  set.
+- **Storage unavailable.** `INFO`'s `storage_error` says why.
+
+`LIST /profiles` lists what the firmware actually sees.
+
+## The SD card is not seen
+
+The card is optional and only used by `IMPORT` and `EXPORT`
+([storage.md](storage.md)). If `INFO` says `sd missing` with a card fitted:
 
 - Format FAT32, not exFAT.
 - Check the SD reader's orientation and its power and ground pins against the
   labels on the controller board.
-- Confirm `/profiles/` exists at the root and holds at least one `.txt`.
-
-`LIST /profiles` lists what the firmware actually sees.
 
 ## A macro does not fire
 

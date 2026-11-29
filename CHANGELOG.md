@@ -52,6 +52,14 @@
   pause the motor loop for about 50 ms. `INFO` reports `storage`,
   `flash_free` and `flash_total`; `sd`, `sd_free` and `sd_total` now
   describe the optional card.
+- **Back up and restore in the configurator.** Pad settings → Advanced has
+  Back up the pad (every file as one zip) and Restore from a backup, which
+  makes the pad match the zip exactly and reloads it without a restart
+  (new `RELOAD` command). With no profiles, the pad's screen now says why:
+  the 4 MB board, missing storage, or simply no profiles yet.
+- **Docs for flash storage.** `docs/sd-card.md` is now `docs/storage.md`;
+  the hardware list asks for the 16 MB RP2040-Plus and marks the SD reader
+  optional, and the v1 migration guide explains checking the board.
 - **Import, export and a built-in starter set.** A first boot on blank flash
   copies everything from the SD card if one is fitted, or unpacks the
   starter set (the repo's `sd-card/` folder, built into the firmware) if

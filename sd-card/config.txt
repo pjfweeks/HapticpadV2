@@ -21,4 +21,4 @@ encoder_invert=0
 
 # --- system ---
 log_level=info
-last_profile=/profiles/excel.txt
+last_profile=excel.txt

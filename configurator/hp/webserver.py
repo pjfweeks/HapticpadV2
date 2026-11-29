@@ -25,7 +25,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import images, kitty, preview, profiles as profile_model
+from . import backup, images, kitty, preview, profiles as profile_model
 from .protocol import PadClient, ProtocolError
 from .transport import TransportError, list_serial_ports
 
@@ -496,6 +496,19 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, TypeError, ValueError) as exc:
                 raise ProtocolError("bad chime request: %s" % exc)
             return {"ok": True}
+
+        if path == "/api/backup":
+            data, count = backup.make_zip(client)
+            return {"filename": backup.filename(), "files": count,
+                    "data": base64.b64encode(data).decode("ascii")}
+
+        if path == "/api/restore":
+            try:
+                data = base64.b64decode(payload["data"])
+                written, removed = backup.restore(client, data)
+            except (backup.BackupError, KeyError, ValueError) as exc:
+                raise ProtocolError(str(exc))
+            return {"written": written, "removed": removed}
 
         if path == "/api/kitty":
             try:

@@ -400,6 +400,12 @@ static void handle_command(char *line) {
         if (strcasecmp(verb, "EXPORT")) reload_everything();
         reply_ok("%d files", n);
     }
+    else if (!strcasecmp(verb, "RELOAD")) {
+        /* Settings and profiles read again from flash, as at boot: after
+         * files were written behind the pad's back (a configurator restore). */
+        reload_everything();
+        reply_ok("%d", hp_profile_count());
+    }
     else if (!strcasecmp(verb, "RESCAN")) {
         hp_storage_remount();
         hp_profile_scan();

@@ -1503,6 +1503,9 @@ function renderDrawer() {
         ["error", "warn", "info", "debug"].map((l) => '<option value="' + l + '"' + (l === level ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
         '<button class="btn" data-act="open-diag">Live diagnostics and log</button>' +
         '<button class="btn" data-act="show-tips"' + (state.tipsDismissed ? "" : " disabled") + ">Show the tips again</button>" +
+        '<button class="btn" data-act="backup">Back up the pad</button>' +
+        '<button class="btn" data-act="restore">Restore from a backup…</button>' +
+        '<input type="file" id="restore-file" accept=".zip,application/zip" hidden>' +
         '<button class="btn" data-act="reboot">Restart the pad</button>' +
         '<button class="btn kitty" data-act="kitty">Kitty mode</button>' +
         '<button class="btn danger" data-act="bootsel">Firmware update mode</button>' +
@@ -1670,6 +1673,20 @@ const ACTIONS = {
   "toggle-advanced": () => { state.advanced = !state.advanced; renderDrawer(); },
   "open-diag": () => { state.diag = true; $("diag").classList.remove("hidden"); },
   "close-diag": () => { state.diag = false; $("diag").classList.add("hidden"); },
+  "backup": async () => {
+    await flushSave();
+    say("Reading every file from the pad…");
+    const data = await guarded(() => api("/api/backup", {}));
+    if (!data) return;
+    const bytes = Uint8Array.from(atob(data.data), (c) => c.charCodeAt(0));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([bytes], {type: "application/zip"}));
+    link.download = data.filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    say("Saved " + data.files + " files as " + data.filename);
+  },
+  "restore": () => $("restore-file").click(),
   "reboot": async () => {
     if (!confirm("Restart the pad?")) return;
     await flushSave();
@@ -1794,6 +1811,27 @@ function wireEvents() {
   });
 
   const drawer = $("drawer-body");
+  drawer.addEventListener("change", async (event) => {
+    if (event.target.id !== "restore-file") return;
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!confirm("Replace everything on the pad with " + file.name + "?\n\n" +
+                 "Every profile, icon and setting is replaced, and files not in the backup are removed.")) return;
+    await flushSave();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    say("Restoring " + file.name + "…");
+    const result = await guarded(() => api("/api/restore", {data: btoa(binary)}));
+    if (!result) return;
+    // Everything on the pad changed: load it all again, as after connecting.
+    state.cache = {};
+    state.names = {};
+    await onConnected(state.device, state.greeting);
+    renderDrawer();
+    say("Restored " + result.written + " files" + (result.removed ? ", removed " + result.removed : ""));
+  });
   drawer.addEventListener("input", (event) => {
     const out = event.target.dataset.out;
     if (out) {

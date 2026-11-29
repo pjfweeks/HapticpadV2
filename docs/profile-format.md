@@ -1,6 +1,6 @@
 # Profile format
 
-One profile is one plain-text file in `/profiles/` on the card, `key=value`
+One profile is one plain-text file in `/profiles/` on the pad, `key=value`
 per line, `#` starts a comment. Up to 32 profiles are loaded. The file name is
 what you pass to `PROFILE` over USB; the `name=` key is what the screen shows.
 
@@ -120,6 +120,6 @@ key alone.
 
 24×24 pixels, monochrome, XBM bit order, exactly 72 bytes. Put them in
 `/profiles/icons/`. The configurator offers the Pixelarticons set, which it
-writes to the card as `px-<name>.bin` the first time a key uses one, and
+writes to the pad as `px-<name>.bin` the first time a key uses one, and
 converts any PNG, BMP — and, with Pillow installed, JPEG and GIF — dropped onto
 a key. `assets/icons-png/` in this repository holds 190+ ready icons to import.

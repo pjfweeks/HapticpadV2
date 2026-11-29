@@ -3,8 +3,8 @@
 ![HapticPad Configurator](../docs/images/configurator.png)
 
 Configures everything on the pad — profiles, macros, icons, LED and wheel
-settings — over the USB cable. The SD card stays in the device; the firmware
-does the reading and writing on its behalf.
+settings — over the USB cable. The files live in the pad's own flash; the
+firmware does the reading and writing on its behalf.
 
 ## Running it
 
@@ -71,7 +71,7 @@ tips, the screen colour) are kept in `~/.config/hapticpad/configurator.json`,
 or `%APPDATA%\hapticpad\configurator.json` on Windows, rather than in the
 browser, because the browser forgets them when the server's port changes.
 
-**Profiles** — the menu at the top lists every profile on the card, with a
+**Profiles** — the menu at the top lists every profile on the pad, with a
 search box; the arrows beside it, and the two small buttons above the wheel in
 the drawing, step through them the way the pad's own two buttons do.
 Choosing a profile also makes it the active one on the pad, so what you edit is
@@ -94,8 +94,8 @@ too long here too.
 
 **Icons** — the [Pixelarticons](https://github.com/halfmage/pixelarticons) set
 (MIT licence), drawn on the same 24×24 pixel grid as the pad's icons, so it
-converts exactly. Choosing one writes it to the card as `px-<name>.bin`. Icons
-already on the card are listed first. To use your own image, drop it onto a key
+converts exactly. Choosing one writes it to the pad as `px-<name>.bin`. Icons
+already on the pad are listed first. To use your own image, drop it onto a key
 or use the upload tile: the converter works out whether the shape is the
 opaque part of the artwork or a dark glyph on a light background, and says so
 when the conversion produced nothing.
@@ -115,12 +115,14 @@ chime, off by default, and which of the ten plays, with a Play button
 to hear it), and the default lighting. **Advanced** holds
 the device log level, live diagnostics (FOC loop rate, wheel position, HID
 queue depth, dropped reports, the device log and a box for typing protocol
-commands), restart, Kitty mode and firmware update mode.
+commands), Back up the pad and Restore from a backup (every file as one zip;
+a restore makes the pad match the zip exactly), restart, Kitty mode and
+firmware update mode.
 
 **Kitty mode** shows `cat.gif` (128×64) on the pad and plays `cat.rtttl`
 through the motor for 30 seconds, or until you press a key or turn the
 wheel. Both files go in this folder. The first press copies them to the
-card's `/kitty` folder, which takes about a second; after that it starts
+pad's `/kitty` folder, which takes about a second; after that it starts
 straight away unless the files change.
 
 ## Testing it without a pad

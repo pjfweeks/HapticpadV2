@@ -40,7 +40,8 @@ Full details in [CHANGELOG.md](CHANGELOG.md); coming from a working v1 pad, read
 - Haptic wheel: 3 feel modes (`off free clicky`), any detent count, and 12
   function presets (scroll, zoom, volume, tabs, history, undo/redo, timeline…)
 - 20-LED ring: `off solid rainbow breath bands halo reactive profile`
-- Up to 32 profiles on the microSD card, switched from the keys or the menu
+- Up to 32 profiles stored in the pad's own flash, switched from the keys or
+  the menu; backed up and restored from the configurator
 - On-device settings menu, with a screensaver that parks the motor
 - USB serial protocol — the configurator uses it, and so can a terminal
 - Live telemetry: FOC loop rate, HID queue depth, dropped reports
@@ -52,7 +53,7 @@ firmware/      HapticPad 2.0 firmware — C/C++ on the Pico SDK
   release/     hapticpad-2.0.0.uf2, ready to flash
 configurator/  desktop app: profiles, macros, icons, settings over USB
 hardware/      PCBs (KiCad + gerbers), 3D printable and machinable parts, BOM
-sd-card/       a starter card: config.txt, example profiles, icons
+sd-card/       the starter set built into the firmware: config.txt, profiles, icons
 assets/        190+ PNG icons to import with the configurator
 docs/          everything below
 ```
@@ -64,8 +65,10 @@ docs/          everything below
 last time you need the BOOTSEL button — afterwards the pad's menu and the
 configurator can both reboot it into the bootloader.
 
-**2. Prepare the card.** Copy the contents of `sd-card/` onto a FAT32 microSD
-and insert it. See [docs/sd-card.md](docs/sd-card.md).
+**2. That's all for storage.** The pad keeps its files in its own flash and
+starts with the starter profiles; no SD card is needed. It needs the **16 MB**
+RP2040-Plus. Coming from the SD-card firmware with your card fitted, the first
+boot copies the card into flash. See [docs/storage.md](docs/storage.md).
 
 **3. Run the configurator.**
 
@@ -83,7 +86,7 @@ Building the firmware yourself is in [firmware/README.md](firmware/README.md).
 | Document | What it covers |
 | --- | --- |
 | [docs/hardware.md](docs/hardware.md) | BOM, PCB assembly, motor stack, wiring |
-| [docs/sd-card.md](docs/sd-card.md) | card layout, what the firmware writes |
+| [docs/storage.md](docs/storage.md) | where the files live, backups, the optional SD card |
 | [docs/profile-format.md](docs/profile-format.md) | profile keys, wheel modes, action vocabulary |
 | [docs/configuration.md](docs/configuration.md) | device settings, and how profiles override them |
 | [docs/serial-protocol.md](docs/serial-protocol.md) | the USB command set |

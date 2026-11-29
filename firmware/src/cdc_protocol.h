@@ -34,6 +34,7 @@
  *   SHOW <dir> [<%> [<s>]]  full-screen animation and tune from a folder; SHOW OFF
  *   IMPORT | EXPORT         copy every file card -> flash | flash -> card
  *   FACTORY YES             erase flash back to the starter set
+ *   RELOAD                  read settings and profiles again, as at boot
  *   LOG <off|error|warn|info|debug>
  *   BOOTSEL                 reboot into the USB firmware bootloader
  *   REBOOT                  restart the firmware

@@ -36,7 +36,7 @@ OK
 | `STATUS` | live telemetry: wheel, queues, screen |
 | `GET <key>` | read one setting |
 | `SET <key> <value>` | change one setting, applied immediately |
-| `SAVE` | flush settings to the card now |
+| `SAVE` | write settings to flash now |
 | `PROFILES` | list profile files |
 | `PROFILE <file>` | make that profile active |
 | `RESCAN` | re-mount the files and reload the active profile |
@@ -48,12 +48,13 @@ OK
 | `IMPORT` | copy every file from the SD card into flash, then reload settings and profiles |
 | `EXPORT` | copy every file from flash onto the SD card |
 | `FACTORY YES` | erase flash back to the built-in starter set, then reload |
+| `RELOAD` | read settings and profiles from flash again, as at boot |
 | `TEST <action>` | perform one action now, e.g. `TEST CTRL+C` |
 | `TUNE [<key> <value>]` | list or change the live haptic constants; not saved |
 | `SCOPE <hz>` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz, then read it back |
 | `TONE <hz> [<volts> [<ms>]]` / `TONE OFF` | experimental: play a tone through the motor |
 | `TONE CHIME <name> [<volume>]` | experimental: preview a startup chime (`boot`, `boot1`–`boot10`), volume 1–100 |
-| `SHOW <dir> [<volume> [<seconds>]]` / `SHOW OFF` | full-screen animation and tune from a folder on the card |
+| `SHOW <dir> [<volume> [<seconds>]]` / `SHOW OFF` | full-screen animation and tune from a folder on the pad |
 | `LOG <off\|error\|warn\|info\|debug>` | verbosity of the `#` stream |
 | `BOOTSEL` | reboot into the USB firmware bootloader |
 | `REBOOT` | restart the firmware |
@@ -152,7 +153,7 @@ without copying anything, to check what is on it.
 ### Animations
 
 `SHOW <dir> [<volume> [<seconds>]]` loops a full-screen animation from a
-folder on the card, with a tune through the motor, for `seconds` (default
+folder on the pad, with a tune through the motor, for `seconds` (default
 30, up to 600) or until any key is pressed or the wheel is turned. That key
 press does nothing else. `volume` is 0–100 like `sound_volume` (default
 50; 0 plays it silently), and `SHOW OFF` stops it early.

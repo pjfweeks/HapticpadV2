@@ -16,9 +16,9 @@ The full BOM with links is in [`hardware/bom/`](../hardware/bom/).
 | 1 | Magnetic encoder board |
 | 1 | 2804 100 kV brushless gimbal motor |
 | 6 | Kailh low-profile switches |
-| 1 | RP2040-Plus board (Waveshare) |
+| 1 | RP2040-Plus board (Waveshare), **16 MB version** — the 4 MB one is not supported |
 | 1 | TMC6300 motor driver board (SparkFun) |
-| 1 | microSD module |
+| 1 | microSD module — optional, for copying files to and from a computer |
 | 4 | 6×1 mm magnets |
 | 2 | Tactile buttons — **EVQ-Q2B03W** |
 
@@ -90,7 +90,8 @@ need nothing else. The KiCad sources are next to the gerbers.
 
 The main components are labelled, and so are the power and ground pins of the
 motor driver and the SD reader — check the orientation of both. The SD reader
-sits flat against the PCB. The motor driver goes on its pin headers with the
+is optional (the pad keeps its files in its own flash) and sits flat against
+the PCB. The motor driver goes on its pin headers with the
 *bottom* of the board face up (the side with the pin labels showing). The Pico
 solders directly to the board with its USB port facing outwards.
 

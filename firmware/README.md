@@ -39,7 +39,8 @@ USB (TinyUSB): HID + CDC                 SimpleFOC control loop
   ↳ the ONLY writer of HID reports       reads the PIO encoder count
 display (PIO SPI + DMA)                  computes the detent torque
 LED ring (PIO + DMA)                     publishes angle/velocity
-SD card (hardware SPI0 + FatFs)          pushes detent ticks
+files: littlefs in flash                 pushes detent ticks
+optional SD card (SPI0 + FatFs)          runs from RAM, not flash
 buttons, menu, macro engine
 ```
 
@@ -147,13 +148,17 @@ breakpoint debugging through OpenOCD.
 | `pio/*.pio` | display SPI, WS2812, quadrature decoder |
 | `compat/Arduino.h` | the small shim that lets SimpleFOC build unmodified |
 
-## SD card layout
+## File layout
+
+The files live in a littlefs filesystem in flash, from 1 MB to the end of the
+16 MB chip (`src/storage.c`); see [../docs/storage.md](../docs/storage.md).
 
 ```
 /config.txt              device settings (written by the firmware)
 /profiles/*.txt          one file per profile
 /profiles/icons/*.bin    24x24 monochrome icons, 72 bytes each
 /icons/*.bin             also searched, for compatibility
+/kitty/                  Kitty mode's animation and tune
 ```
 
 ### Profile format

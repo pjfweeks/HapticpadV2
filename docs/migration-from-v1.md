@@ -1,7 +1,14 @@
 # Upgrading a v1 pad
 
-Nothing to unsolder and nothing to rewire: v2 runs on the v1 hardware as built.
-What changes is the firmware, the card layout and the way you configure it.
+Nothing to rewire: v2 runs on the v1 hardware, with one condition. The
+RP2040-Plus must be the **16 MB** version, because v2 keeps its files in the
+board's own flash. The v1 parts list did not say which size to buy: look for
+"128" in the part number on the small 8-pin flash chip next to the RP2040
+(128 Mbit is 16 MB), or flash v2 and read the screen, which says *Needs the
+16 MB board* on the 4 MB version. Going back to v1 is always possible.
+
+What changes is the firmware, where the files live and the way you configure
+it.
 
 ## 1. Back up the card
 
@@ -18,10 +25,14 @@ own menu has a **Firmware update** entry, and so does the configurator.
 To go back to v1, flash the old `MacroPad.UF2` the same way. The firmware is
 the only thing that changes; nothing about the upgrade is one-way.
 
-## 3. Rebuild the card
+## 3. Move your profiles
 
-Copy the contents of [`sd-card/`](../sd-card/) onto a FAT32 card. The layout is
-different:
+v2 keeps its files in the pad's flash, and its first boot copies whatever is on
+the SD card into it. So rebuild the card in the v2 layout before you flash, and
+the pad starts with your profiles. Start from the contents of
+[`sd-card/`](../sd-card/) on a FAT32 card. If you flashed first, the pad copied
+the v1 card as it was: rebuild the card, then send `FACTORY YES` and `IMPORT`
+over the serial port (see [storage.md](storage.md)). The layout is different:
 
 | v1 | v2 |
 | --- | --- |

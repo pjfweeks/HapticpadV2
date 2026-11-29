@@ -240,8 +240,21 @@ static void draw_profile(void) {
     draw_header(p->name, counter);
 
     if (hp_profile_count() == 0) {
-        hp_gfx_text_centered(64, 26, "No profiles on card", 1, HP_INK_ON);
-        hp_gfx_text_centered(64, 40, "Add files: /profiles", 1, HP_INK_ON);
+        uint32_t chip = hp_storage_flash_chip_bytes();
+        if (!hp_storage_ready() && chip && chip < 16u * 1024u * 1024u) {
+            /* A 4 MB RP2040-Plus: storage.c refuses to write past its end. */
+            char line[24];
+            snprintf(line, sizeof line, "This board has %lu MB", (unsigned long)(chip >> 20));
+            hp_gfx_text_centered(64, 22, "Needs the 16 MB board", 1, HP_INK_ON);
+            hp_gfx_text_centered(64, 36, line, 1, HP_INK_ON);
+        } else if (!hp_storage_ready()) {
+            hp_gfx_text_centered(64, 22, "Storage unavailable", 1, HP_INK_ON);
+            hp_gfx_text_centered(64, 36, "See INFO over USB", 1, HP_INK_ON);
+        } else {
+            hp_gfx_text_centered(64, 22, "No profiles", 1, HP_INK_ON);
+            hp_gfx_text_centered(64, 36, "Add one in the", 1, HP_INK_ON);
+            hp_gfx_text_centered(64, 46, "configurator", 1, HP_INK_ON);
+        }
         return;
     }
 

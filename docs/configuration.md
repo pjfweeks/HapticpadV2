@@ -1,11 +1,12 @@
 # Device settings
 
-Device-wide settings live in `/config.txt` on the card. They are reachable
-three ways — the on-device menu, the configurator over USB, and editing the
-file — and all three go through the same code, so they cannot drift apart.
+Device-wide settings live in `/config.txt` in the pad's own flash (see
+[storage.md](storage.md)). They are reachable three ways — the on-device menu,
+the configurator over USB, and editing the file — and all three go through the
+same code, so they cannot drift apart.
 
-The firmware writes the file itself; if the card has no `config.txt`, it
-creates one with the defaults on first boot.
+The firmware writes the file itself; if there is no `config.txt`, it creates
+one with the defaults.
 
 ```ini
 # HapticPad configuration
@@ -34,7 +35,7 @@ boot_chime=6
 
 # --- system ---
 log_level=info
-last_profile=/profiles/excel.txt
+last_profile=excel.txt
 ```
 
 | Key | Default | Meaning |
@@ -64,8 +65,8 @@ wheel or the navigation keys move and change values; key 1 selects or enters
 edit mode. A value the active profile has taken over is shown in brackets.
 
 **From the configurator.** The **Pad settings** button at the top right.
-Every change takes effect immediately, so you can feel it, and is written to
-the card a moment after you stop changing things.
+Every change takes effect immediately, so you can feel it, and is saved on
+the pad a moment after you stop changing things.
 
 **From a terminal.**
 
@@ -81,7 +82,8 @@ SAVE
 
 `SET` applies at once and `SAVE` writes the file. Without `SAVE` the change is
 lost at the next power cycle — the firmware also flushes settings a moment
-after you stop turning a value in the menu, so the card is not hammered.
+after you stop turning a value in the menu, so the flash is not written on
+every click.
 
 ## On-device controls
 

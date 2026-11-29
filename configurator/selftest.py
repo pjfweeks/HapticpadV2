@@ -174,6 +174,37 @@ def test_kitty():
     check("kitty build is repeatable", kitty.build(*kitty.load_assets())["anim.bin"] == files["anim.bin"])
 
 
+def test_backup_zip():
+    import io, zipfile
+    from hp import backup
+
+    def make(entries):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            for name, data in entries:
+                zf.writestr(name, data)
+        return buf.getvalue()
+
+    good = make([("config.txt", b"x=1\n"), ("profiles/a.txt", b"name=A\n"),
+                 ("profiles/icons/a.bin", b"\0" * 72), ("__MACOSX/._a.txt", b"junk")])
+    files = backup.read_zip(good)
+    check("backup paths map onto the pad",
+          sorted(files) == ["/config.txt", "/profiles/a.txt", "/profiles/icons/a.bin"])
+    for label, entries in (("a path escaping the pad", [("config.txt", b""), ("../x.txt", b"")]),
+                           ("a file too big for the pad", [("config.txt", b""), ("big.bin", b"\0" * 5000)]),
+                           ("a zip with no config.txt", [("profiles/a.txt", b"")])):
+        try:
+            backup.read_zip(make(entries))
+            check("backup refuses " + label, False)
+        except backup.BackupError:
+            check("backup refuses " + label, True)
+    try:
+        backup.read_zip(b"not a zip")
+        check("backup refuses a non-zip", False)
+    except backup.BackupError:
+        check("backup refuses a non-zip", True)
+
+
 def test_webserver():
     """Starts the real server and exercises the endpoints that need no pad.
 
@@ -293,6 +324,7 @@ def main():
     test_chime_command()
     test_active_file()
     test_kitty()
+    test_backup_zip()
     test_webserver()
 
     print()
