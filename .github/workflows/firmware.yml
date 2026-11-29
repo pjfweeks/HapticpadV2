@@ -23,6 +23,11 @@ jobs:
         run: |
           git clone --branch 2.1.1 --depth 1 https://github.com/raspberrypi/pico-sdk.git "$HOME/pico-sdk"
           git -C "$HOME/pico-sdk" submodule update --init --depth 1
+          # SDK 2.1.1's pioasm leans on <cstdint> arriving through other
+          # headers, which newer GCCs no longer do; include it outright.
+          for f in pio_types.h output_format.h; do
+            sed -i '1i #include <cstdint>' "$HOME/pico-sdk/tools/pioasm/$f"
+          done
           echo "PICO_SDK_PATH=$HOME/pico-sdk" >> "$GITHUB_ENV"
 
       - name: Build
