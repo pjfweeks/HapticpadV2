@@ -105,7 +105,16 @@ test("Kitty mode builds the same files, byte for byte", () => {
   const frames = decodeGif(gifBytes);
   assert.deepEqual(frames.map((f) => [f.image.data.length, f.delay]), want.frames.map((f) => [fromBase64(f.rgba).length, f.delay]));
   frames.forEach((f, i) => assert.equal(toBase64(f.image.data), want.frames[i].rgba, `frame ${i}`));
-  assert.deepEqual(parseRtttl(rtttl).notes, want.notes);
+  // Frequencies to within a billionth: JavaScript engines and Python may
+  // differ in the last digit of 2 ** x.  The pad gets whole hertz, and the
+  // files below, which carry them, must match byte for byte.
+  const notes = parseRtttl(rtttl).notes;
+  assert.equal(notes.length, want.notes.length);
+  notes.forEach(([hz, ms], i) => {
+    const [wantHz, wantMs] = want.notes[i];
+    assert.ok(hz === wantHz || Math.abs(hz - wantHz) <= 1e-9 * wantHz, `note ${i}: ${hz} vs ${wantHz}`);
+    assert.ok(Math.abs(ms - wantMs) <= 1e-9 * wantMs, `note ${i} length`);
+  });
   const files = kitty.build(gifBytes, rtttl);
   assert.deepEqual(Object.keys(files).sort(), Object.keys(want.files).sort());
   for (const [name, data] of Object.entries(files)) assert.equal(toBase64(data), want.files[name], name);
