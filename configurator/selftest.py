@@ -156,6 +156,24 @@ def test_active_file():
     check("no active profile reported as None", active_file(Fake([(0, "a.txt", False)])) is None)
 
 
+def test_kitty():
+    import struct
+    from hp import gif, kitty
+    if not os.path.exists(kitty.GIF_PATH):
+        check("kitty assets present (skipped: no cat.gif)", True)
+        return
+    frames = gif.decode(open(kitty.GIF_PATH, "rb").read())
+    check("cat.gif decodes", len(frames) >= 1 and all(d > 0 for _, d in frames))
+    files = kitty.build(*kitty.load_assets())
+    n = files["anim.bin"][5]
+    check("kitty frames are full screens", n == min(len(frames), kitty.MAX_FRAMES)
+          and all(len(files["f%d.bin" % i]) == 1024 for i in range(n)))
+    count = struct.unpack("<H", files["tune.bin"][4:6])[0]
+    check("kitty tune fits the firmware", files["tune.bin"][:4] == b"HPTU"
+          and 0 < count <= kitty.MAX_NOTES and len(files["tune.bin"]) == 8 + 4 * count)
+    check("kitty build is repeatable", kitty.build(*kitty.load_assets())["anim.bin"] == files["anim.bin"])
+
+
 def test_webserver():
     """Starts the real server and exercises the endpoints that need no pad.
 
@@ -274,6 +292,7 @@ def main():
     test_preview()
     test_chime_command()
     test_active_file()
+    test_kitty()
     test_webserver()
 
     print()

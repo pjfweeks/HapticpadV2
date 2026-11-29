@@ -25,7 +25,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import images, preview, profiles as profile_model
+from . import images, kitty, preview, profiles as profile_model
 from .protocol import PadClient, ProtocolError
 from .transport import TransportError, list_serial_ports
 
@@ -496,6 +496,12 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, TypeError, ValueError) as exc:
                 raise ProtocolError("bad chime request: %s" % exc)
             return {"ok": True}
+
+        if path == "/api/kitty":
+            try:
+                return kitty.start(client, payload.get("volume", 70))
+            except (kitty.KittyError, ValueError) as exc:
+                raise ProtocolError(str(exc))
 
         if path == "/api/raw":
             reply = client.command(payload["command"], timeout=10.0)

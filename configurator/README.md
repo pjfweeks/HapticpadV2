@@ -115,7 +115,13 @@ chime, off by default, and which of the ten plays, with a Play button
 to hear it), and the default lighting. **Advanced** holds
 the device log level, live diagnostics (FOC loop rate, wheel position, HID
 queue depth, dropped reports, the device log and a box for typing protocol
-commands), restart, and firmware update mode.
+commands), restart, Kitty mode and firmware update mode.
+
+**Kitty mode** shows `cat.gif` (128×64) on the pad and plays `cat.rtttl`
+through the motor for 30 seconds, or until you press a key or turn the
+wheel. Both files go in this folder. The first press copies them to the
+card's `/kitty` folder, which takes about a second; after that it starts
+straight away unless the files change.
 
 ## Testing it without a pad
 

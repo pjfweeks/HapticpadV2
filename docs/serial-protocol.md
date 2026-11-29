@@ -50,6 +50,7 @@ OK
 | `SCOPE <hz>` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz, then read it back |
 | `TONE <hz> [<volts> [<ms>]]` / `TONE OFF` | experimental: play a tone through the motor |
 | `TONE CHIME <name> [<volume>]` | experimental: preview a startup chime (`boot`, `boot1`–`boot10`), volume 1–100 |
+| `SHOW <dir> [<volume> [<seconds>]]` / `SHOW OFF` | full-screen animation and tune from a folder on the card |
 | `LOG <off\|error\|warn\|info\|debug>` | verbosity of the `#` stream |
 | `BOOTSEL` | reboot into the USB firmware bootloader |
 | `REBOOT` | restart the firmware |
@@ -121,6 +122,21 @@ it can never drive more current than a hard detent does; while a detent is
 pushing back, the tone is quietened to keep the sum in that clean range. The duration limit
 means a tone can't be left playing by mistake; long loud tones still warm
 the motor. Nothing plays while the motor is parked.
+
+### Animations
+
+`SHOW <dir> [<volume> [<seconds>]]` loops a full-screen animation from a
+folder on the card, with a tune through the motor, for `seconds` (default
+30, up to 600) or until any key is pressed or the wheel is turned. That key
+press does nothing else. `volume` is 0–100 like `sound_volume` (default
+50; 0 plays it silently), and `SHOW OFF` stops it early.
+
+The folder holds `anim.bin` (a header with the frame count and a delay per
+frame), `f0.bin`, `f1.bin`, … (one 128×64 frame each, 1024 bytes, the same
+bit order as the icons) and optionally `tune.bin` (a frequency and length
+per note). The layout is in `firmware/src/show.h`; up to 16 frames and 1000
+notes. The configurator's Kitty mode builds one from `cat.gif` and
+`cat.rtttl` (see `configurator/hp/kitty.py`).
 
 `LOG debug` raises the verbosity, `LOG off` silences the stream.
 

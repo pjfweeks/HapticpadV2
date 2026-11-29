@@ -17,6 +17,7 @@
 #include "macro.h"
 #include "profile.h"
 #include "settings.h"
+#include "show.h"
 #include "sound.h"
 #include "storage.h"
 #include "system.h"
@@ -487,6 +488,25 @@ static void handle_command(char *line) {
             return;
         }
         reply_ok("%.1f Hz %.2f V %lu ms", (double)hz, (double)volts, ms);
+    }
+    else if (!strcasecmp(verb, "SHOW")) {
+        /* SHOW <dir> [<volume 0..100> [<seconds>]]  animation + tune, see show.h
+         * SHOW OFF                                  stop early */
+        if (!arg1) { reply_err("usage: SHOW <dir> [<volume> [<seconds>]] or SHOW OFF"); return; }
+        if (!strcasecmp(arg1, "OFF")) { hp_show_stop(); reply_ok_plain(); return; }
+        long volume = 50, seconds = 30;
+        if (rest) {
+            char *end = NULL;
+            volume = strtol(rest, &end, 10);
+            if (end && *end) seconds = strtol(end, NULL, 10);
+        }
+        if (volume < 0 || volume > 100) { reply_err("volume 0..100"); return; }
+        const char *why = "";
+        if (!hp_show_start(arg1, (float)volume, (uint32_t)(seconds > 0 ? seconds : 0), &why)) {
+            reply_err("%s", why);
+            return;
+        }
+        reply_ok("%d frames, %d notes, %ld s", hp_show_frame_count(), hp_show_note_count(), seconds);
     }
     else if (!strcasecmp(verb, "LOG")) {
         if (!arg1) { reply_err("usage: LOG <off|error|warn|info|debug>"); return; }

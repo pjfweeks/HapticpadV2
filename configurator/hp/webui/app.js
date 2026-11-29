@@ -1504,6 +1504,7 @@ function renderDrawer() {
         '<button class="btn" data-act="open-diag">Live diagnostics and log</button>' +
         '<button class="btn" data-act="show-tips"' + (state.tipsDismissed ? "" : " disabled") + ">Show the tips again</button>" +
         '<button class="btn" data-act="reboot">Restart the pad</button>' +
+        '<button class="btn kitty" data-act="kitty">Kitty mode</button>' +
         '<button class="btn danger" data-act="bootsel">Firmware update mode</button>' +
         '<p class="hint" style="margin:4px 0 0">' + esc(state.greeting) + " · <code>" + esc(state.device) + "</code></p></div>"
       : "") + "</div>";
@@ -1674,6 +1675,13 @@ const ACTIONS = {
     await flushSave();
     if (await guarded(() => api("/api/reboot", {}))) onDisconnected();
     say("Restarting the pad…");
+  },
+  "kitty": async () => {
+    // Plays even with sounds off: it is the point of pressing it.
+    const volume = parseInt(state.settings.sound_volume, 10) || 70;
+    say("Sending the kitty to the pad…");
+    const data = await guarded(() => api("/api/kitty", {volume}));
+    if (data) say("Kitty mode for 30 s. Press any key on the pad or turn the wheel to stop.");
   },
   "bootsel": async () => {
     if (!confirm("Put the pad into firmware update mode?\n\nIt disconnects and appears as a drive called RPI-RP2. Copy the new firmware file onto it.")) return;

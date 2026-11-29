@@ -31,6 +31,7 @@
  *   SCOPE <hz> | SCOPE DUMP arm a 512-sample FOC capture; dump it as base64
  *   TONE <hz> [<v> [<ms>]]  experimental: sine on the motor q axis; TONE OFF
  *   TONE CHIME <name> [<%>] preview a startup chime: boot, boot1..boot10
+ *   SHOW <dir> [<%> [<s>]]  full-screen animation and tune from a card folder; SHOW OFF
  *   LOG <off|error|warn|info|debug>
  *   BOOTSEL                 reboot into the USB firmware bootloader
  *   REBOOT                  restart the firmware

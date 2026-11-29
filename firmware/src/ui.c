@@ -6,6 +6,7 @@
 
 #include "board.h"
 #include "gfx.h"
+#include "show.h"
 #include "ini.h"
 #include "hid.h"
 #include "ipc.h"
@@ -29,6 +30,9 @@
 
 static hp_screen_t s_screen = HP_SCREEN_BOOT;
 static hp_screen_t s_screen_before_saver = HP_SCREEN_PROFILE;
+static hp_screen_t s_screen_before_show  = HP_SCREEN_PROFILE;
+/* A key that ended a show: its release (and any repeat) is not a press. */
+static bool        s_swallow[HP_BTN_COUNT];
 static bool        s_dirty = true;
 static uint32_t    s_last_activity_ms;
 static uint32_t    s_last_draw_ms;
@@ -155,6 +159,16 @@ static void go(hp_screen_t screen) {
 }
 
 void hp_ui_show_profile(void) { go(HP_SCREEN_PROFILE); }
+
+void hp_ui_show_begin(void) {
+    hp_ui_notify_activity();          /* wakes the panel and the motor */
+    if (s_screen != HP_SCREEN_SHOW) s_screen_before_show = s_screen;
+    go(HP_SCREEN_SHOW);
+}
+
+void hp_ui_show_end(void) {
+    if (s_screen == HP_SCREEN_SHOW) go(s_screen_before_show);
+}
 
 void hp_ui_invalidate(void) { s_dirty = true; }
 hp_screen_t hp_ui_screen(void) { return s_screen; }
@@ -382,6 +396,10 @@ static void render(void) {
         case HP_SCREEN_MENU:         draw_menu(); break;
         case HP_SCREEN_CALIBRATE:    draw_calibrate(); break;
         case HP_SCREEN_SCREENSAVER:  return;      /* panel is powered down */
+        case HP_SCREEN_SHOW:
+            hp_gfx_xbm(0, 0, HP_DISP_W, HP_DISP_H, hp_show_frame(), HP_INK_ON);
+            hp_disp_flush(hp_gfx_fb());
+            return;                               /* no toasts over it */
     }
 
     if (s_toast_until && to_ms_since_boot(get_absolute_time()) < s_toast_until) {
@@ -486,6 +504,19 @@ void hp_ui_button(int index, hp_btn_event_t event) {
 
     if (index < 0 || index >= HP_BTN_COUNT) return;
 
+    /* Any key ends a show, and does nothing else. */
+    if (s_screen == HP_SCREEN_SHOW) {
+        if (event == HP_BTN_DOWN) {
+            s_swallow[index] = true;
+            hp_show_stop();
+        }
+        return;
+    }
+    if (s_swallow[index]) {
+        if (event == HP_BTN_UP) s_swallow[index] = false;
+        return;
+    }
+
     /* Any key leaves the calibration screen. */
     if (s_screen == HP_SCREEN_CALIBRATE && event == HP_BTN_DOWN) {
         go(HP_SCREEN_MENU);
@@ -581,6 +612,10 @@ bool hp_ui_wheel(int8_t dir) {
         case HP_SCREEN_CALIBRATE:
             return true;         /* swallowed: turning it is the test */
 
+        case HP_SCREEN_SHOW:
+            hp_show_stop();
+            return true;         /* ends the show and scrolls nothing */
+
         default:
             return false;        /* falls through to HID */
     }
@@ -604,7 +639,7 @@ void hp_ui_task(void) {
     }
 
     uint16_t saver = hp_settings()->screensaver_sec;
-    if (saver && s_screen != HP_SCREEN_SCREENSAVER &&
+    if (saver && s_screen != HP_SCREEN_SCREENSAVER && s_screen != HP_SCREEN_SHOW &&
         (now - s_last_activity_ms) / 1000u >= saver) {
         enter_screensaver();
     }

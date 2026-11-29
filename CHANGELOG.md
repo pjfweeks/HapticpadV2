@@ -28,6 +28,11 @@
 - **Tunes through the motor.** `configurator/hp/song.py` plays RTTTL
   ringtones on the pad, one `TONE` per note:
   `python3 -m hp.song "name:d=8,o=5,b=150:c,e,g,2c6"`.
+- **Kitty mode.** A button under the configurator's Advanced settings
+  shows `cat.gif` on the pad's screen and plays `cat.rtttl` through the
+  motor for 30 s, or until a key is pressed or the wheel turned. Built on a
+  new `SHOW` serial command that loops an animation and tune from a folder
+  on the card, and a plain-Python GIF decoder (`hp/gif.py`).
 - **Printed case top for standard keycaps.** `Macro Pad - Printed Version -
   18.2mm Keys.STL` widens the six key holes from 18 × 17.1 mm (shaped for the
   included custom keycap) to 18.2 × 18.2 mm with 1 mm corners, so standard

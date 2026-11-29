@@ -15,6 +15,7 @@
   --border: #dcdbd6;
   --accent: #2563eb;
   --danger: #c2410c;
+  --kitty: #f2559e;
   --ok: #16a34a;
   --warn: #d97706;
   --oled-on: #f2f5f7;            /* set from the screen colour choice */
@@ -31,6 +32,7 @@
     --border: #33383d;
     --accent: #3b82f6;
     --danger: #f2865e;
+  --kitty: #ff8ac8;
   }
 }
 
@@ -64,6 +66,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .btn.quiet { border-color: transparent; background: transparent; }
 .btn.quiet:hover { background: var(--s2); }
 .btn.danger { color: var(--danger); }
+.btn.kitty { color: var(--kitty); font-weight: 600; }
 .btn.icon { width: 40px; padding: 0; }
 .btn.small { height: 32px; }
 .btn:disabled { opacity: .35; cursor: default; }

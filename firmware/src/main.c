@@ -24,6 +24,7 @@
 #include "macro.h"
 #include "profile.h"
 #include "settings.h"
+#include "show.h"
 #include "sound.h"
 #include "ssd1309.h"
 #include "storage.h"
@@ -150,6 +151,7 @@ int main(void) {
         hp_ui_task();        /* redraw when something changed               */
         hp_settings_task();  /* deferred write-back to the card             */
         hp_sound_task();     /* motor chimes, one note request at a time    */
+        hp_show_task();      /* SHOW: animation frames and tune notes       */
         watchdog_task();
 
         if (!splash_done && absolute_time_diff_us(get_absolute_time(), splash_until) <= 0) {

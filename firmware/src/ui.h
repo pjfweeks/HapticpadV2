@@ -23,6 +23,7 @@ typedef enum {
     HP_SCREEN_MENU,
     HP_SCREEN_CALIBRATE,
     HP_SCREEN_SCREENSAVER,
+    HP_SCREEN_SHOW,            /* full-screen animation, see show.h */
 } hp_screen_t;
 
 void hp_ui_init(void);
@@ -32,6 +33,11 @@ void hp_ui_task(void);
  * when it did not. */
 void hp_ui_button(int index, hp_btn_event_t event);
 bool hp_ui_wheel(int8_t dir);
+
+/* Used by show.c: begin wakes the pad and takes over the screen; end goes
+ * back to whatever was showing before. */
+void hp_ui_show_begin(void);
+void hp_ui_show_end(void);
 
 /* Leaves the splash screen and shows the active profile. */
 void hp_ui_show_profile(void);
