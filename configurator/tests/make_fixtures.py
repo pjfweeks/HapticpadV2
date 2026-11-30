@@ -25,7 +25,7 @@ sys.path.insert(0, CONFIGURATOR)
 
 from hp import backup, font3x5, font5x7, images, kitty, preview, song  # noqa: E402
 from hp import profiles as model  # noqa: E402
-from hp.webserver import profile_to_json  # noqa: E402
+from hp.webserver import order_file_text, profile_to_json  # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
 STARTER = os.path.join(REPO, "sd-card", "profiles")
@@ -36,6 +36,10 @@ EXPECTED = os.path.join(FIXTURES, "expected.json")
 # every branch of the conversion is covered: alpha, dark on light and light
 # on dark, and resampling down from 48 px.
 PNG_ICONS = ["ad.png", "bullet-list.png", "copy.png", "flag.png", "lock-open.png"]
+
+
+# Includes names the order file must leave out: a path and an empty one.
+ORDER_INPUT = ["web-video.txt", "browser.txt", "sub/evil.txt", "", "Älter.txt"]
 
 
 def b64(data):
@@ -116,6 +120,7 @@ def build():
 
     out["font_sha256"] = sha256(font5x7.FONT)
     out["small_font_sha256"] = sha256(font3x5.FONT)
+    out["order_file"] = {"files": ORDER_INPUT, "text": order_file_text(ORDER_INPUT).decode("utf-8")}
 
     gif_bytes, rtttl = kitty.load_assets()
     _, notes = song.parse_rtttl(rtttl)

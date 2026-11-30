@@ -4,6 +4,24 @@
 
 ### Added
 
+- **Profiles can be put in any order.** Drag them in the configurator's
+  profile list. The order is kept on the pad in `/profiles/order.cfg`, which PREV and NEXT
+  follow; profiles it doesn't list come after, alphabetically.
+
+- **Shortcuts can be typed.** Clicking a key's step, or one of the wheel's
+  own shortcuts, opens a box to type it in, with the pad's key names
+  suggested as you type and the result checked against the pad's own rules
+  before it is saved. Recording from the keyboard moves to a ● button
+  beside it. Typing reaches combinations the system keeps for itself, like
+  Alt+Tab, which a browser never sees.
+
+- **25 more presets, in tabs.** Gmail, Video editing, Lightroom culling,
+  Blender, Terminal & tmux and Vim for any computer; Zoom, Teams, Google
+  Meet, Slack, Discord, VS Code, Formatting and Screenshots for Mac and for
+  Windows/Linux; window management for Windows, Mac and GNOME. New profile
+  sorts the 37 into Media, Office, Calls & chat, Creative, Developer and
+  System, and filters them by Mac, Windows and Linux.
+
 - **Preset profiles in the configurator.** New profile (in the `⋯` menu by
   the profile's name) starts from a blank profile, a copy, or one of twelve
   presets, each shown as the pad will draw it: Media, Web video, Presenter,

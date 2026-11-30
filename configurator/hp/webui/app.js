@@ -28,6 +28,8 @@ const esc = (text) => String(text == null ? "" : text).replace(/[&<>"']/g,
   (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const IS_WIN = /Win/.test(navigator.platform || navigator.userAgent);
+const IS_LINUX = !IS_MAC && !IS_WIN && /Linux|X11|CrOS/.test(navigator.platform || navigator.userAgent);
 
 const MAX_PROFILES = 32;        // HP_MAX_PROFILES in firmware/src/board.h
 const NAME_MAX = 19;            // HP_NAME_LEN - 1
@@ -57,7 +59,7 @@ const PRETTY = {
 // Actions you cannot press on a keyboard, offered as a list instead.
 const SPECIALS = ["VOL_UP", "VOL_DOWN", "MUTE", "PLAY", "NEXT", "PREV",
                   "BRIGHT_UP", "BRIGHT_DOWN", "MOUSE_LEFT", "MOUSE_RIGHT",
-                  "MOUSE_MIDDLE", "SCROLL_UP", "SCROLL_DOWN", "TEXT:", "BY_NAME"];
+                  "MOUSE_MIDDLE", "SCROLL_UP", "SCROLL_DOWN", "TEXT:"];
 
 const WHEEL_FUNC_TEXT = {
   scroll: ["Scroll", "Up and down"],
@@ -145,7 +147,8 @@ const state = {
   profile: null,             // the profile being edited
   sel: null,                 // {kind: "key", i} | {kind: "wheel"} | {kind: "ring"}
   rec: null,                 // "k<step>" | "cw" | "ccw" while recording a shortcut
-  rawEdit: null,             // step index being typed by name
+  typing: null,              // shortcut being typed: "k<step>", "cw" or "ccw"
+  suggest: {items: [], active: -1},
   specialOpen: false,
   iconQuery: "",
   iconPage: 0,
@@ -164,7 +167,9 @@ const state = {
   drawerTab: "screen",
   presets: null,             // presets.json, once fetched
   presetIcons: {},           // its own icons: file name -> path on the 24x24 grid
-  newDlg: {open: false, source: "preset", filters: {any: true, mac: IS_MAC, win: !IS_MAC}, query: "", pick: null},
+  presetCategories: [],      // [id, name] pairs from presets.json
+  newDlg: {open: false, source: "preset", category: "all", query: "", pick: null,
+           filters: {any: true, mac: IS_MAC, win: IS_WIN, linux: IS_LINUX || (!IS_MAC && !IS_WIN)}},
   update: null,              // {version, uf2, notes}: newer firmware than the pad's
   diag: false,
   loading: false,
@@ -242,6 +247,134 @@ function capLabels(action) {
 
 function describe(action) {
   return capLabels(action).join(" + ") || "nothing yet";
+}
+
+/* --- typing a shortcut ------------------------------------------------ */
+
+/* The names the pad understands (firmware/src/keycodes.c), with what each
+ * does, in the order suggestions offer them: the usual name before its
+ * aliases. */
+const NAMES_MOD = [["CTRL", "Control"], ["SHIFT", "Shift"], ["ALT", IS_MAC ? "Option" : "Alt"],
+  ["GUI", IS_MAC ? "Command" : "Windows key"], ["CMD", "Command (same as GUI)"], ["WIN", "Windows key (same as GUI)"],
+  ["OPT", "Option (same as ALT)"], ["CONTROL", "Control"], ["RCTRL", "Right Control"], ["RSHIFT", "Right Shift"],
+  ["RALT", "Right Alt"], ["ALTGR", "AltGr (same as RALT)"], ["RGUI", "Right Windows key / Command"]];
+const NAMES_KEY = [["ENTER", "Enter"], ["ESC", "Escape"], ["TAB", "Tab"], ["SPACE", "Space bar"], ["BACKSPACE", "Backspace"],
+  ["DELETE", "Delete"], ["UP", "Up arrow"], ["DOWN", "Down arrow"], ["LEFT", "Left arrow"], ["RIGHT", "Right arrow"],
+  ["HOME", "Home"], ["END", "End"], ["PGUP", "Page Up"], ["PGDN", "Page Down"], ["INSERT", "Insert"],
+  ["PRTSC", "Print Screen"], ["CAPS", "Caps Lock"], ["MENU", "Menu key"], ["NUMLOCK", "Num Lock"],
+  ["SCROLLLOCK", "Scroll Lock"], ["PAUSE", "Pause key"]]
+  .concat(Array.from({length: 24}, (_, i) => ["F" + (i + 1), "Function key " + (i + 1)]))
+  .concat([["RETURN", "Enter"], ["ESCAPE", "Escape"], ["SPC", "Space bar"], ["BKSP", "Backspace"], ["DEL", "Delete"],
+    ["INS", "Insert"], ["PAGEUP", "Page Up"], ["PAGEDOWN", "Page Down"], ["PRINTSCREEN", "Print Screen"], ["APP", "Menu key"]]);
+const NAMES_MEDIA = [["VOL_UP", "Volume up"], ["VOL_DOWN", "Volume down"], ["MUTE", "Mute"], ["PLAY", "Play / pause"],
+  ["NEXT", "Next track"], ["PREV", "Previous track"], ["STOP", "Stop"], ["BRIGHT_UP", "Screen brighter"],
+  ["BRIGHT_DOWN", "Screen dimmer"], ["VOLUP", "Volume up"], ["VOLDOWN", "Volume down"], ["PAUSE_MEDIA", "Play / pause"]];
+const NAMES_MOUSE = [["SCROLL_UP", "Scroll up"], ["SCROLL_DOWN", "Scroll down"], ["SCROLL_LEFT", "Scroll left"],
+  ["SCROLL_RIGHT", "Scroll right"], ["MOUSE_LEFT", "Left click"], ["MOUSE_RIGHT", "Right click"],
+  ["MOUSE_MIDDLE", "Middle click"], ["MOUSE_BACK", "Mouse back button"], ["MOUSE_FWD", "Mouse forward button"]];
+const NAMES_SPECIAL = [["TEXT:", "Type the text that follows"], ["HOLD:", "Hold keys down until a RELEASE step"],
+  ["RELEASE", "Let go of held keys"], ["WAIT", "Only wait"]];
+const SET_MOD = new Set(NAMES_MOD.map((n) => n[0]));
+const SET_KEY = new Set(NAMES_KEY.map((n) => n[0]));
+const SET_MEDIA = new Set(NAMES_MEDIA.map((n) => n[0]));
+const SET_MOUSE = new Set(NAMES_MOUSE.map((n) => n[0]));
+// hp_char_to_key(): letters, digits and US-layout punctuation, plain or shifted.
+const KEY_PUNCT = "-=[]\\;',./`!@#$%^&*()_+{}|:\"<>?~";
+const keyChar = (c) => /^[a-z0-9]$/i.test(c) || KEY_PUNCT.includes(c);
+
+/* Tidies typed text the way the pad reads it: names in capitals, no spaces
+ * around "+".  Text to type is left exactly as written. */
+function normaliseAction(text) {
+  const a = text.trim();
+  if (/^text:/i.test(a)) return "TEXT:" + a.slice(5);
+  return a.replace(/\s*\+\s*/g, "+").toUpperCase();
+}
+
+/* Why the pad would not accept an action, or "" if it would: the same
+ * rules as hp_action_parse() in firmware/src/keycodes.c. */
+function checkAction(text) {
+  const a = text.trim();
+  if (!a) return "";
+  if (a.includes(";")) return "A semicolon can't be used here: it separates the steps in the profile file.";
+  const up = a.toUpperCase();
+  if (up.startsWith("TEXT:")) {
+    const n = [...a.slice(5)].length;
+    return !n ? "Type the text to send after TEXT:" : n > 63 ? "Text can be at most 63 characters." : "";
+  }
+  if (up.startsWith("HOLD:")) return checkCombo(a.slice(5));
+  if (up === "RELEASE" || up.startsWith("RELEASE:") || up === "WAIT" || up === "DELAY") return "";
+  const parts = up.split("+");
+  const last = parts[parts.length - 1];
+  if (SET_MOUSE.has(last) && parts.slice(0, -1).every((p) => SET_MOD.has(p))) return "";
+  if (SET_MEDIA.has(up)) return "";
+  if (SET_MEDIA.has(last)) return "A media key works on its own: it can't be combined with other keys.";
+  return checkCombo(a);
+}
+
+function checkCombo(text) {
+  let rest = text, keys = 0, mods = 0;
+  for (;;) {
+    const at = rest.indexOf("+");
+    const t = at < 0 ? rest : rest.slice(0, at);
+    if (!t && at >= 0) keys++;                         // "CTRL++": the plus key
+    else if (t) {
+      const name = t.toUpperCase();
+      if (SET_MOD.has(name)) mods++;
+      else if (SET_KEY.has(name) || (t.length === 1 && keyChar(t))) keys++;
+      else {
+        const near = NAMES_MOD.concat(NAMES_KEY, NAMES_MEDIA, NAMES_MOUSE).find(([n]) => n.startsWith(name));
+        return "“" + t + "” isn't a key the pad knows." + (near ? " Did you mean " + near[0] + "?" : "");
+      }
+    }
+    if (at < 0) break;
+    rest = rest.slice(at + 1);
+  }
+  if (keys > 3) return "At most three keys at once, besides Ctrl, Shift, Alt and the like.";
+  if (!keys && !mods) return "Nothing to press.";
+  return "";
+}
+
+/* Up to eight names that finish the word being typed, each with the whole
+ * text it leaves in the box. */
+function suggestionsFor(value) {
+  if (/^text:/i.test(value)) return [];
+  let lead = "", body = value;
+  if (/^hold:/i.test(value)) { lead = value.slice(0, 5); body = value.slice(5); }
+  const at = body.lastIndexOf("+");
+  const before = (lead + (at < 0 ? "" : body.slice(0, at + 1))).toUpperCase().replace(/\s*\+\s*/g, "+");
+  const word = (at < 0 ? body : body.slice(at + 1)).trim().toUpperCase();
+  const earlier = (at < 0 ? "" : body.slice(0, at)).toUpperCase().split("+").filter(Boolean);
+  const first = !lead && at < 0;
+  const allMods = earlier.every((t) => SET_MOD.has(t));
+  const pool = (first ? NAMES_SPECIAL : []).concat(NAMES_MOD, NAMES_KEY, first ? NAMES_MEDIA : [], allMods ? NAMES_MOUSE : []);
+  const out = [];
+  if (word.length === 1 && keyChar(word)) out.push([word, "The " + word + " key"]);
+  for (const entry of pool) if (!earlier.includes(entry[0]) && (!word || entry[0].startsWith(word))) out.push(entry);
+  if (word.length >= 3) {
+    for (const entry of pool) if (entry[1].toUpperCase().includes(word) && !out.includes(entry)) out.push(entry);
+  }
+  const seen = new Set();
+  return out.filter(([n]) => !seen.has(n) && seen.add(n)).slice(0, 8).map(([name, what]) => ({
+    name, what,
+    value: before + name + (SET_MOD.has(name) ? "+" : ""),
+  }));
+}
+
+/* A shortcut that can be typed or recorded: the key caps (click to type),
+ * or the typing box, and a button to record it from the keyboard instead.
+ * id is "k<step>" for a key's step, "cw"/"ccw" for the wheel. */
+function shortcutField(id, action, label) {
+  const record = '<button class="btn icon rec-btn" data-act="record" data-id="' + id + '" title="Record: press the shortcut on your keyboard" aria-label="' +
+    esc(label + ": record from the keyboard") + '"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg></button>';
+  if (state.rec === id) return '<div class="shortcut">' + recordInput(id, label + ": press the shortcut now") + "</div>";
+  if (state.typing === id) {
+    return '<div class="shortcut"><input class="field step-field" data-typer="' + id + '" value="' + esc(action) +
+      '" placeholder="Type a shortcut, e.g. ctrl+shift+t" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"' +
+      ' aria-expanded="false" aria-controls="suggest" aria-label="' + esc(label + ": type a shortcut") + '">' + record + "</div>";
+  }
+  return '<div class="shortcut"><button class="capture" data-act="type" data-id="' + id + '" title="Click to type a shortcut" aria-label="' +
+    esc(label + ": " + describe(action) + ". Click to type a new one.") + '">' +
+    (capsHtml(action) || '<span class="hint">Type or record a shortcut</span>') + "</button>" + record + "</div>";
 }
 
 function capsHtml(action) {
@@ -719,7 +852,7 @@ async function openProfile(file, activate) {
   state.profile.filename = file;
   state.activeFile = file;
   state.rec = null;
-  state.rawEdit = null;
+  state.typing = null;
   state.specialOpen = false;
   if (!state.sel) state.sel = {kind: "key", i: 0};
   if (state.sel.kind === "key") state.iconPage = pageOfIcon(state.profile.buttons[state.sel.i].icon);
@@ -790,6 +923,23 @@ async function newProfile(copyOf, baseName) {
   input.select();
 }
 
+/* Writes the profile order to the pad (/profiles/order.cfg) and reads the
+ * list back, so the pad's PREV/NEXT order and this list agree. */
+async function saveOrder(files) {
+  await flushSave();
+  if (!(await guarded(() => api("/api/profiles/order", {files})))) return;
+  await loadProfileList();
+  renderAll();
+}
+
+function moveProfile(file, to) {
+  const files = state.profiles.map((p) => p.file);
+  const from = files.indexOf(file);
+  if (from < 0 || to < 0 || to >= files.length || to === from) return;
+  files.splice(to, 0, files.splice(from, 1)[0]);
+  saveOrder(files);
+}
+
 async function deleteProfile() {
   if (!state.profile) return;
   closeMenus();
@@ -816,7 +966,8 @@ async function deleteProfile() {
 
 /* --- new profile: blank, a copy, or a preset ------------------------- */
 
-const PRESET_GROUPS = [["any", "Any computer"], ["mac", "Mac"], ["win", "Windows & Linux"]];
+const PRESET_OS = [["any", "Any computer"], ["mac", "Mac"], ["win", "Windows"], ["linux", "Linux"]];
+const OS_TAG = {mac: "Mac", win: "Windows", linux: "Linux"};
 
 async function openNewDialog() {
   if (state.profiles.length >= MAX_PROFILES) {
@@ -829,9 +980,10 @@ async function openNewDialog() {
       const data = await (await fetch("presets.json")).json();
       state.presets = data.presets;
       state.presetIcons = data.icons || {};
+      state.presetCategories = data.categories || [];
     } catch (err) { state.presets = []; }
   }
-  Object.assign(state.newDlg, {open: true, source: state.presets.length ? "preset" : "blank", query: "", pick: null});
+  Object.assign(state.newDlg, {open: true, source: state.presets.length ? "preset" : "blank", query: "", pick: null, category: "all"});
   $("new-dialog").classList.remove("hidden");
   renderNewDialog();
 }
@@ -842,10 +994,11 @@ function closeNewDialog() {
 }
 
 function visiblePresets() {
-  const {filters, query} = state.newDlg;
+  const {filters, query, category} = state.newDlg;
   const q = query.trim().toLowerCase();
-  return (state.presets || []).filter((p) => filters[p.group] &&
-    (!q || (p.profile.name + " " + p.summary).toLowerCase().includes(q)));
+  // A search looks in every category; otherwise the tab picks one.
+  return (state.presets || []).filter((p) => p.os.some((o) => filters[o]) &&
+    (q ? (p.profile.name + " " + p.summary).toLowerCase().includes(q) : category === "all" || p.category === category));
 }
 
 function renderNewDialog() {
@@ -854,7 +1007,7 @@ function renderNewDialog() {
   const shown = visiblePresets();
   if (dlg.source === "preset" && !shown.some((p) => p.id === dlg.pick)) dlg.pick = shown.length ? shown[0].id : null;
   const picked = (state.presets || []).find((p) => p.id === dlg.pick);
-  const tag = (g) => (g === "mac" ? '<span class="preset-tag">Mac</span>' : g === "win" ? '<span class="preset-tag">Windows</span>' : "");
+  const tag = (os) => (os.includes("any") ? "" : '<span class="preset-tag">' + os.map((o) => OS_TAG[o]).join(" & ") + "</span>");
   const source = (id, title, sub) =>
     '<button class="new-source" data-act="new-source" data-source="' + id + '" aria-pressed="' + (dlg.source === id) + '">' +
     "<strong>" + title + '</strong><span class="hint">' + sub + "</span></button>";
@@ -869,14 +1022,18 @@ function renderNewDialog() {
     (state.profile ? source("copy", "A copy", "Of “" + esc(state.profile.name) + "”") : "") +
     '<span class="hint" style="margin-top:auto">' + state.profiles.length + " of " + MAX_PROFILES + " profiles used</span></div>" +
     '<div class="new-main">' +
-    '<div class="new-filters">' + PRESET_GROUPS.map(([id, name]) =>
+    '<div class="new-filters">' + PRESET_OS.map(([id, name]) =>
       '<button class="chip" data-act="new-filter" data-filter="' + id + '" aria-pressed="' + !!dlg.filters[id] + '">' + name + "</button>").join("") +
     '<input id="new-search" class="field" type="search" placeholder="Find a preset" aria-label="Find a preset" value="' + esc(dlg.query) + '"></div>' +
+    (state.presetCategories.length && !dlg.query.trim()
+      ? '<div class="new-cats" role="tablist" aria-label="Kinds of preset">' + [["all", "All"]].concat(state.presetCategories).map(([id, name]) =>
+          '<button role="tab" data-act="new-cat" data-cat="' + id + '" aria-selected="' + (dlg.category === id) + '">' + esc(name) + "</button>").join("") + "</div>"
+      : "") +
     '<div class="preset-grid' + (dlg.source === "preset" ? "" : " dim") + '">' +
     (shown.length ? shown.map((p) =>
       '<button class="preset" data-act="new-pick" data-id="' + esc(p.id) + '" aria-pressed="' + (dlg.source === "preset" && p.id === dlg.pick) + '">' +
       '<canvas class="preset-oled" data-preset="' + esc(p.id) + '" width="256" height="128" aria-hidden="true"></canvas>' +
-      "<strong>" + esc(p.profile.name) + " " + tag(p.group) + '</strong><span class="hint">' + esc(p.summary) + "</span></button>").join("")
+      "<strong>" + esc(p.profile.name) + " " + tag(p.os) + '</strong><span class="hint">' + esc(p.summary) + "</span></button>").join("")
       : '<p class="hint">No preset matches.</p>') + "</div>" +
     (dlg.source === "preset" && picked && picked.note ? '<p class="hint" style="margin:0">' + esc(picked.note) + "</p>" : "") +
     '<div class="new-foot"><span class="hint">Added as an ordinary profile: change anything afterwards.</span>' +
@@ -1193,12 +1350,17 @@ function renderProfileMenu() {
   const rows = state.profiles
     .map((p, i) => ({file: p.file, i, name: displayName(p.file)}))
     .filter((r) => !query || r.name.toLowerCase().includes(query) || r.file.toLowerCase().includes(query));
+  // Dragging reorders, but only the whole list: not a filtered one.
+  const drag = !query && state.profiles.length > 1;
   $("profile-list").innerHTML = rows.length
     ? rows.map((r) =>
-        '<button class="opt" role="option" aria-selected="' + (r.file === state.activeFile) + '" data-act="open-profile" data-file="' + esc(r.file) + '">' +
-        "<span>" + esc(r.name) + '</span><span class="hint">' + (r.i + 1) + "</span></button>").join("")
+        '<button class="opt" role="option" aria-selected="' + (r.file === state.activeFile) + '" data-act="open-profile" data-file="' + esc(r.file) + '"' +
+        (drag ? ' draggable="true" data-index="' + r.i + '"' : "") + ">" +
+        (drag ? '<span class="grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>' : "") +
+        '<span class="opt-name">' + esc(r.name) + '</span><span class="hint">' + (r.i + 1) + "</span></button>").join("")
     : '<p class="hint" style="margin:0;padding:10px">No profile with that name.</p>';
-  $("profile-count").textContent = state.profiles.length + " of " + MAX_PROFILES + " profiles";
+  $("profile-count").textContent = state.profiles.length + " of " + MAX_PROFILES + " profiles" +
+    (drag ? " · drag to reorder" : "");
   $("profile-new").disabled = state.profiles.length >= MAX_PROFILES;
   renderHeader();
 }
@@ -1342,7 +1504,7 @@ function select(sel) {
   if (!state.profile) return;
   state.sel = sel;
   state.rec = null;
-  state.rawEdit = null;
+  state.typing = null;
   state.specialOpen = false;
   state.iconQuery = "";
   if (sel.kind === "key") state.iconPage = pageOfIcon(state.profile.buttons[sel.i].icon);
@@ -1396,18 +1558,15 @@ function renderPanel() {
   if (state.sel && state.sel.kind === "key" && state.profile) renderIconArea();
   if (state.sel && state.sel.kind === "nav" && state.profile) drawNavScreens();
 
-  const focus = panel.querySelector(".rec, [data-field=raw]");
-  if (focus) focus.focus();
+  const focus = panel.querySelector(".rec, [data-typer]");
+  if (focus) {
+    focus.focus();
+    if (focus.dataset.typer) { focus.setSelectionRange(focus.value.length, focus.value.length); showSuggest(focus); }
+  } else hideSuggest();
 }
 
 function recordInput(id, label) {
   return '<input class="rec" data-rec="' + id + '" placeholder="Press a shortcut now… (click away to cancel)" aria-label="' + esc(label) + '">';
-}
-
-function captureButton(action, act, attrs, label) {
-  return '<button class="capture" data-act="' + act + '" ' + attrs + ' aria-label="' + esc(label + ": " + describe(action) + ". Click to record a new shortcut.") + '">' +
-    (capsHtml(action) || '<span class="hint">Click, then press a shortcut</span>') +
-    '<span class="chg">Change</span></button>';
 }
 
 function keyPanel(i) {
@@ -1432,18 +1591,11 @@ function keyPanel(i) {
   // fit without scrolling; more than that scroll inside the list.
   const steps = button.steps.map((step, j) => {
     let main;
-    if (state.rec === "k" + j) {
-      main = recordInput("k" + j, "Press the shortcut for step " + (j + 1));
-    } else if (state.rawEdit === j) {
-      main = '<input class="field step-field" data-field="raw" data-j="' + j + '" value="' + esc(step.action) +
-             '" placeholder="e.g. CTRL+SHIFT+F12" aria-label="Shortcut by name">';
-    } else if (/^TEXT:/i.test(step.action)) {
+    if (/^TEXT:/i.test(step.action) && state.typing !== "k" + j) {
       main = '<label class="step-text"><span class="hint">Types</span><input class="field" data-field="text" data-j="' + j +
              '" value="' + esc(step.action.slice(5)) + '" placeholder="text to type"></label>';
     } else {
-      main = '<button class="capture" data-act="record" data-j="' + j + '" title="Click, then press a new shortcut" aria-label="' +
-             esc("Step " + (j + 1) + ": " + describe(step.action) + ". Click to record a new shortcut.") + '">' +
-             (capsHtml(step.action) || '<span class="hint">Click, then press a shortcut</span>') + "</button>";
+      main = shortcutField("k" + j, step.action, "Step " + (j + 1));
     }
     const wait = j < button.steps.length - 1
       ? '<label class="wait" title="Wait after this step"><span class="hint">then</span><input class="field" type="number" min="0" max="60000" step="50" data-field="delay" data-j="' + j +
@@ -1458,7 +1610,7 @@ function keyPanel(i) {
   const specials = state.specialOpen
     ? '<div class="pop specials">' + SPECIALS.map((code) =>
         '<button class="btn" data-act="special" data-code="' + code + '">' +
-        esc(code === "TEXT:" ? "Type some text" : code === "BY_NAME" ? "Type a shortcut by name" : PRETTY[code]) + "</button>").join("") + "</div>"
+        esc(code === "TEXT:" ? "Type some text" : PRETTY[code]) + "</button>").join("") + "</div>"
     : "";
 
   return head +
@@ -1526,8 +1678,7 @@ function wheelPanel() {
   if (p.wheel_func === "custom") {
     directions = '<div class="stack" style="margin-top:14px">' + [["cw", "Clockwise", p.wheel_cw], ["ccw", "Anticlockwise", p.wheel_ccw]].map(([dir, title, action]) =>
       '<div class="dir-row"><span class="hint">' + title + "</span>" +
-      (state.rec === dir ? recordInput(dir, "Press the shortcut for turning " + title.toLowerCase())
-                         : captureButton(action, "record-dir", 'data-dir="' + dir + '"', title)) + "</div>").join("") + "</div>";
+      shortcutField(dir, action, title) + "</div>").join("") + "</div>";
   } else {
     const preset = presetFor(p.wheel_func);
     const cw = p.wheel_cw || preset.cw;
@@ -1820,6 +1971,7 @@ const ACTIONS = {
     f[el.dataset.filter] = !f[el.dataset.filter];
     renderNewDialog();
   },
+  "new-cat": (el) => { state.newDlg.category = el.dataset.cat; renderNewDialog(); },
   "new-pick": (el) => { state.newDlg.source = "preset"; state.newDlg.pick = el.dataset.id; renderNewDialog(); },
   "new-cancel": () => closeNewDialog(),
   "new-create": () => createFromDialog(),
@@ -1844,9 +1996,9 @@ const ACTIONS = {
   "pick-ring": () => select({kind: "ring"}),
 
   "try-key": () => tryKey(state.sel.i),
-  "key-tab": (el) => { state.keyTab = el.dataset.tab; state.rec = null; state.rawEdit = null; state.specialOpen = false; renderPanel(); },
-  "record": (el) => { state.rec = "k" + el.dataset.j; state.rawEdit = null; state.specialOpen = false; renderPanel(); },
-  "record-dir": (el) => { state.rec = el.dataset.dir; renderPanel(); },
+  "key-tab": (el) => { state.keyTab = el.dataset.tab; state.rec = null; state.typing = null; state.specialOpen = false; renderPanel(); },
+  "record": (el) => { state.rec = el.dataset.id; state.typing = null; state.specialOpen = false; hideSuggest(); renderPanel(); },
+  "type": (el) => { state.typing = el.dataset.id; state.rec = null; state.specialOpen = false; renderPanel(); },
   "remove-step": (el) => edit((p) => { p.buttons[state.sel.i].steps.splice(+el.dataset.j, 1); }),
   "add-step": () => {
     const steps = state.profile.buttons[state.sel.i].steps;
@@ -1855,7 +2007,7 @@ const ACTIONS = {
       list[list.length - 1].delay = list[list.length - 1].delay || 100;
       list.push({action: "", delay: 0});
     }, {panel: false});
-    state.rec = "k" + (steps.length - 1);
+    state.typing = "k" + (steps.length - 1);
     state.specialOpen = false;
     state.stepsToEnd = true;
     renderPanel();
@@ -1873,7 +2025,7 @@ const ACTIONS = {
     const index = reuse ? 0 : steps.length;
     edit((p) => {
       const list = p.buttons[state.sel.i].steps;
-      const value = code === "BY_NAME" ? "" : code;
+      const value = code;
       if (reuse) list[0].action = value;
       else {
         list[list.length - 1].delay = list[list.length - 1].delay || 100;
@@ -1881,7 +2033,7 @@ const ACTIONS = {
       }
     }, {panel: false});
     state.specialOpen = false;
-    state.rawEdit = code === "BY_NAME" ? index : null;
+    state.typing = null;
     state.stepsToEnd = true;
     renderPanel();
     if (code === "TEXT:") {
@@ -2014,15 +2166,70 @@ function onPanelInput(event) {
   }
 }
 
-function commitRaw(target) {
-  const j = +target.dataset.j;
-  const value = target.value.trim();
-  state.rawEdit = null;
-  edit((p) => {
-    const list = p.buttons[state.sel.i].steps;
-    if (value) list[j].action = value;
-    else if (list.length > 1) list.splice(j, 1);
-  });
+/* Saves what was typed, if the pad would accept it.  Returns false, with
+ * the reason shown, when it would not. */
+function commitTyped(input, quiet) {
+  const id = input.dataset.typer;
+  const value = normaliseAction(input.value);
+  const problem = checkAction(value);
+  if (problem) {
+    if (quiet) say(problem + " Nothing was changed.", true);
+    else { input.setCustomValidity(problem); input.reportValidity(); }
+    return false;
+  }
+  state.typing = null;
+  hideSuggest();
+  if (id === "cw" || id === "ccw") edit((p) => { p["wheel_" + id] = value; });
+  else {
+    const j = +id.slice(1);
+    edit((p) => {
+      const list = p.buttons[state.sel.i].steps;
+      if (value) list[j].action = value;
+      else if (list.length > 1) list.splice(j, 1);
+      else list[j].action = "";
+    });
+  }
+  return true;
+}
+
+function showSuggest(input) {
+  const box = $("suggest");
+  const items = suggestionsFor(input.value);
+  state.suggest = {items, active: items.length ? 0 : -1, input};
+  input.setAttribute("aria-expanded", String(items.length > 0));
+  if (!items.length) { box.classList.add("hidden"); return; }
+  box.innerHTML = items.map((it, k) =>
+    '<div class="sug" role="option" id="sug-' + k + '" data-k="' + k + '" aria-selected="' + (k === 0) + '"><span class="sug-name">' +
+    esc(it.name) + '</span><span class="hint">' + esc(it.what) + "</span></div>").join("");
+  const r = input.getBoundingClientRect();
+  box.style.left = r.left + "px";
+  box.style.top = (r.bottom + 4) + "px";
+  box.style.width = Math.max(r.width, 260) + "px";
+  box.classList.remove("hidden");
+  input.setAttribute("aria-activedescendant", "sug-0");
+}
+
+function hideSuggest() {
+  $("suggest").classList.add("hidden");
+  state.suggest = {items: [], active: -1};
+}
+
+function moveSuggest(step) {
+  const sg = state.suggest;
+  if (!sg.items.length) return;
+  sg.active = (sg.active + step + sg.items.length) % sg.items.length;
+  for (const el of $("suggest").querySelectorAll(".sug")) el.setAttribute("aria-selected", String(+el.dataset.k === sg.active));
+  if (sg.input) sg.input.setAttribute("aria-activedescendant", "sug-" + sg.active);
+}
+
+function takeSuggest(k) {
+  const sg = state.suggest;
+  const it = sg.items[k];
+  if (!it || !sg.input) return;
+  sg.input.value = it.value;
+  sg.input.setCustomValidity("");
+  sg.input.focus();
+  showSuggest(sg.input);
 }
 
 function onRecordKey(event) {
@@ -2032,7 +2239,7 @@ function onRecordKey(event) {
   event.preventDefault();
   event.stopPropagation();
   if (combo === "") {
-    say("The pad can't send that key. Try “Type a shortcut by name”.", true);
+    say("The pad can't send that key from here. Click the shortcut and type it instead.", true);
     return;
   }
   if (combo.endsWith(";")) {
@@ -2066,20 +2273,59 @@ function wireEvents() {
   panel.addEventListener("input", onPanelInput);
   panel.addEventListener("change", (event) => {
     const target = event.target;
-    if (target.dataset.field === "raw") commitRaw(target);
-    else if (target.dataset.colour) {
+    if (target.dataset.colour) {
       edit((p) => { p[target.dataset.colour] = target.value.toUpperCase(); });
     }
   });
   panel.addEventListener("keydown", (event) => {
-    if (event.target.classList.contains("rec")) onRecordKey(event);
-    else if (event.target.dataset.field === "raw" && event.key === "Escape") {
-      state.rawEdit = null;
-      renderPanel();
+    const target = event.target;
+    if (target.classList.contains("rec")) { onRecordKey(event); return; }
+    if (!target.dataset.typer) return;
+    const open = state.suggest.items.length > 0 && !$("suggest").classList.contains("hidden");
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (open) { event.preventDefault(); moveSuggest(event.key === "ArrowDown" ? 1 : -1); }
+    } else if (event.key === "Tab" && open && !event.shiftKey) {
+      event.preventDefault();
+      takeSuggest(state.suggest.active);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      // A highlighted suggestion that adds to what is typed is taken first;
+      // one that only repeats it is not, so Enter then saves.
+      const it = open ? state.suggest.items[state.suggest.active] : null;
+      if (it && it.value.toUpperCase() !== target.value.trim().toUpperCase()) takeSuggest(state.suggest.active);
+      else commitTyped(target, false);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      if (open) hideSuggest();
+      else { state.typing = null; hideSuggest(); renderPanel(); }
     }
+  });
+  panel.addEventListener("input", (event) => {
+    if (!event.target.dataset.typer) return;
+    event.target.setCustomValidity("");
+    showSuggest(event.target);
+  });
+  // The list is placed under its box when shown; anything that moves the
+  // box closes it rather than leave it floating in the wrong place.
+  window.addEventListener("resize", hideSuggest);
+  document.addEventListener("scroll", (event) => { if (event.target !== $("suggest")) hideSuggest(); }, true);
+  // Clicking a suggestion keeps the focus in the box it belongs to.
+  $("suggest").addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    const el = event.target.closest(".sug");
+    if (el) takeSuggest(+el.dataset.k);
   });
   panel.addEventListener("focusout", (event) => {
     const target = event.target;
+    // Leaving the box saves it, or, if the pad would not take it, says why
+    // and keeps what was there before.
+    if (target.dataset.typer && state.typing === target.dataset.typer) {
+      setTimeout(() => {
+        if (state.typing !== target.dataset.typer || document.activeElement === target) return;
+        if (!commitTyped(target, true)) { state.typing = null; hideSuggest(); renderPanel(); }
+      }, 150);
+      return;
+    }
     if (target.classList.contains("rec") && state.rec === target.dataset.rec) {
       state.rec = null;
       // Late enough that a click on another control still lands on it.
@@ -2159,6 +2405,41 @@ function wireEvents() {
   $("profile-next").addEventListener("click", () => goToProfile(1));
   $("profile-more").addEventListener("click", () => toggleMenu("profile-more-menu", "profile-more"));
   $("profile-duplicate").addEventListener("click", () => { closeMenus(); newProfile(state.profile); });
+
+  // Drag a row of the profile list onto another to move it there.
+  const list = $("profile-list");
+  list.addEventListener("dragstart", (event) => {
+    const row = event.target.closest("[data-index]");
+    if (!row) return;
+    state.dragFile = row.dataset.file;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", row.dataset.file);
+    row.classList.add("dragging");
+  });
+  list.addEventListener("dragover", (event) => {
+    const row = event.target.closest("[data-index]");
+    if (!row || !state.dragFile) return;
+    event.preventDefault();
+    for (const r of list.querySelectorAll(".drop-before, .drop-after")) r.classList.remove("drop-before", "drop-after");
+    const box = row.getBoundingClientRect();
+    row.classList.add(event.clientY < box.top + box.height / 2 ? "drop-before" : "drop-after");
+  });
+  list.addEventListener("dragend", () => {
+    state.dragFile = null;
+    for (const r of list.querySelectorAll(".dragging, .drop-before, .drop-after")) r.classList.remove("dragging", "drop-before", "drop-after");
+  });
+  list.addEventListener("drop", (event) => {
+    const row = event.target.closest("[data-index]");
+    const file = state.dragFile;
+    if (!row || !file) return;
+    event.preventDefault();
+    const files = state.profiles.map((p) => p.file);
+    const from = files.indexOf(file);
+    let to = +row.dataset.index + (row.classList.contains("drop-after") ? 1 : 0);
+    if (from < to) to--;              // the row's own slot closes up first
+    state.dragFile = null;
+    moveProfile(file, to);
+  });
   $("profile-delete").addEventListener("click", deleteProfile);
   $("conn-button").addEventListener("click", () => { toggleMenu("conn-menu", "conn-button"); renderConn(); });
   $("settings-button").addEventListener("click", () => ACTIONS["open-drawer"]());

@@ -66,6 +66,11 @@ test("the vocabulary is as recorded", async () => {
   assert.deepEqual(await new LocalBackend().api("/api/vocabulary"), EXPECTED.vocabulary, HINT);
 });
 
+test("the profile order file is as recorded", async () => {
+  const {orderFileText} = await import("../hp/webui/local.js");
+  assert.equal(orderFileText(EXPECTED.order_file.files), EXPECTED.order_file.text, HINT);
+});
+
 test("the font is as recorded", () => {
   assert.equal(sha256(FONT), EXPECTED.font_sha256, HINT);
   assert.equal(sha256(SMALL_FONT), EXPECTED.small_font_sha256, HINT);

@@ -17,6 +17,13 @@ import * as backup from "./backup.js";
 import * as kitty from "./kitty.js";
 
 const ICON_DIRS = ["/profiles/icons", "/icons"];
+const ORDER_FILE = "/profiles/order.cfg";
+
+/* The profile order file, as webserver.py's order_file_text(). */
+export function orderFileText(files) {
+  const names = files.map(String).filter((f) => f && !f.includes("\n") && !f.includes("/"));
+  return "# Profile order, written by the configurator\n" + names.map((n) => n + "\n").join("");
+}
 const BOOT_CHIMES = ["rise", "bloom", "dingdong", "herald", "sparkle", "wake", "dusk", "bounce", "answer", "shimmer"];
 const PREF_KEYS = ["screenColour", "tipsDismissed"];
 const PREFS_STORE = "hapticpad.prefs";
@@ -212,6 +219,13 @@ export class LocalBackend {
     }
     if (path === "/api/profile/activate") { await link.expect(`PROFILE ${payload.file}`, 5000); return {ok: true}; }
     if (path === "/api/profile/delete") { await link.delete(`/profiles/${payload.file}`); await link.rescan(); return {ok: true}; }
+    if (path === "/api/profiles/order") {
+      // The pad lists the files named here first, in this order; see
+      // apply_order() in firmware/src/profile.c.
+      await link.writeFile(ORDER_FILE, new TextEncoder().encode(orderFileText(payload.files || [])));
+      await link.rescan();
+      return {ok: true};
+    }
     if (path === "/api/rescan") { await link.rescan(); return {ok: true}; }
 
     // --- icons ---

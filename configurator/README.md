@@ -80,18 +80,24 @@ browser, because the browser forgets them when the server's port changes.
 **Profiles** — the profile's name sits above the pad, with arrows either side
 that step through the profiles the way the pad's PREV and NEXT do. The `2 / 6`
 counter beside the name opens a list of every profile on the pad, with a
-search box, to jump straight to one.
+search box, to jump straight to one. Drag a profile in that list to change the
+order PREV and NEXT go through them in; it is kept on the pad in `/profiles/order.cfg`.
 Choosing a profile also makes it the active one on the pad, so what you edit is
 what the pad is doing. It works the other way too: change the profile on the
 pad, with its own buttons or menu, and the page switches to it within about a
 second, saving any edits to the old one first. Rename a profile by typing over its name above the pad;
 the `⋯` menu beside it makes a new one, duplicates or deletes it. The pad holds up to 32.
 
-**New profile** starts from a blank profile, a copy of the current one, or a
-preset (`hp/webui/presets.json`): Media, Web video, Presenter, Reading, Data
-entry, Photoshop tools, Figma tools and Free keys (F13–F18) work the same on any
-computer; Browser and Editing come in Mac and Windows versions. The chips
-filter them; the ones for this computer are on to begin with. Each preset is
+**New profile** starts from a blank profile, a copy of the current one, or one
+of 37 presets (`hp/webui/presets.json`), in tabs: Media, Office, Calls & chat,
+Creative, Developer and System. Those that work the same on any computer:
+Media, Web video, Presenter, Reading, Data entry, Gmail, Photoshop tools,
+Figma tools, Video editing, Lightroom culling, Blender, Terminal & tmux, Vim
+and Free keys (F13–F18). Those that come in Mac and Windows/Linux versions:
+Browser, Editing, Formatting, Zoom, Teams, Google Meet, Slack, Discord, VS
+Code and Screenshots, plus window management for Windows, Mac and GNOME. The
+chips filter them by computer; the ones for this computer are on to begin
+with. Each preset is
 shown as the pad will draw it, and is added as an ordinary profile, its
 icons written to the pad as for any library icon.
 
@@ -101,12 +107,16 @@ for the profile list, both together for the settings menu, with the two
 screens they open drawn as the pad draws them.
 
 **Keys** — a key's settings are on two tabs, **Action** and **Icon & label**.
-Click a step and press the shortcut on your keyboard; it is recorded and shown
-as key caps. **+ Add a step** builds a macro of up to eight steps, each with
-the wait after it on the same line; five fit before the list scrolls. Media keys, mouse clicks and typed text, which you cannot press
-on a keyboard, are under **Media, mouse or text…**, along with **Type a
-shortcut by name** for combinations your system intercepts before the browser
-sees them. **Try it** makes the pad send the key's action right now.
+Click a step to type its shortcut, e.g. `ctrl+shift+t`: names the pad knows
+are suggested as you type (Tab or Enter takes one), and the shortcut is
+checked against the pad's own rules before it is saved, so a typo can't
+become a key that does nothing. Or press the red ● beside it and press the
+shortcut on your keyboard; typing is the way for combinations your system
+keeps for itself, like Alt+Tab or the Windows key. Either way it is shown as
+key caps. **+ Add a step** builds a macro of up to eight steps, each with the
+wait after it on the same line; five fit before the list scrolls. Media
+keys, mouse clicks and typed text are also under **Media, mouse or text…**.
+The wheel's own two shortcuts are typed or recorded the same way. **Try it** makes the pad send the key's action right now.
 
 The screen in the drawing is a pixel-accurate preview, rendered by the
 firmware's own font and layout code, so a label too long for its cell looks

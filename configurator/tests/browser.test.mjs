@@ -11,7 +11,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {createServer} from "node:http";
-import {mkdtempSync, readFileSync, rmSync, existsSync} from "node:fs";
+import {mkdtempSync, readFileSync, readdirSync, rmSync, existsSync} from "node:fs";
 import {join, dirname, extname} from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath} from "node:url";
@@ -125,6 +125,43 @@ test("the page as plain files, in a real browser", {skip}, async (t) => {
       assert.equal(got.data, entry.modes.auto.data, name);
       assert.equal(got.mode, entry.modes.auto.mode, name);
     }
+  });
+
+  await t.test("typed shortcuts are checked as the pad reads them", async () => {
+    // Every action the presets and the starter profiles use is accepted...
+    const presets = JSON.parse(readFileSync(join(WEBUI, "presets.json"), "utf8")).presets;
+    const actions = new Set();
+    for (const p of presets) {
+      for (const b of p.profile.buttons) for (const s of b.steps) if (s.action) actions.add(s.action);
+      for (const a of [p.profile.wheel_cw, p.profile.wheel_ccw]) if (a) actions.add(a);
+    }
+    for (const file of readdirSync(join(REPO, "sd-card", "profiles")).filter((f) => f.endsWith(".txt"))) {
+      for (const line of readFileSync(join(REPO, "sd-card", "profiles", file), "utf8").split("\n")) {
+        const m = /^\s*(?:btn\d+_action|wheel_cw|wheel_ccw)\s*=\s*(.+)$/.exec(line);
+        if (m) for (const step of m[1].split(";")) actions.add(step.split(",")[0].trim());
+      }
+    }
+    assert.ok(actions.size > 50);
+    const refused = await page.evaluate(`${JSON.stringify([...actions])}.filter(a => checkAction(a))`);
+    assert.deepEqual(refused, []);
+    // ...and these, with the firmware's quirks, are accepted or refused as it would.
+    const verdicts = await page.evaluate(`[
+      "ctrl+l", "CTRL++", "CTRL+SCROLL_UP", "HOLD:ALT", "RELEASE", "WAIT", "TEXT:a;b",
+      "VOL_UP", "F24", "CTRL+!", "", "CTRL+VOL_UP", "CTRLL+L", "A+B+C+D", "TEXT:", "F25", "ALT+TAB"
+    ].map(a => [a, checkAction(a) === ""])`);
+    assert.deepEqual(Object.fromEntries(verdicts), {
+      "ctrl+l": true, "CTRL++": true, "CTRL+SCROLL_UP": true, "HOLD:ALT": true, "RELEASE": true, "WAIT": true,
+      "TEXT:a;b": false, "VOL_UP": true, "F24": true, "CTRL+!": true, "": true, "CTRL+VOL_UP": false,
+      "CTRLL+L": false, "A+B+C+D": false, "TEXT:": false, "F25": false, "ALT+TAB": true,
+    });
+    assert.equal(await page.evaluate("normaliseAction(' ctrl + shift + t ')"), "CTRL+SHIFT+T");
+    assert.equal(await page.evaluate("normaliseAction('text:Hello there')"), "TEXT:Hello there");
+    // Suggestions finish the word being typed, and a modifier brings its "+".
+    const sug = await page.evaluate("suggestionsFor('ct').map(s => s.value)");
+    assert.equal(sug[0], "CTRL+");
+    assert.ok((await page.evaluate("suggestionsFor('ctrl+shift+pg').map(s => s.value)")).includes("CTRL+SHIFT+PGUP"));
+    assert.ok((await page.evaluate("suggestionsFor('vol').map(s => s.name)")).includes("VOL_UP"));
+    assert.deepEqual(await page.evaluate("suggestionsFor('TEXT:hi')"), []);
   });
 
   await t.test("no errors on the page", async () => {

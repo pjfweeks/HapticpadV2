@@ -31,6 +31,13 @@ from .transport import TransportError, list_serial_ports
 
 WEBUI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "webui")
 ICON_DIRS = ["/profiles/icons", "/icons"]
+ORDER_FILE = "/profiles/order.cfg"
+
+
+def order_file_text(files):
+    """The profile order file: a comment, then one file name per line."""
+    names = [str(f) for f in files if f and "\n" not in str(f) and "/" not in str(f)]
+    return ("# Profile order, written by the configurator\n" + "".join(n + "\n" for n in names)).encode("utf-8")
 
 MAX_BODY = 8 * 1024 * 1024          # generous enough for an imported image
 
@@ -410,6 +417,13 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/profile/delete":
             client.delete("/profiles/" + payload["file"])
+            client.rescan()
+            return {"ok": True}
+
+        if path == "/api/profiles/order":
+            # The pad lists the files named here first, in this order; see
+            # apply_order() in firmware/src/profile.c.
+            client.write_file(ORDER_FILE, order_file_text(payload.get("files") or []))
             client.rescan()
             return {"ok": True}
 

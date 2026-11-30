@@ -1,9 +1,12 @@
 {
- "_comment": "Preset profiles offered by New profile. Icons are Pixelarticons (px-<name>.bin) or, under \"icons\", drawings made for the pad's 16x16 cells (hp-<name>.bin), as SVG paths on the 24x24 grid; either is written to the pad when a preset is added.",
+ "_comment": "Preset profiles offered by New profile. os: the computers the shortcuts are for (any, mac, win, linux); category: one of categories. Icons are Pixelarticons (px-<name>.bin) or, under \"icons\", drawings made for the pad's 16x16 cells (hp-<name>.bin), as SVG paths on the 24x24 grid; either is written to the pad when a preset is added. A step's delay is the wait after it, in ms.",
  "presets": [
   {
    "id": "media",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "media",
    "summary": "Wheel: volume",
    "note": "",
    "profile": {
@@ -84,7 +87,10 @@
   },
   {
    "id": "web-video",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "media",
    "summary": "Wheel: seek 5 s. YouTube and most web players",
    "note": "",
    "profile": {
@@ -165,7 +171,10 @@
   },
   {
    "id": "presenter",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "office",
    "summary": "Wheel: slides. PowerPoint, Keynote, Google Slides",
    "note": "Starting the show differs by OS, so it is left out. Check B and W in your app.",
    "profile": {
@@ -246,7 +255,10 @@
   },
   {
    "id": "reading",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "office",
    "summary": "Wheel: scroll. PDFs, e-books, long pages",
    "note": "",
    "profile": {
@@ -327,7 +339,10 @@
   },
   {
    "id": "data-entry",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "office",
    "summary": "Wheel: up and down. Forms, spreadsheets, lists",
    "note": "",
    "profile": {
@@ -408,7 +423,10 @@
   },
   {
    "id": "photoshop",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "creative",
    "summary": "Wheel: brush size. Krita shares most of these",
    "note": "",
    "profile": {
@@ -489,7 +507,10 @@
   },
   {
    "id": "figma",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "creative",
    "summary": "Wheel: scroll. Also Penpot",
    "note": "",
    "profile": {
@@ -570,7 +591,10 @@
   },
   {
    "id": "free-keys",
-   "group": "any",
+   "os": [
+    "any"
+   ],
+   "category": "developer",
    "summary": "Keys no app uses, to bind in OBS, Discord, AutoHotkey and the like. Wheel: volume",
    "note": "",
    "profile": {
@@ -651,7 +675,10 @@
   },
   {
    "id": "browser-mac",
-   "group": "mac",
+   "os": [
+    "mac"
+   ],
+   "category": "office",
    "summary": "Wheel: tabs. Chrome, Firefox, Edge, Safari",
    "note": "",
    "profile": {
@@ -732,7 +759,11 @@
   },
   {
    "id": "browser-win",
-   "group": "win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "office",
    "summary": "Wheel: tabs. Chrome, Firefox, Edge",
    "note": "",
    "profile": {
@@ -813,7 +844,10 @@
   },
   {
    "id": "editing-mac",
-   "group": "mac",
+   "os": [
+    "mac"
+   ],
+   "category": "office",
    "summary": "Wheel: undo and redo",
    "note": "",
    "profile": {
@@ -894,7 +928,11 @@
   },
   {
    "id": "editing-win",
-   "group": "win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "office",
    "summary": "Wheel: undo and redo",
    "note": "",
    "profile": {
@@ -972,9 +1010,2156 @@
      }
     ]
    }
+  },
+  {
+   "id": "video-editing",
+   "os": [
+    "any"
+   ],
+   "category": "creative",
+   "summary": "J K L shuttle, I and O marks. Premiere, Resolve, Final Cut",
+   "note": "The wheel steps one frame at a time.",
+   "profile": {
+    "name": "Video editing",
+    "wheel": "clicky",
+    "wheel_func": "timeline",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Back",
+      "icon": "px-chevron-left.bin",
+      "steps": [
+       {
+        "action": "J",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Stop",
+      "icon": "px-stop.bin",
+      "steps": [
+       {
+        "action": "K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Forward",
+      "icon": "px-chevron-right.bin",
+      "steps": [
+       {
+        "action": "L",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mark in",
+      "icon": "px-arrow-bar-right.bin",
+      "steps": [
+       {
+        "action": "I",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mark out",
+      "icon": "px-arrow-bar-left.bin",
+      "steps": [
+       {
+        "action": "O",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Play",
+      "icon": "px-play.bin",
+      "steps": [
+       {
+        "action": "SPACE",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "lightroom",
+   "os": [
+    "any"
+   ],
+   "category": "creative",
+   "summary": "Pick, reject and rate. Wheel: next and previous photo",
+   "note": "Lightroom Classic. Before/after works in the Develop module.",
+   "profile": {
+    "name": "Lightroom culling",
+    "wheel": "clicky",
+    "wheel_func": "timeline",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Pick",
+      "icon": "px-flag.bin",
+      "steps": [
+       {
+        "action": "P",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reject",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "X",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Unflag",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "U",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "1 star",
+      "icon": "px-star.bin",
+      "steps": [
+       {
+        "action": "1",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "5 stars",
+      "icon": "px-star.bin",
+      "steps": [
+       {
+        "action": "5",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Before",
+      "icon": "px-eye.bin",
+      "steps": [
+       {
+        "action": "\\",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "blender",
+   "os": [
+    "any"
+   ],
+   "category": "creative",
+   "summary": "Grab, rotate, scale and edit mode. Wheel: zoom the view",
+   "note": "Press X, Y or Z on the keyboard after Grab, Rotate or Scale to lock an axis.",
+   "profile": {
+    "name": "Blender",
+    "wheel": "clicky",
+    "wheel_func": "scroll",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Grab",
+      "icon": "px-move.bin",
+      "steps": [
+       {
+        "action": "G",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Rotate",
+      "icon": "px-reload.bin",
+      "steps": [
+       {
+        "action": "R",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Scale",
+      "icon": "px-scale.bin",
+      "steps": [
+       {
+        "action": "S",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Edit mode",
+      "icon": "px-tab.bin",
+      "steps": [
+       {
+        "action": "TAB",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Add",
+      "icon": "px-plus.bin",
+      "steps": [
+       {
+        "action": "SHIFT+A",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Delete",
+      "icon": "px-trash.bin",
+      "steps": [
+       {
+        "action": "X",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "gmail",
+   "os": [
+    "any"
+   ],
+   "category": "office",
+   "summary": "Compose, reply, archive. Wheel: next and previous message",
+   "note": "Turn on keyboard shortcuts in Gmail's settings first (Settings, General, Keyboard shortcuts).",
+   "profile": {
+    "name": "Gmail",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "J",
+    "wheel_ccw": "K",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Compose",
+      "icon": "px-mail.bin",
+      "steps": [
+       {
+        "action": "C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reply",
+      "icon": "px-message-reply.bin",
+      "steps": [
+       {
+        "action": "R",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Reply all",
+      "icon": "px-users.bin",
+      "steps": [
+       {
+        "action": "A",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Forward",
+      "icon": "px-forward.bin",
+      "steps": [
+       {
+        "action": "F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Archive",
+      "icon": "px-archive.bin",
+      "steps": [
+       {
+        "action": "E",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Delete",
+      "icon": "px-trash.bin",
+      "steps": [
+       {
+        "action": "#",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "terminal",
+   "os": [
+    "any"
+   ],
+   "category": "developer",
+   "summary": "Stop, exit, history, clear, and tmux windows",
+   "note": "Terminals use Ctrl on a Mac too. The tmux keys assume its usual prefix, Ctrl+B.",
+   "profile": {
+    "name": "Terminal & tmux",
+    "wheel": "clicky",
+    "wheel_func": "scroll",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Stop",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "CTRL+C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Exit",
+      "icon": "px-logout.bin",
+      "steps": [
+       {
+        "action": "CTRL+D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "History",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CTRL+R",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Clear",
+      "icon": "px-terminal.bin",
+      "steps": [
+       {
+        "action": "CTRL+L",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "New win",
+      "icon": "px-plus.bin",
+      "steps": [
+       {
+        "action": "CTRL+B",
+        "delay": 50
+       },
+       {
+        "action": "C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Next win",
+      "icon": "px-arrow-right.bin",
+      "steps": [
+       {
+        "action": "CTRL+B",
+        "delay": 50
+       },
+       {
+        "action": "N",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "vim",
+   "os": [
+    "any"
+   ],
+   "category": "developer",
+   "summary": "Escape, save, undo, redo, delete line, search. Wheel: up and down",
+   "note": "",
+   "profile": {
+    "name": "Vim",
+    "wheel": "clicky",
+    "wheel_func": "arrow",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Escape",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Save",
+      "icon": "px-save.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       },
+       {
+        "action": "TEXT::w",
+        "delay": 0
+       },
+       {
+        "action": "ENTER",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Undo",
+      "icon": "px-undo.bin",
+      "steps": [
+       {
+        "action": "U",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Redo",
+      "icon": "px-redo.bin",
+      "steps": [
+       {
+        "action": "CTRL+R",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Del line",
+      "icon": "px-delete.bin",
+      "steps": [
+       {
+        "action": "D",
+        "delay": 0
+       },
+       {
+        "action": "D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Search",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "/",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "zoom-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "communication",
+   "summary": "Mute, camera, share, raise hand, chat, leave",
+   "note": "",
+   "profile": {
+    "name": "Zoom",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+A",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Camera",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+V",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Share",
+      "icon": "px-monitor.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+S",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "OPT+Y",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Chat",
+      "icon": "px-message.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+H",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Leave",
+      "icon": "px-logout.bin",
+      "steps": [
+       {
+        "action": "CMD+W",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "zoom-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "communication",
+   "summary": "Mute, camera, share, raise hand, chat, leave",
+   "note": "",
+   "profile": {
+    "name": "Zoom",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "ALT+A",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Camera",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "ALT+V",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Share",
+      "icon": "px-monitor.bin",
+      "steps": [
+       {
+        "action": "ALT+S",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "ALT+Y",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Chat",
+      "icon": "px-message.bin",
+      "steps": [
+       {
+        "action": "ALT+H",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Leave",
+      "icon": "px-logout.bin",
+      "steps": [
+       {
+        "action": "ALT+Q",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "teams-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "communication",
+   "summary": "Mute, camera, share, raise hand, chat, leave",
+   "note": "",
+   "profile": {
+    "name": "Teams",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Camera",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+O",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Share",
+      "icon": "px-monitor.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+E",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Chat",
+      "icon": "px-message.bin",
+      "steps": [
+       {
+        "action": "CMD+2",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Leave",
+      "icon": "px-phone.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+H",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "teams-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "communication",
+   "summary": "Mute, camera, share, raise hand, chat, leave",
+   "note": "",
+   "profile": {
+    "name": "Teams",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Camera",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+O",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Share",
+      "icon": "px-monitor.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+E",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Chat",
+      "icon": "px-message.bin",
+      "steps": [
+       {
+        "action": "CTRL+2",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Leave",
+      "icon": "px-phone.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+H",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "meet-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "communication",
+   "summary": "Mute, camera, raise hand, chat, captions",
+   "note": "",
+   "profile": {
+    "name": "Google Meet",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CMD+D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Camera",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "CMD+E",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "CTRL+CMD+H",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Chat",
+      "icon": "px-message.bin",
+      "steps": [
+       {
+        "action": "CTRL+CMD+C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Captions",
+      "icon": "px-badge-captions.bin",
+      "steps": [
+       {
+        "action": "C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "People",
+      "icon": "px-users.bin",
+      "steps": [
+       {
+        "action": "CTRL+CMD+P",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "meet-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "communication",
+   "summary": "Mute, camera, raise hand, chat, captions",
+   "note": "",
+   "profile": {
+    "name": "Google Meet",
+    "wheel": "clicky",
+    "wheel_func": "volume",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CTRL+D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Camera",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "CTRL+E",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hand",
+      "icon": "px-hand.bin",
+      "steps": [
+       {
+        "action": "CTRL+ALT+H",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Chat",
+      "icon": "px-message.bin",
+      "steps": [
+       {
+        "action": "CTRL+ALT+C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Captions",
+      "icon": "px-badge-captions.bin",
+      "steps": [
+       {
+        "action": "C",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "People",
+      "icon": "px-users.bin",
+      "steps": [
+       {
+        "action": "CTRL+ALT+P",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "windows-win",
+   "os": [
+    "win"
+   ],
+   "category": "system",
+   "summary": "Snap, maximise, desktop, task view, lock. Wheel: virtual desktops",
+   "note": "",
+   "profile": {
+    "name": "Windows",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "WIN+CTRL+RIGHT",
+    "wheel_ccw": "WIN+CTRL+LEFT",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Snap left",
+      "icon": "px-arrow-left-box.bin",
+      "steps": [
+       {
+        "action": "WIN+LEFT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Snap right",
+      "icon": "px-arrow-right-box.bin",
+      "steps": [
+       {
+        "action": "WIN+RIGHT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Maximise",
+      "icon": "px-arrow-up-box.bin",
+      "steps": [
+       {
+        "action": "WIN+UP",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Desktop",
+      "icon": "px-home.bin",
+      "steps": [
+       {
+        "action": "WIN+D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Tasks",
+      "icon": "px-app-windows.bin",
+      "steps": [
+       {
+        "action": "WIN+TAB",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Lock",
+      "icon": "px-lock.bin",
+      "steps": [
+       {
+        "action": "WIN+L",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "windows-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "system",
+   "summary": "Mission Control, hide, minimise, full screen, lock. Wheel: spaces",
+   "note": "",
+   "profile": {
+    "name": "Mac windows",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "CTRL+RIGHT",
+    "wheel_ccw": "CTRL+LEFT",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Mission",
+      "icon": "px-app-windows.bin",
+      "steps": [
+       {
+        "action": "CTRL+UP",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "App wins",
+      "icon": "px-window-frame.bin",
+      "steps": [
+       {
+        "action": "CTRL+DOWN",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Minimise",
+      "icon": "px-minus-box.bin",
+      "steps": [
+       {
+        "action": "CMD+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Hide",
+      "icon": "px-eye.bin",
+      "steps": [
+       {
+        "action": "CMD+H",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Full",
+      "icon": "px-expand.bin",
+      "steps": [
+       {
+        "action": "CTRL+CMD+F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Lock",
+      "icon": "px-lock.bin",
+      "steps": [
+       {
+        "action": "CTRL+CMD+Q",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "windows-gnome",
+   "os": [
+    "linux"
+   ],
+   "category": "system",
+   "summary": "Snap, maximise, overview, close, lock. Wheel: workspaces",
+   "note": "",
+   "profile": {
+    "name": "GNOME windows",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "CTRL+ALT+RIGHT",
+    "wheel_ccw": "CTRL+ALT+LEFT",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Snap left",
+      "icon": "px-arrow-left-box.bin",
+      "steps": [
+       {
+        "action": "GUI+LEFT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Snap right",
+      "icon": "px-arrow-right-box.bin",
+      "steps": [
+       {
+        "action": "GUI+RIGHT",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Maximise",
+      "icon": "px-arrow-up-box.bin",
+      "steps": [
+       {
+        "action": "GUI+UP",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Overview",
+      "icon": "px-app-windows.bin",
+      "steps": [
+       {
+        "action": "GUI",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Close",
+      "icon": "px-close.bin",
+      "steps": [
+       {
+        "action": "ALT+F4",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Lock",
+      "icon": "px-lock.bin",
+      "steps": [
+       {
+        "action": "GUI+L",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "screenshots-win",
+   "os": [
+    "win"
+   ],
+   "category": "system",
+   "summary": "Area, whole screen, window, saved to a file",
+   "note": "Windows 11. Record needs a recent Snipping Tool.",
+   "profile": {
+    "name": "Screenshots",
+    "wheel": "clicky",
+    "wheel_func": "scroll",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Area",
+      "icon": "px-crop.bin",
+      "steps": [
+       {
+        "action": "WIN+SHIFT+S",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Screen",
+      "icon": "px-monitor.bin",
+      "steps": [
+       {
+        "action": "PRTSC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Window",
+      "icon": "px-window-frame.bin",
+      "steps": [
+       {
+        "action": "ALT+PRTSC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "To file",
+      "icon": "px-save.bin",
+      "steps": [
+       {
+        "action": "WIN+PRTSC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Record",
+      "icon": "px-webcam.bin",
+      "steps": [
+       {
+        "action": "WIN+SHIFT+R",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "",
+      "icon": "",
+      "steps": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "screenshots-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "system",
+   "summary": "Area, whole screen, window, the screenshot tools",
+   "note": "",
+   "profile": {
+    "name": "Screenshots",
+    "wheel": "clicky",
+    "wheel_func": "scroll",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Area",
+      "icon": "px-crop.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+4",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Screen",
+      "icon": "px-monitor.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+3",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Window",
+      "icon": "px-window-frame.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+4",
+        "delay": 300
+       },
+       {
+        "action": "SPACE",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Tools",
+      "icon": "px-camera.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+5",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Area copy",
+      "icon": "px-copy.bin",
+      "steps": [
+       {
+        "action": "CTRL+CMD+SHIFT+4",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "",
+      "icon": "",
+      "steps": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "vscode-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "developer",
+   "summary": "Commands, open file, comment, format, definition, terminal",
+   "note": "",
+   "profile": {
+    "name": "VS Code",
+    "wheel": "clicky",
+    "wheel_func": "tabs",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Commands",
+      "icon": "px-menu-square.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+P",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Open file",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CMD+P",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Comment",
+      "icon": "px-code.bin",
+      "steps": [
+       {
+        "action": "CMD+/",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Format",
+      "icon": "px-text-align-left.bin",
+      "steps": [
+       {
+        "action": "SHIFT+OPT+F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Definition",
+      "icon": "px-external-link.bin",
+      "steps": [
+       {
+        "action": "F12",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Terminal",
+      "icon": "px-terminal.bin",
+      "steps": [
+       {
+        "action": "CTRL+`",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "vscode-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "developer",
+   "summary": "Commands, open file, comment, format, definition, terminal",
+   "note": "On Linux, Format is Ctrl+Shift+I.",
+   "profile": {
+    "name": "VS Code",
+    "wheel": "clicky",
+    "wheel_func": "tabs",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Commands",
+      "icon": "px-menu-square.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+P",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Open file",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CTRL+P",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Comment",
+      "icon": "px-code.bin",
+      "steps": [
+       {
+        "action": "CTRL+/",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Format",
+      "icon": "px-text-align-left.bin",
+      "steps": [
+       {
+        "action": "SHIFT+ALT+F",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Definition",
+      "icon": "px-external-link.bin",
+      "steps": [
+       {
+        "action": "F12",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Terminal",
+      "icon": "px-terminal.bin",
+      "steps": [
+       {
+        "action": "CTRL+`",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "formatting-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "office",
+   "summary": "Bold, italic, underline, headings, link. Word and Google Docs",
+   "note": "",
+   "profile": {
+    "name": "Formatting",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "CMD+SHIFT+Z",
+    "wheel_ccw": "CMD+Z",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Bold",
+      "icon": "px-heading.bin",
+      "steps": [
+       {
+        "action": "CMD+B",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Italic",
+      "icon": "px-quote-text-inline.bin",
+      "steps": [
+       {
+        "action": "CMD+I",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Underline",
+      "icon": "px-text-start-t.bin",
+      "steps": [
+       {
+        "action": "CMD+U",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Heading 1",
+      "icon": "px-heading-1.bin",
+      "steps": [
+       {
+        "action": "CMD+OPT+1",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Heading 2",
+      "icon": "px-heading-2.bin",
+      "steps": [
+       {
+        "action": "CMD+OPT+2",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Link",
+      "icon": "px-link.bin",
+      "steps": [
+       {
+        "action": "CMD+K",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "formatting-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "office",
+   "summary": "Bold, italic, underline, headings, link. Word and Google Docs",
+   "note": "",
+   "profile": {
+    "name": "Formatting",
+    "wheel": "clicky",
+    "wheel_func": "undo_redo",
+    "wheel_cw": "",
+    "wheel_ccw": "",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Bold",
+      "icon": "px-heading.bin",
+      "steps": [
+       {
+        "action": "CTRL+B",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Italic",
+      "icon": "px-quote-text-inline.bin",
+      "steps": [
+       {
+        "action": "CTRL+I",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Underline",
+      "icon": "px-text-start-t.bin",
+      "steps": [
+       {
+        "action": "CTRL+U",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Heading 1",
+      "icon": "px-heading-1.bin",
+      "steps": [
+       {
+        "action": "CTRL+ALT+1",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Heading 2",
+      "icon": "px-heading-2.bin",
+      "steps": [
+       {
+        "action": "CTRL+ALT+2",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Link",
+      "icon": "px-link.bin",
+      "steps": [
+       {
+        "action": "CTRL+K",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "slack-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "communication",
+   "summary": "Jump, unreads, mentions, threads, mark read. Wheel: channels",
+   "note": "",
+   "profile": {
+    "name": "Slack",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "ALT+DOWN",
+    "wheel_ccw": "ALT+UP",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Jump",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CMD+K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Unreads",
+      "icon": "px-inbox.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+A",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mentions",
+      "icon": "px-at-sign.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Threads",
+      "icon": "px-message-text.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Read",
+      "icon": "px-check.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "All read",
+      "icon": "px-checkbox-on.bin",
+      "steps": [
+       {
+        "action": "SHIFT+ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "slack-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "communication",
+   "summary": "Jump, unreads, mentions, threads, mark read. Wheel: channels",
+   "note": "",
+   "profile": {
+    "name": "Slack",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "ALT+DOWN",
+    "wheel_ccw": "ALT+UP",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Jump",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CTRL+K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Unreads",
+      "icon": "px-inbox.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+A",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mentions",
+      "icon": "px-at-sign.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Threads",
+      "icon": "px-message-text.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+T",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Read",
+      "icon": "px-check.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "All read",
+      "icon": "px-checkbox-on.bin",
+      "steps": [
+       {
+        "action": "SHIFT+ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "discord-mac",
+   "os": [
+    "mac"
+   ],
+   "category": "communication",
+   "summary": "Switcher, mute, deafen, answer, mark read. Wheel: channels",
+   "note": "",
+   "profile": {
+    "name": "Discord",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "ALT+DOWN",
+    "wheel_ccw": "ALT+UP",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Switcher",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CMD+K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Deafen",
+      "icon": "px-headphone.bin",
+      "steps": [
+       {
+        "action": "CMD+SHIFT+D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Answer",
+      "icon": "px-phone.bin",
+      "steps": [
+       {
+        "action": "CMD+ENTER",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Read",
+      "icon": "px-check.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "All read",
+      "icon": "px-checkbox-on.bin",
+      "steps": [
+       {
+        "action": "SHIFT+ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "discord-win",
+   "os": [
+    "win",
+    "linux"
+   ],
+   "category": "communication",
+   "summary": "Switcher, mute, deafen, answer, mark read. Wheel: channels",
+   "note": "",
+   "profile": {
+    "name": "Discord",
+    "wheel": "clicky",
+    "wheel_func": "custom",
+    "wheel_cw": "ALT+DOWN",
+    "wheel_ccw": "ALT+UP",
+    "detents": "",
+    "strength": "",
+    "led_mode": "",
+    "led_primary": "",
+    "led_secondary": "",
+    "led_brightness": "",
+    "buttons": [
+     {
+      "label": "Switcher",
+      "icon": "px-search.bin",
+      "steps": [
+       {
+        "action": "CTRL+K",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Mute",
+      "icon": "px-mic-off.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+M",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Deafen",
+      "icon": "px-headphone.bin",
+      "steps": [
+       {
+        "action": "CTRL+SHIFT+D",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Answer",
+      "icon": "px-phone.bin",
+      "steps": [
+       {
+        "action": "CTRL+ENTER",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "Read",
+      "icon": "px-check.bin",
+      "steps": [
+       {
+        "action": "ESC",
+        "delay": 0
+       }
+      ]
+     },
+     {
+      "label": "All read",
+      "icon": "px-checkbox-on.bin",
+      "steps": [
+       {
+        "action": "SHIFT+ESC",
+        "delay": 0
+       }
+      ]
+     }
+    ]
+   }
   }
  ],
  "icons": {
   "hp-mute.bin": "M10 4h2v1h-2zM9 5h3v1h-3zM8 6h4v1h-4zM7 7h2v1h-2zM10 7h2v1h-2zM4 8h4v1h-4zM10 8h2v1h-2zM4 9h2v1h-2zM10 9h2v1h-2zM14 9h1v1h-1zM18 9h1v1h-1zM4 10h2v1h-2zM10 10h2v1h-2zM15 10h1v1h-1zM17 10h1v1h-1zM4 11h2v1h-2zM10 11h2v1h-2zM16 11h1v1h-1zM4 12h2v1h-2zM10 12h2v1h-2zM15 12h1v1h-1zM17 12h1v1h-1zM4 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM18 13h1v1h-1zM4 14h4v1h-4zM10 14h2v1h-2zM7 15h2v1h-2zM10 15h2v1h-2zM8 16h4v1h-4zM9 17h3v1h-3zM10 18h2v1h-2z"
- }
+ },
+ "categories": [
+  [
+   "media",
+   "Media"
+  ],
+  [
+   "office",
+   "Office"
+  ],
+  [
+   "communication",
+   "Calls & chat"
+  ],
+  [
+   "creative",
+   "Creative"
+  ],
+  [
+   "developer",
+   "Developer"
+  ],
+  [
+   "system",
+   "System"
+  ]
+ ]
 }

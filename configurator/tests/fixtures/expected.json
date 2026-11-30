@@ -1189,6 +1189,16 @@
    ]
   ]
  },
+ "order_file": {
+  "files": [
+   "web-video.txt",
+   "browser.txt",
+   "sub/evil.txt",
+   "",
+   "Älter.txt"
+  ],
+  "text": "# Profile order, written by the configurator\nweb-video.txt\nbrowser.txt\nÄlter.txt\n"
+ },
  "profiles": {
   "edge.txt": {
    "input": "tests/fixtures/edge.txt",
