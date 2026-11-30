@@ -60,6 +60,14 @@ BLDCDriver6PWM driver(HP_MOT_U_H, HP_MOT_U_L,
  * jitter into a buzz under a resting finger.  `damping` stays tunable for
  * experiments.
  *
+ * How steep a click is, peak x strength x detent count in V/rad, is what
+ * sets the wheel buzzing under a resting finger: at 100 detents a 2.0 V
+ * peak rocked the wheel across 13 encoder counts at ~61 Hz; 1.4 V left a
+ * faint buzz under a firm finger and 1.2 V none, with clicks still clear.
+ * So the peak is capped at slope_max / (count x strength): nothing changes
+ * up to 60 detents at the default strength, and denser detents get gentler
+ * clicks rather than a buzz.
+ *
  * Live-tunable over serial (TUNE) so the feel can be dialled in without a
  * rebuild.  Core 0 writes single aligned floats, which the M0+ stores
  * atomically; core 1 reads them every loop.  Strength multiplies peak and
@@ -71,8 +79,9 @@ struct Tune {
     float deadband;      /* rad/s; speed below this is count jitter          */
     float lpf_tf;        /* s, shaft velocity low-pass                       */
     float vel_window;    /* s, minimum time the velocity is differenced over */
+    float slope_max;     /* V/rad, most peak x strength x detents allowed    */
 };
-volatile Tune g_tune = { 2.0f, 36.0f, 0.0f, 1.0f, 0.003f, 0.002f };
+volatile Tune g_tune = { 2.0f, 36.0f, 0.0f, 1.0f, 0.003f, 0.002f, 120.0f };
 
 float deadband(float v, float width) {
     if (v >  width) return v - width;
@@ -101,6 +110,7 @@ float torque_for(const hp_haptic_cmd_t &cmd, float angle, float velocity) {
             /* Share of plain sine: 1 up to 12 detents, less above, so that
              * blend * peak * n never exceeds the stiffness. */
             float peak  = g_tune.peak;
+            if (peak * k * n > g_tune.slope_max) peak = g_tune.slope_max / (k * n);
             float blend = g_tune.stiffness / (peak * n);
             if (blend > 1.0f) blend = 1.0f;
             float shape = blend * s + (1.0f - blend) * s * fabsf(s);
@@ -439,6 +449,7 @@ const TuneKey k_tune[] = {
     { "deadband",   &g_tune.deadband   },
     { "lpf_tf",     &g_tune.lpf_tf     },
     { "vel_window", &g_tune.vel_window },
+    { "slope_max",  &g_tune.slope_max  },
 };
 }
 
@@ -446,7 +457,8 @@ extern "C" bool hp_haptics_tune_set(const char *name, float value) {
     if (!(value >= 0.0f) || value > 1000.0f) return false;   /* also rejects NaN */
     for (const TuneKey &k : k_tune) {
         if (!strcmp(name, k.name)) {
-            if ((k.value == &g_tune.peak || k.value == &g_tune.stiffness) && value <= 0.0f) return false;
+            if ((k.value == &g_tune.peak || k.value == &g_tune.stiffness || k.value == &g_tune.slope_max) &&
+                value <= 0.0f) return false;
             *k.value = value;
             return true;
         }

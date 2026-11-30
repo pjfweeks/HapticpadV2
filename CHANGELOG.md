@@ -195,6 +195,17 @@ fitted, the first boot copies it into flash.
 
 ### Fixed
 
+- **Many clicks per turn no longer buzz.** At high counts each click was so
+  steep that the wheel buzzed under a resting finger (at 100 per turn it
+  rocked across 13 encoder steps at about 61 Hz). The click force is now
+  lowered just enough above 60 clicks per turn: 1.2 V instead of 2.0 V at
+  100, 0.6 V at 200. Below 60 nothing changes. The limit is `slope_max` in
+  `TUNE`.
+
+- **The pad's default clicks per turn is used.** A profile that doesn't set
+  its own count got 24, not the Pad settings value. It now follows Pad
+  settings, as the configurator already showed.
+
 - **No pop-up after picking from the profile list.** Choosing a profile from
   the list (hold NEXT or PREV) no longer shows its name in a box over the
   screen: the name is already in the strip.

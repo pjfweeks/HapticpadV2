@@ -372,7 +372,7 @@ static void reset_profile(void) {
     s_detents_set = false;
     memset(&s_current, 0, sizeof s_current);
     s_current.wheel_mode = HP_HAPTIC_CLICKY;
-    s_current.detents    = 24;
+    s_current.detents    = 0;     /* none given: the pad's haptic_detents */
     snprintf(s_current.name, sizeof s_current.name, "Profile");
     for (int i = 0; i < HP_MACRO_COUNT; i++) {
         snprintf(s_current.buttons[i].label, HP_LABEL_LEN, "%d", i + 1);

@@ -88,6 +88,7 @@ Changes last until the next reboot; to keep a value, change its default in
 | `deadband` | 1.0 | rad/s of speed ignored by `damping` |
 | `lpf_tf` | 0.003 | s, low-pass on the shaft velocity |
 | `vel_window` | 0.002 | s, minimum interval the velocity is measured over |
+| `slope_max` | 120 | V/rad, most peak × strength × detents; above it the peak is lowered, so dense detents don't buzz |
 
 `STATUS` samples at 100 Hz, which is too slow to see an oscillation in the
 wheel. `SCOPE <hz>` arms a one-shot capture of 512 loop samples; once it has

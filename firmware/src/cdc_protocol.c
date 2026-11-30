@@ -314,7 +314,7 @@ static void cmd_profile_dump(void) {
           p->led.has_brightness ? p->led.brightness : cfg->led_brightness);
     emitf("+wheel\t%s\r\n", hp_haptic_mode_name(p->wheel_mode));
     emitf("+wheel_func\t%s\r\n", p->wheel_func);
-    emitf("+detents\t%u\r\n", p->detents);
+    emitf("+detents\t%u\r\n", p->detents ? p->detents : hp_settings()->haptic_detents);
 
     hp_action_format(&p->wheel_cw, action, sizeof action);
     emitf("+wheel_cw\t%s\r\n", action);

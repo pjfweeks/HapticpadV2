@@ -74,7 +74,7 @@ typedef struct {
     char             name[HP_NAME_LEN];
     hp_profile_led_t led;
     hp_haptic_mode_t wheel_mode;
-    uint16_t         detents;
+    uint16_t         detents;            /* 0 = the pad's haptic_detents  */
     float            strength;           /* 0 = inherit the global setting */
     char             wheel_func[16];
     hp_step_t        wheel_cw;
