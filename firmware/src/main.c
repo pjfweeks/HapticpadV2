@@ -40,7 +40,8 @@
 
 #define TAG "main"
 
-#define SPLASH_MS      3000
+#define SPLASH_MS      3000   /* shortest splash                                 */
+#define SPLASH_MAX_MS  10000  /* a motor that never aligns: show the profile anyway */
 #define WATCHDOG_MS    4000
 #define CORE1_GRACE_MS 4000   /* FOC alignment on a cold start takes a moment */
 
@@ -137,6 +138,7 @@ int main(void) {
     hp_haptics_start();
 
     absolute_time_t splash_until = make_timeout_time_ms(SPLASH_MS);
+    absolute_time_t splash_limit = make_timeout_time_ms(SPLASH_MAX_MS);
     bool splash_done = false;
 
     watchdog_enable(WATCHDOG_MS, true);
@@ -155,10 +157,18 @@ int main(void) {
         hp_show_task();      /* SHOW: animation frames and tune notes       */
         watchdog_task();
 
+        /* The splash stays until the motor has aligned, since the boot
+         * chime is played through it, so the chime starts the moment the
+         * profile appears.  A motor that never aligns gives up the wait. */
         if (!splash_done && absolute_time_diff_us(get_absolute_time(), splash_until) <= 0) {
-            splash_done = true;
-            hp_ui_notify_activity();
-            hp_ui_show_profile();
+            hp_haptic_state_t st;
+            hp_ipc_state_get(&st);
+            if (st.ready || absolute_time_diff_us(get_absolute_time(), splash_limit) <= 0) {
+                splash_done = true;
+                hp_ui_notify_activity();
+                hp_ui_show_profile();
+                if (st.ready) hp_sound_play(HP_SOUND_BOOT);
+            }
         }
     }
 }

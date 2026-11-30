@@ -523,8 +523,7 @@ static void select_profile_from_list(void) {
         hp_ini_copy(hp_settings()->last_profile, HP_PATH_LEN,
                     hp_profile_filename(s_list_index));
         hp_settings_touch();
-        hp_ui_toast("%s", hp_profile_current()->name);
-        go(HP_SCREEN_PROFILE);
+        go(HP_SCREEN_PROFILE);           /* its name is in the strip: no toast */
     } else {
         hp_ui_toast("Load failed");
     }

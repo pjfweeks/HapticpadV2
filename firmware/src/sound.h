@@ -17,7 +17,7 @@ extern "C" {
 #endif
 
 typedef enum {
-    HP_SOUND_BOOT = 0,     /* played once, when the motor is first ready */
+    HP_SOUND_BOOT = 0,     /* played by main.c as the splash ends        */
     HP_SOUND_COUNT
 } hp_sound_t;
 

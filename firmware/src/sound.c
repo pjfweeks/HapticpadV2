@@ -77,7 +77,6 @@ static const note_t *s_notes;
 static uint8_t  s_count, s_index;
 static float    s_volts;
 static absolute_time_t s_next;
-static bool     s_boot_played;
 
 static const chime_t *boot_chime(void) {
     uint8_t n = hp_settings()->boot_chime;
@@ -126,14 +125,6 @@ bool hp_sound_preview(const char *name, float pct) {
 }
 
 void hp_sound_task(void) {
-    /* The boot chime waits for FOC alignment: before that core 1 isn't
-     * running the loop that plays tones. */
-    if (!s_boot_played) {
-        hp_haptic_state_t st;
-        hp_ipc_state_get(&st);
-        if (st.ready) { s_boot_played = true; hp_sound_play(HP_SOUND_BOOT); }
-    }
-
     if (!s_notes || absolute_time_diff_us(get_absolute_time(), s_next) > 0) return;
     if (s_index >= s_count) { s_notes = NULL; return; }
 

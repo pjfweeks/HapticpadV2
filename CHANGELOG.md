@@ -177,6 +177,16 @@ fitted, the first boot copies it into flash.
 
 ### Fixed
 
+- **No pop-up after picking from the profile list.** Choosing a profile from
+  the list (hold NEXT or PREV) no longer shows its name in a box over the
+  screen: the name is already in the strip.
+
+- **The boot chime starts as the splash screen ends.** The splash lasted a
+  fixed 3 s, while the chime waited for the motor to align, which takes
+  longer, so it came a while after the profile appeared. The splash now
+  stays until the motor is ready (at least 3 s, at most 10 s) and the chime
+  starts the moment it goes.
+
 - **Shortcuts with letters no longer add Shift.** A letter in a key
   combination was read as a character to type, so a capital, as the
   configurator records them and the starter profiles and presets write

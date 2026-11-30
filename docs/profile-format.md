@@ -109,6 +109,22 @@ btn3_action=TEXT:lorenzo@example.com,0
 Delays do not block anything: the display, the LEDs and the wheel keep running
 while a macro plays out.
 
+## Profile order
+
+PREV and NEXT step through the profiles alphabetically by file name, unless
+`/profiles/order.cfg` lists them: one file name per line, `#` starts a
+comment. The files it names come first, in its order; any others follow
+alphabetically; names of files that no longer exist are skipped. The
+configurator writes it when you reorder profiles. It is `.cfg`, not `.txt`,
+because every `.txt` file in `/profiles/` is a profile.
+
+```ini
+# Profile order, written by the configurator
+browser.txt
+web-video.txt
+excel.txt
+```
+
 ## Inheritance
 
 The device settings in `/config.txt` are the defaults. A profile overrides

@@ -11,6 +11,7 @@
 #define TAG "prof"
 
 #define PROFILE_DIR "/profiles"
+#define ORDER_FILE  PROFILE_DIR "/order.cfg"   /* not .txt: that would be a profile */
 
 static char  s_files[HP_MAX_PROFILES][HP_PATH_LEN];
 static char  s_names[HP_MAX_PROFILES][HP_NAME_LEN];
@@ -101,6 +102,41 @@ static void read_name(int i) {
     }
 }
 
+/* Puts the files named in /profiles/order.cfg, one per line, first and in
+ * that order; the rest keep their alphabetical order after them.  Names
+ * that are not in the list of profiles, and lines starting with '#', are
+ * skipped, so a stale or hand-edited file can't break anything. */
+static void apply_order(void) {
+    static char buf[HP_FILE_BUF_BYTES + 1];
+    size_t len = 0;
+    if (!hp_storage_exists(ORDER_FILE) || !hp_storage_read(ORDER_FILE, buf, HP_FILE_BUF_BYTES, &len)) return;
+    buf[len] = '\0';
+
+    int placed = 0;                      /* s_files[0..placed) are in order */
+    for (char *line = buf; line && *line && placed < s_count; ) {
+        char *next = strchr(line, '\n');
+        if (next) *next++ = '\0';
+        while (*line == ' ' || *line == '\t') line++;
+        char *end = line + strlen(line);
+        while (end > line && (end[-1] == '\r' || end[-1] == ' ' || end[-1] == '\t')) *--end = '\0';
+
+        if (*line && *line != '#') {
+            for (int i = placed; i < s_count; i++) {
+                if (strcasecmp(s_files[i], line)) continue;
+                /* Move it to slot `placed`, shifting the rest down one so
+                 * the unlisted files stay alphabetical. */
+                char key[HP_PATH_LEN];
+                memcpy(key, s_files[i], HP_PATH_LEN);
+                memmove(s_files[placed + 1], s_files[placed], (size_t)(i - placed) * HP_PATH_LEN);
+                memcpy(s_files[placed], key, HP_PATH_LEN);
+                placed++;
+                break;
+            }
+        }
+        line = next;
+    }
+}
+
 void hp_profile_scan(void) {
     s_count = 0;
 
@@ -123,6 +159,8 @@ void hp_profile_scan(void) {
         }
         memcpy(s_files[j + 1], key, HP_PATH_LEN);
     }
+
+    apply_order();
 
     /* Each profile's name, for the profile list. */
     for (int i = 0; i < s_count; i++) read_name(i);
