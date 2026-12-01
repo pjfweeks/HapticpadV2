@@ -107,6 +107,13 @@
 
 ### Fixed
 
+- **The wheel counts each click as it lands.** A turn was counted one
+  click's width from wherever the last count happened, not where the clicks
+  are, so the number in the menu (or a scroll) could change as soon as the
+  wheel started moving, or a second after it had settled into the next
+  click. Counts now follow the clicks themselves: one as the wheel drops
+  into each click, in either direction.
+
 - **Many clicks per turn no longer buzz.** At high counts each click was so
   steep that the wheel buzzed under a resting finger (at 100 per turn it
   rocked across 13 encoder steps at about 61 Hz). The click force is now

@@ -132,31 +132,52 @@ float torque_for(const hp_haptic_cmd_t &cmd, float angle, float velocity) {
 /* --- detent ticks ---------------------------------------------------- */
 
 /* Reports one tick per detent crossed, in whichever mode - a free-spinning
- * wheel still has to scroll. */
-void emit_ticks(const hp_haptic_cmd_t &cmd, float angle, float &last_tick_angle) {
+ * wheel still has to scroll.
+ *
+ * The ticks follow the same grid as the clicky wells (multiples of
+ * 2*pi/detents), so the count changes as the wheel drops into the next well,
+ * where the click is felt.  They used to be counted one step from wherever
+ * the last tick fired, a point unrelated to the wells: the count then changed
+ * anywhere from just after leaving a well to a second after settling into the
+ * next one, as the wheel crept the last bit of the way.
+ *
+ * A tick fires once the wheel is within CAPTURE of a well's centre, in steps:
+ * past the crest between wells (0.5) and falling into the next one.  The gap
+ * between 0.3 and 0.7 is the hysteresis that stops a wheel resting on a crest
+ * ticking back and forth. */
+static constexpr float CAPTURE = 0.3f;
+
+static int32_t nearest_well(float angle, float step) {
+    return (int32_t)lroundf(angle / step);
+}
+
+void emit_ticks(const hp_haptic_cmd_t &cmd, float angle, int32_t &last_well) {
     uint16_t detents = cmd.detents ? cmd.detents : 24;
 
     /* Cached across iterations: the divide only matters when the profile
-     * changes the detent count, which is roughly never. */
+     * changes the detent count, which is roughly never.  A new count is a
+     * new grid: start counting from wherever the wheel is on it. */
     static uint16_t cached_detents = 0;
-    static float step = 0.0f;
+    static float per_rad = 0.0f;     /* wells per radian: a multiply, not a divide */
     if (detents != cached_detents) {
         cached_detents = detents;
-        step = _2PI / (float)detents;
+        per_rad = (float)detents / _2PI;
+        last_well = (int32_t)lroundf(angle * per_rad);
+        return;
     }
 
-    float delta = angle - last_tick_angle;
+    float x = angle * per_rad;
+    int32_t well = (int32_t)lroundf(x);
+    if (well == last_well || fabsf(x - (float)well) > CAPTURE) return;
 
-    /* A single pass may need to emit several ticks if the wheel was spun hard
-     * between iterations, but cap it so a glitch cannot flood the queue. */
-    int guard = 0;
-    while (fabsf(delta) >= step && guard++ < 32) {
-        int8_t dir = delta > 0 ? 1 : -1;
-        hp_ipc_tick_push(dir);
-        last_tick_angle += (float)dir * step;
-        delta = angle - last_tick_angle;
-    }
-    if (guard >= 32) last_tick_angle = angle;
+    /* Several wells at once after a hard spin; capped so a glitch cannot
+     * flood the queue. */
+    int32_t n = well - last_well;
+    int8_t dir = n > 0 ? 1 : -1;
+    int32_t count = n > 0 ? n : -n;
+    if (count > 32) count = 32;
+    for (int32_t i = 0; i < count; i++) hp_ipc_tick_push(dir);
+    last_well = well;
 }
 
 /* --- scope ----------------------------------------------------------- */
@@ -348,7 +369,7 @@ void core1_entry() {
     hp_ipc_cmd_get(&cmd);
     uint32_t calibrate_seen = cmd.calibrate_seq;
 
-    float last_tick_angle = sensor.getAngle();
+    int32_t last_well = 0;           /* set on the first pass by emit_ticks */
     bool  motor_enabled   = true;
 
     uint32_t loops = 0;
@@ -381,7 +402,7 @@ void core1_entry() {
             state.ready = true;
             state.fault = motor.motor_status == FOCMotorStatus::motor_ready
                         ? HP_FAULT_NONE : HP_FAULT_ALIGN_FAILED;
-            last_tick_angle = sensor.getAngle();
+            last_well = nearest_well(sensor.getAngle(), _2PI / (float)(cmd.detents ? cmd.detents : 24));
         }
 
         if (cmd.enabled != motor_enabled) {
@@ -396,7 +417,7 @@ void core1_entry() {
         float angle    = sensor.getAngle();
         float velocity = motor.shaft_velocity;
 
-        emit_ticks(cmd, angle, last_tick_angle);
+        emit_ticks(cmd, angle, last_well);
 
         tone_poll();
         /* A parked motor plays nothing, and a tone asked for while parked is
