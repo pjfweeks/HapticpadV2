@@ -390,14 +390,18 @@ static void handle_command(char *line) {
          * EXPORT        flash -> card
          * FACTORY YES   erase flash back to the starter set, then reload */
         bool factory = !strcasecmp(verb, "FACTORY");
-        if (factory && !(arg1 && !strcmp(arg1, "YES"))) {
+        if (factory && !(arg1 && !strcasecmp(arg1, "YES"))) {
             reply_err("FACTORY erases every profile and setting; send FACTORY YES");
             return;
         }
+        bool import = !strcasecmp(verb, "IMPORT");
         int n = factory ? hp_storage_factory()
-              : !strcasecmp(verb, "IMPORT") ? hp_storage_import() : hp_storage_export();
+              : import ? hp_storage_import() : hp_storage_export();
         if (n < 0) { reply_err("%s", hp_storage_last_error()); return; }
-        if (strcasecmp(verb, "EXPORT")) reload_everything();
+        /* Reload after an import that copied anything, even one that also
+         * failed partway, so the pad runs on what flash now holds. */
+        if (factory || (import && n > 0)) reload_everything();
+        if (!factory && hp_storage_copy_failed()) { reply_err("%s", hp_storage_last_error()); return; }
         reply_ok("%d files", n);
     }
     else if (!strcasecmp(verb, "RELOAD")) {

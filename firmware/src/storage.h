@@ -74,6 +74,10 @@ int hp_storage_import(void);      /* card -> flash */
 int hp_storage_export(void);      /* flash -> card */
 int hp_storage_factory(void);     /* erase flash, unpack the starter set */
 
+/* Files or folders the last import or export could not copy.  When it is
+ * not 0, hp_storage_last_error() says how many were copied and failed. */
+int hp_storage_copy_failed(void);
+
 /* How the flash was filled on this boot: "existing", "card", "starter". */
 const char *hp_storage_first_boot(void);
 

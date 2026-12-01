@@ -36,7 +36,7 @@ extern char __flash_binary_end;                        /* from the SDK linker sc
 
 static lfs_t    s_lfs;
 static bool     s_mounted;
-static char     s_error[64] = "not initialised";
+static char     s_error[96] = "not initialised";
 static uint32_t s_chip_bytes;
 
 static FATFS    s_card_fs;
@@ -436,6 +436,7 @@ static FILINFO         s_fno;
 static lfs_file_t      s_lfile;
 static struct lfs_info s_info;
 static char            s_real[HP_PATH_LEN];
+static int             s_copy_failed;   /* files or folders that could not be copied */
 
 static bool join(char *out, size_t size, const char *dir, const char *name) {
     int n = snprintf(out, size, "%s%s%s", dir, strcmp(dir, "/") ? "/" : "", name);
@@ -453,30 +454,39 @@ static bool card_skip(const FILINFO *fno) {
 static int card_to_flash(const char *dir, int depth) {
     if (depth > COPY_DEPTH) return 0;
     DIR d;
-    if (f_opendir(&d, dir) != FR_OK) return 0;
+    if (f_opendir(&d, dir) != FR_OK) { s_copy_failed++; return 0; }
     int count = 0;
     char path[HP_PATH_LEN];
-    while (f_readdir(&d, &s_fno) == FR_OK && s_fno.fname[0]) {
+    FRESULT fr;
+    while ((fr = f_readdir(&d, &s_fno)) == FR_OK && s_fno.fname[0]) {
         if (card_skip(&s_fno) || !join(path, sizeof path, dir, s_fno.fname)) continue;
         if (s_fno.fattrib & AM_DIR) {
             hp_storage_mkdir(path);
             count += card_to_flash(path, depth + 1);
             continue;
         }
-        if (f_open(&s_fil, path, FA_READ) != FR_OK) continue;
+        if (f_open(&s_fil, path, FA_READ) != FR_OK) {
+            s_copy_failed++;
+            HP_LOGW(TAG, "import: cannot read %s", path);
+            continue;
+        }
         if (!resolve(path, s_real, sizeof s_real)) snprintf(s_real, sizeof s_real, "%s", path);
         if (lfs_file_opencfg(&s_lfs, &s_lfile, s_real, LFS_O_WRONLY | LFS_O_CREAT | LFS_O_TRUNC,
-                             &s_file_cfg) == 0) {
+                             &s_file_cfg) != 0) {
+            s_copy_failed++;
+            HP_LOGW(TAG, "import: cannot write %s", s_real);
+        } else {
             UINT got;
             bool ok = true;
             while (f_read(&s_fil, s_chunk, sizeof s_chunk, &got) == FR_OK && got) {
                 if (lfs_file_write(&s_lfs, &s_lfile, s_chunk, got) != (lfs_ssize_t)got) { ok = false; break; }
             }
             if (lfs_file_close(&s_lfs, &s_lfile) == 0 && ok) count++;
-            else HP_LOGW(TAG, "import: %s failed", path);
+            else { s_copy_failed++; HP_LOGW(TAG, "import: %s failed", path); }
         }
         f_close(&s_fil);
     }
+    if (fr != FR_OK) s_copy_failed++;               /* the listing itself failed */
     f_closedir(&d);
     return count;
 }
@@ -484,7 +494,7 @@ static int card_to_flash(const char *dir, int depth) {
 static int flash_to_card(const char *dir, int depth) {
     if (depth > COPY_DEPTH) return 0;
     lfs_dir_t d;
-    if (lfs_dir_open(&s_lfs, &d, dir) != 0) return 0;
+    if (lfs_dir_open(&s_lfs, &d, dir) != 0) { s_copy_failed++; return 0; }
     int count = 0;
     char path[HP_PATH_LEN];
     while (lfs_dir_read(&s_lfs, &d, &s_info) > 0) {
@@ -494,8 +504,15 @@ static int flash_to_card(const char *dir, int depth) {
             count += flash_to_card(path, depth + 1);
             continue;
         }
-        if (lfs_file_opencfg(&s_lfs, &s_lfile, path, LFS_O_RDONLY, &s_file_cfg) != 0) continue;
-        if (f_open(&s_fil, path, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+        if (lfs_file_opencfg(&s_lfs, &s_lfile, path, LFS_O_RDONLY, &s_file_cfg) != 0) {
+            s_copy_failed++;
+            HP_LOGW(TAG, "export: cannot read %s", path);
+            continue;
+        }
+        if (f_open(&s_fil, path, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) {
+            s_copy_failed++;
+            HP_LOGW(TAG, "export: cannot write %s", path);
+        } else {
             lfs_ssize_t got;
             UINT wrote;
             bool ok = true;
@@ -503,7 +520,7 @@ static int flash_to_card(const char *dir, int depth) {
                 if (f_write(&s_fil, s_chunk, (UINT)got, &wrote) != FR_OK || wrote != (UINT)got) { ok = false; break; }
             }
             if (f_close(&s_fil) == FR_OK && ok && got >= 0) count++;
-            else HP_LOGW(TAG, "export: %s failed", path);
+            else { s_copy_failed++; HP_LOGW(TAG, "export: %s failed", path); }
         }
         lfs_file_close(&s_lfs, &s_lfile);
     }
@@ -511,21 +528,35 @@ static int flash_to_card(const char *dir, int depth) {
     return count;
 }
 
+/* A copy that skipped anything leaves its reason here, so a pulled card is
+ * not reported as a successful copy of nothing. */
+static void copy_result_error(const char *what, int copied) {
+    if (s_copy_failed)
+        snprintf(s_error, sizeof s_error, "%s: %d copied, %d failed - is the card still in? (RESCAN)",
+                 what, copied, s_copy_failed);
+    else
+        s_error[0] = '\0';
+}
+
+int hp_storage_copy_failed(void) { return s_copy_failed; }
+
 int hp_storage_import(void) {
     if (!s_mounted) return -1;
     if (!s_card) { snprintf(s_error, sizeof s_error, "no SD card"); return -1; }
+    s_copy_failed = 0;
     int n = card_to_flash("/", 0);
-    HP_LOGI(TAG, "imported %d files from the card", n);
-    s_error[0] = '\0';
+    HP_LOGI(TAG, "imported %d files from the card, %d failed", n, s_copy_failed);
+    copy_result_error("import", n);
     return n;
 }
 
 int hp_storage_export(void) {
     if (!s_mounted) return -1;
     if (!s_card) { snprintf(s_error, sizeof s_error, "no SD card"); return -1; }
+    s_copy_failed = 0;
     int n = flash_to_card("/", 0);
-    HP_LOGI(TAG, "exported %d files to the card", n);
-    s_error[0] = '\0';
+    HP_LOGI(TAG, "exported %d files to the card, %d failed", n, s_copy_failed);
+    copy_result_error("export", n);
     return n;
 }
 
