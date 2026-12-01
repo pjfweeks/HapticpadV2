@@ -148,9 +148,15 @@ bool hp_char_to_key(char c, uint8_t *key, uint8_t *modifier) {
 /* Splits "CTRL+SHIFT+F12" on '+' and folds each token into the step.  A '+'
  * that is meant literally can be written as the last token, since a trailing
  * empty token is treated as the plus key. */
+/* Up to HP_STEP_KEYS keys plus modifiers.  Anything it cannot represent is
+ * refused rather than trimmed: "A+B+C+D" used to send A+B+C, and "CTRL+"
+ * sent Ctrl alone. */
 static bool parse_combo(const char *s, hp_step_t *out) {
     size_t nkeys = 0;
     const char *tok = s;
+    bool literal_plus = false;      /* the last token was the key '+' */
+
+#define ADD_KEY(k) do { if (nkeys >= HP_STEP_KEYS) return false; out->keys[nkeys++] = (k); } while (0)
 
     for (;;) {
         const char *plus = strchr(tok, '+');
@@ -159,28 +165,32 @@ static bool parse_combo(const char *s, hp_step_t *out) {
         if (len == 0 && plus) {
             /* "CTRL++" - the second plus is the literal key. */
             uint8_t k, m;
-            if (hp_char_to_key('+', &k, &m) && nkeys < HP_STEP_KEYS) {
-                out->keys[nkeys++] = k;
-                out->modifiers |= m;
-            }
-        } else if (len > 0) {
+            if (!hp_char_to_key('+', &k, &m)) return false;
+            ADD_KEY(k);
+            out->modifiers |= m;
+            literal_plus = true;
+        } else if (len == 0) {
+            /* Nothing after the last '+': fine after a literal plus ("+",
+             * "CTRL++"), an unfinished combination otherwise ("CTRL+"). */
+            if (!literal_plus) return false;
+        } else {
+            literal_plus = false;
             uint8_t mod;
             if (lookup_modifier(tok, len, &mod)) {
                 out->modifiers |= mod;
             } else {
                 uint8_t key;
                 if (lookup_named_key(tok, len, &key)) {
-                    if (nkeys < HP_STEP_KEYS) out->keys[nkeys++] = key;
+                    ADD_KEY(key);
                 } else if (len == 1 && isalpha((unsigned char)tok[0])) {
                     /* A letter names its key, in either case: "CTRL+L" is
                      * Ctrl and L, not Ctrl and a capital L (Ctrl+Shift+L).
                      * Shift is only ever added when SHIFT is written. */
-                    if (nkeys < HP_STEP_KEYS)
-                        out->keys[nkeys++] = (uint8_t)(HID_KEY_A + (toupper((unsigned char)tok[0]) - 'A'));
+                    ADD_KEY((uint8_t)(HID_KEY_A + (toupper((unsigned char)tok[0]) - 'A')));
                 } else if (len == 1) {
                     uint8_t k, m;
                     if (!hp_char_to_key(tok[0], &k, &m)) return false;
-                    if (nkeys < HP_STEP_KEYS) out->keys[nkeys++] = k;
+                    ADD_KEY(k);
                     out->modifiers |= m;
                 } else {
                     return false;
@@ -191,6 +201,7 @@ static bool parse_combo(const char *s, hp_step_t *out) {
         if (!plus) break;
         tok = plus + 1;
     }
+#undef ADD_KEY
 
     return nkeys > 0 || out->modifiers != 0;
 }
@@ -340,6 +351,8 @@ void hp_action_format(const hp_step_t *step, char *dst, size_t dst_size) {
         else if (step->mouse_buttons == MOUSE_BUTTON_LEFT)   append(dst, dst_size, "MOUSE_LEFT");
         else if (step->mouse_buttons == MOUSE_BUTTON_RIGHT)  append(dst, dst_size, "MOUSE_RIGHT");
         else if (step->mouse_buttons == MOUSE_BUTTON_MIDDLE) append(dst, dst_size, "MOUSE_MIDDLE");
+        else if (step->mouse_buttons == MOUSE_BUTTON_BACKWARD) append(dst, dst_size, "MOUSE_BACK");
+        else if (step->mouse_buttons == MOUSE_BUTTON_FORWARD)  append(dst, dst_size, "MOUSE_FWD");
         return;
     }
 
@@ -357,10 +370,19 @@ void hp_action_format(const hp_step_t *step, char *dst, size_t dst_size) {
             snprintf(one, sizeof one, "0");
         } else if (k >= HID_KEY_F1 && k <= HID_KEY_F12) {
             snprintf(one, sizeof one, "F%d", k - HID_KEY_F1 + 1);
+        } else if (k >= HID_KEY_F13 && k <= HID_KEY_F24) {
+            snprintf(one, sizeof one, "F%d", k - HID_KEY_F13 + 13);
         } else {
             one[0] = '\0';
             for (size_t j = 0; j < sizeof k_keys / sizeof k_keys[0]; j++) {
                 if (k_keys[j].code == k) { snprintf(one, sizeof one, "%s", k_keys[j].name); break; }
+            }
+            /* A punctuation key reads as its unshifted character: "?" is
+             * SHIFT+/ rather than SHIFT+0x38. */
+            for (int c = '!'; !one[0] && c <= '~'; c++) {
+                uint8_t ck, cm;
+                if (!isalnum(c) && hp_char_to_key((char)c, &ck, &cm) && ck == k && !cm)
+                    snprintf(one, sizeof one, "%c", c);
             }
             if (!one[0]) snprintf(one, sizeof one, "0x%02X", k);
         }
