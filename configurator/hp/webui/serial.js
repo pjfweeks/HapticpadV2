@@ -161,6 +161,20 @@ export class PadLink {
   rescan() { return this.expect("RESCAN", 10000); }
   reload() { return this.expect("RELOAD", 10000); }
 
+  /* The pad takes one TEST at a time: while a long TEXT: from the step
+   * before is still being typed it answers "ERR busy", so wait for it. */
+  async testAction(action, wait = 5000) {
+    const deadline = Date.now() + wait;
+    for (;;) {
+      const reply = await this.command(`TEST ${action}`);
+      if (reply.ok) return reply;
+      if (!(reply.message || "").startsWith("busy") || Date.now() > deadline) {
+        throw new ProtocolError(reply.message || "command failed");
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
   async profiles() {
     const r = await this.expect("PROFILES");
     return r.rows().filter((row) => row.length >= 2)

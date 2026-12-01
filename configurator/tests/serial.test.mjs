@@ -41,7 +41,7 @@ function fakePad({replies = {}, chunk = 0, logs = []} = {}) {
       return send(out + `OK ${data.length}\r\n`);
     }
     for (const l of logs) send(`#${l}\r\n`);              // logs interleave with replies
-    if (line in replies) send(replies[line]);
+    if (line in replies) send(typeof replies[line] === "function" ? replies[line]() : replies[line]);
     // anything else: silence (lets timeouts be tested)
   };
   const write = async (bytes) => {
@@ -113,6 +113,18 @@ test("commands sent together are answered in order, one at a time", async () => 
   const link = linkTo(pad);
   const [a, b, c] = await Promise.all([link.command("A"), link.command("B"), link.command("C")]);
   assert.deepEqual([a.message, a.data, b.message, b.data, c.message], ["a", ["1"], "b", ["2"], "c"]);
+});
+
+test("TEST waits while the pad is busy typing, and other errors still throw", async () => {
+  let busy = 2;
+  const pad = fakePad({replies: {
+    "TEST ENTER": () => (busy-- > 0 ? "ERR busy: the previous TEST is still being sent\r\n" : "OK sent ENTER\r\n"),
+    "TEST NOPE": "ERR cannot parse 'NOPE'\r\n",
+  }});
+  const link = linkTo(pad);
+  assert.equal((await link.testAction("ENTER")).message, "sent ENTER");
+  assert.equal(busy, -1);
+  await assert.rejects(link.testAction("NOPE"), /cannot parse/);
 });
 
 test("a closed link fails the waiting command and refuses new ones", async () => {

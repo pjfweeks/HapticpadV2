@@ -258,7 +258,7 @@ export class LocalBackend {
     }
 
     // --- actions ---
-    if (path === "/api/test") return {message: (await link.expect(`TEST ${payload.action}`)).message};
+    if (path === "/api/test") return {message: (await link.testAction(payload.action)).message};
     if (path === "/api/chime") {
       const name = String(payload.name ?? "").toLowerCase();
       const volume = Number(payload.volume);

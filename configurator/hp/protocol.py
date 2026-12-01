@@ -234,8 +234,19 @@ class PadClient(object):
     def mkdir(self, path):
         return self.expect("MKDIR %s" % path, timeout=5.0)
 
-    def test_action(self, action):
-        return self.expect("TEST %s" % action)
+    def test_action(self, action, wait=5.0):
+        # The pad takes one TEST at a time.  A long TEXT: from the step
+        # before is typed over a second or so, and the next step's TEST is
+        # answered "ERR busy" until it is done: wait for it, as the pad
+        # itself does when the key is pressed.
+        deadline = time.monotonic() + wait
+        while True:
+            reply = self.command("TEST %s" % action)
+            if reply.ok:
+                return reply
+            if not (reply.message or "").startswith("busy") or time.monotonic() > deadline:
+                raise ProtocolError(reply.message or "command failed")
+            time.sleep(0.05)
 
     def set_log_level(self, level):
         return self.expect("LOG %s" % level)
