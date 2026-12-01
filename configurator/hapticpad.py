@@ -2,8 +2,8 @@
 """HapticPad configurator.
 
 Edits everything the pad can be configured with - profiles, macros, icons, LED
-and haptic settings - over the USB serial link, writing straight to the card
-inside the device.  The SD card never has to come out.
+and haptic settings - over the USB serial link, writing straight to the pad's
+own flash.  No SD card is needed.
 
     python3 hapticpad.py
 

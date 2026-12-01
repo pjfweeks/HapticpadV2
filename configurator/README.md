@@ -192,8 +192,10 @@ python3 -m http.server 8766 --bind 127.0.0.1 -d hp/webui
 `serial-test.html` in the same folder exercises the serial protocol alone.
 
 The published copy at https://pjfweeks.github.io/HapticpadV2/ is deployed by
-`.github/workflows/pages.yml` on every push that changes `hp/webui/`, and on
-every release. The workflow also writes `latest.json` beside the page,
+`.github/workflows/pages.yml` on every push to `main` that changes `hp/webui/`,
+and on every release, provided the `github-pages` environment allows `v*` tags
+to deploy (by default it allows only `main`; otherwise run
+`gh workflow run pages --ref main` after publishing a release). The workflow also writes `latest.json` beside the page,
 naming the newest release and its UF2. When a pad with older firmware
 connects, the page says so and offers the download, at the top of Pad
 settings.
