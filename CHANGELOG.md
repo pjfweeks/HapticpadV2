@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 2.1.1 (not yet released)
 
 ### Added
+
+- **`GET <key>`** reads one setting (`+key<TAB>value`). It was documented
+  but missing. `CONFIG`, which returns the whole `config.txt`, is now
+  documented.
 
 - **Profiles can be put in any order.** Drag them in the configurator's
   profile list. The order is kept on the pad in `/profiles/order.cfg`, which PREV and NEXT
@@ -41,7 +45,7 @@
   on a later visit; `serial-test.html` exercises it against a pad, and
   `configurator/tests/` tests it under Node with a simulated pad.
 - **The whole configurator in the browser.** Served as plain files, the
-  page now runs its own backend (`hp/webui/local.js`), the same 30 calls as
+  page now runs its own backend (`hp/webui/local.js`), the same 31 calls as
   the Python server, over Web Serial: profiles, icons, the screen preview,
   settings, chimes, Kitty mode, backup and restore. The first visit asks to
   pick the pad once (**Connect your HapticPad**); later visits connect by
@@ -67,6 +71,113 @@
   Chrome, including a new test that opens the page in headless Chrome:
   the page loading as plain files, and imported images converting to
   Python's icons through the browser's own decoder.
+
+### Changed
+
+- **The configurator's profile controls sit by the name.** The dropdown in
+  the top bar is gone: arrows either side of the profile's name step through
+  profiles, the `2 / 6` counter beside it opens the searchable list, and the
+  `⋯` menu adds New profile to Duplicate and Delete. Clicking PREV or NEXT in
+  the drawing now explains what they do on the pad (tap, hold, both
+  together), with the profile list and settings menu drawn as the pad draws
+  them. Pad settings is split into Screen, Wheel, Light, Sound and Tools
+  tabs, Tools taking over from Advanced. The side panel is wider, so the
+  wheel's and the light ring's choices sit three to a row and the wheel's
+  settings fit without scrolling.
+
+- **The settings menu labels its keys.** A row along the top names what the
+  keys above the screen do: key 3 is SELECT, or EDIT on a value and DONE
+  while editing; key 2 is BACK, or CANCEL while editing, which puts the
+  value back as it was. Key 1 no longer selects.
+
+- **The v1 screen layout.** Three cells along the top and three along the
+  bottom, each beside its key and divided by lines, with the profile name
+  and the 2/6 counter in a strip between two lines across the middle; the
+  header bar is gone. Icons are drawn at 16x16 next to their key, with the
+  label between icon and strip in small 3x5 capitals (ten characters fit).
+  An icon that fits in 16x16, as most do, is drawn pixel for pixel, a bigger
+  one is shrunk by 2/3. Icon files are unchanged. The configurator's screen preview draws the same, in both
+  versions.
+
+- **Menu values match what they change.** Detents moves by one over
+  1–200, as `SET` and the configurator allow, instead of by two over
+  2–100. A value the profile overrides (now also Haptic and Detents) shows
+  in brackets, and while it is edited the screen shows the pad-wide value
+  being changed.
+
+### Fixed
+
+- **Many clicks per turn no longer buzz.** At high counts each click was so
+  steep that the wheel buzzed under a resting finger (at 100 per turn it
+  rocked across 13 encoder steps at about 61 Hz). The click force is now
+  lowered just enough above 60 clicks per turn: 1.2 V instead of 2.0 V at
+  100, 0.6 V at 200. Below 60 nothing changes. The limit is `slope_max` in
+  `TUNE`.
+
+- **The pad's default clicks per turn is used.** A profile that doesn't set
+  its own count got 24, not the Pad settings value. It now follows Pad
+  settings, as the configurator already showed.
+
+- **No pop-up after picking from the profile list.** Choosing a profile from
+  the list (hold NEXT or PREV) no longer shows its name in a box over the
+  screen: the name is already in the strip.
+
+- **The boot chime starts as the splash screen ends.** The splash lasted a
+  fixed 3 s, while the chime waited for the motor to align, which takes
+  longer, so it came a while after the profile appeared. The splash now
+  stays until the motor is ready (at least 3 s, at most 10 s) and the chime
+  starts the moment it goes.
+
+- **Shortcuts with letters no longer add Shift.** A letter in a key
+  combination was read as a character to type, so a capital, as the
+  configurator records them and the starter profiles and presets write
+  them, added Shift: `CTRL+L` sent Ctrl+Shift+L, and `K` sent Shift+K. A
+  letter now names its key in either case; Shift is only sent when `SHIFT`
+  is written. Typed text (`TEXT:`) still types capitals.
+
+- **A long `TEXT:` from TEST or the wheel no longer types forever.** Text
+  longer than about 48 characters, sent by the configurator's test button,
+  `TEST` or a wheel action, typed its first character over and over until
+  the pad was unplugged. It now types once. The wheel no longer types such a
+  text twice, and a `TEST` sent while one is still typing answers
+  `ERR busy`.
+
+- **HOLD holds.** The first key after `HOLD:CTRL` let go of Ctrl, so
+  `HOLD:CTRL;C;V;RELEASE` typed "cv". Held keys and modifiers now stay down
+  through every step until `RELEASE`.
+
+- **EXPORT and IMPORT report files they could not copy.** With the card
+  pulled out, `EXPORT` answered `OK 0 files`, which looks like a finished
+  backup. Both now answer `ERR` with the number copied and failed.
+
+- **SET checks its values.** `contrast 256` wrapped to 0,
+  `screensaver_sec 70000` to 4464, unreadable values silently became the
+  default, and `haptic_strength nan` reached the motor. Values are now
+  parsed strictly and range-checked; `SET` answers `ERR bad value for <key>`
+  and a bad `config.txt` line is logged and skipped. `boot_chime` also takes
+  a chime's name.
+
+- **A bad upload gets one answer.** `WRITE` with bad base64 or more than
+  4096 bytes ran the rest of the upload as commands, one `ERR` per line, and
+  could deadlock a client. It now discards the data up to the `.` and
+  answers once.
+
+- **Paths are never silently changed.** `WRITE /a b.txt` wrote `/a`,
+  `DELETE /my file.txt` would delete `/my`, and long names were cut short.
+  A path with a space or longer than 63 characters is now refused.
+
+- **Key combinations the pad cannot send are refused.** `A+B+C+D` sent
+  A+B+C and `CTRL+` sent Ctrl alone; both are now errors. `TEST` and
+  `PROFILE` name `MOUSE_BACK`, `MOUSE_FWD`, F13–F24 and punctuation keys
+  instead of printing nothing or a hex code.
+
+- **The settings menu's CANCEL undoes only the value being edited.** It put
+  back every setting, undoing a `SET` or profile switch made over USB
+  meanwhile, so the pad could start on a different profile from the one on
+  screen.
+
+- **The default profile's cut icon.** `excel.txt` named `cut.bin`, which
+  the starter set did not include.
 
 ## 2.1.0
 
@@ -114,31 +225,6 @@ fitted, the first boot copies it into flash.
   support and flexed; it stops 0.1 mm short of the key PCB.
 
 ### Changed
-
-- **The configurator's profile controls sit by the name.** The dropdown in
-  the top bar is gone: arrows either side of the profile's name step through
-  profiles, the `2 / 6` counter beside it opens the searchable list, and the
-  `⋯` menu adds New profile to Duplicate and Delete. Clicking PREV or NEXT in
-  the drawing now explains what they do on the pad (tap, hold, both
-  together), with the profile list and settings menu drawn as the pad draws
-  them. Pad settings is split into Screen, Wheel, Light, Sound and Tools
-  tabs, Tools taking over from Advanced. The side panel is wider, so the
-  wheel's and the light ring's choices sit three to a row and the wheel's
-  settings fit without scrolling.
-
-- **The settings menu labels its keys.** A row along the top names what the
-  keys above the screen do: key 3 is SELECT, or EDIT on a value and DONE
-  while editing; key 2 is BACK, or CANCEL while editing, which puts the
-  value back as it was. Key 1 no longer selects.
-
-- **The v1 screen layout.** Three cells along the top and three along the
-  bottom, each beside its key and divided by lines, with the profile name
-  and the 2/6 counter in a strip between two lines across the middle; the
-  header bar is gone. Icons are drawn at 16x16 next to their key, with the
-  label between icon and strip in small 3x5 capitals (ten characters fit).
-  An icon that fits in 16x16, as most do, is drawn pixel for pixel, a bigger
-  one is shrunk by 2/3. Icon files are unchanged. The configurator's screen preview draws the same, in both
-  versions.
 
 - **Profiles and settings live in flash.** A littlefs filesystem in the
   RP2040-Plus's own flash, 1 MB to 16 MB, replaces the SD card as the pad's
@@ -194,34 +280,6 @@ fitted, the first boot copies it into flash.
   `wheel_detents=4`.
 
 ### Fixed
-
-- **Many clicks per turn no longer buzz.** At high counts each click was so
-  steep that the wheel buzzed under a resting finger (at 100 per turn it
-  rocked across 13 encoder steps at about 61 Hz). The click force is now
-  lowered just enough above 60 clicks per turn: 1.2 V instead of 2.0 V at
-  100, 0.6 V at 200. Below 60 nothing changes. The limit is `slope_max` in
-  `TUNE`.
-
-- **The pad's default clicks per turn is used.** A profile that doesn't set
-  its own count got 24, not the Pad settings value. It now follows Pad
-  settings, as the configurator already showed.
-
-- **No pop-up after picking from the profile list.** Choosing a profile from
-  the list (hold NEXT or PREV) no longer shows its name in a box over the
-  screen: the name is already in the strip.
-
-- **The boot chime starts as the splash screen ends.** The splash lasted a
-  fixed 3 s, while the chime waited for the motor to align, which takes
-  longer, so it came a while after the profile appeared. The splash now
-  stays until the motor is ready (at least 3 s, at most 10 s) and the chime
-  starts the moment it goes.
-
-- **Shortcuts with letters no longer add Shift.** A letter in a key
-  combination was read as a character to type, so a capital, as the
-  configurator records them and the starter profiles and presets write
-  them, added Shift: `CTRL+L` sent Ctrl+Shift+L, and `K` sent Shift+K. A
-  letter now names its key in either case; Shift is only sent when `SHIFT`
-  is written. Typed text (`TEXT:`) still types capitals.
 
 - **Display chip select released early.** The driver waited a fixed 3 µs
   after the TX FIFO drained before moving CS or DC, which only covers the last
