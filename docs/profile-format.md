@@ -26,7 +26,7 @@ wheel_detents=24
 wheel_strength=1.5
 
 # --- keys 1-6 ---
-# label: up to 11 characters; icon: 24x24 monochrome, in /profiles/icons/
+# label: up to 11 characters (about 10 fit on screen); icon: 24x24 monochrome, in /profiles/icons/
 btn1_label=Save
 btn1_icon=save.bin
 btn1_action=CTRL+P,500;ENTER
@@ -44,9 +44,9 @@ btn1_action=CTRL+P,500;ENTER
 | `wheel` | `off free clicky` | also accepted as `wheel_mode` |
 | `wheel_func` | preset name or `custom` | see below |
 | `wheel_detents` | number of clicks per turn | also accepted as `detents` |
-| `wheel_strength` | detent torque, e.g. `1.5` | also accepted as `hap_str`, `haptic_strength` |
+| `wheel_strength` | detent torque, 0.2–5.0, e.g. `1.5`; anything else uses the pad's `haptic_strength` | also accepted as `hap_str`, `haptic_strength` |
 | `wheel_cw` / `wheel_ccw` | an action | overrides the preset — this is what `custom` means |
-| `btnN_label` | text, N = 1–6 | up to 11 characters |
+| `btnN_label` | text, N = 1–6 | up to 11 characters; about 10 fit on screen |
 | `btnN_icon` | file name | looked up in `/profiles/icons/`, then `/icons/`, then `/` |
 | `btnN_action` | up to 8 steps | `action,delay_ms` separated by `;` |
 
@@ -92,7 +92,7 @@ are the same thing to everything downstream.
 | combination | `CTRL+SHIFT+F12` | modifiers plus up to three keys; a fourth key is refused, not dropped |
 | media | `VOL_UP` `MUTE` `PLAY` `NEXT` | consumer control |
 | text | `TEXT:hello world` | types the string, up to 63 printable ASCII characters |
-| hold | `HOLD:CTRL` … `RELEASE` | keeps keys down across later steps |
+| hold | `HOLD:CTRL` … `RELEASE` | keeps keys down across later steps; whatever is still held when the key's steps end is let go |
 | mouse | `MOUSE_LEFT` `SCROLL_UP` | buttons and wheel |
 | modified scroll | `CTRL+SCROLL_UP` | how `zoom` is expressed |
 | pause | `WAIT` with a delay | a step that only waits |
@@ -115,9 +115,10 @@ btn3_action=TEXT:lorenzo@example.com
 ```
 
 A `TEXT:` step takes no delay and cannot contain `;`: everything after
-`TEXT:` up to the next `;` is typed, commas included. Because a comma starts
-the delay, a combination cannot use the comma key (`SHIFT+,` is Shift alone);
-type `<` with `TEXT:<` instead.
+`TEXT:` up to the next `;` is typed, commas included. Elsewhere the last comma
+starts the delay only when a number follows it, so the comma key works in a
+combination: `CTRL+,` is Ctrl and comma, and `CTRL+,,100` is the same with a
+100 ms delay.
 
 Delays do not block anything: the display, the LEDs and the wheel keep running
 while a macro plays out.
@@ -147,8 +148,8 @@ and brightness takes over the ring completely.
 
 The on-device menu shows a value the active profile has taken over **in
 brackets** — `LED mode [solid]`. You can still change the device-wide value
-there, but you will not see it until you switch to a profile that leaves that
-key alone.
+there: while you edit it, the row shows the device-wide value, and the pad
+uses it on profiles that leave that key alone.
 
 ## Icons
 

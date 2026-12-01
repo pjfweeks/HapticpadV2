@@ -39,7 +39,7 @@ When the firmware finds its flash blank — a new pad, or the first boot after
 upgrading from the SD-card firmware — it fills it before reading anything:
 
 - **with an SD card fitted**, it copies every file from the card;
-- **without one**, it unpacks the starter set: the repository's
+- **without one**, or if the card gives it no files, it unpacks the starter set: the repository's
   [`sd-card/`](../sd-card/) folder, built into the firmware.
 
 The card is not changed either way. `INFO`'s `first_boot` field says which

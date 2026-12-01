@@ -211,8 +211,8 @@ picked in the menu; one that sets all four takes over the ring completely.
 
 The on-device menu shows a value the active profile has taken over **in
 brackets**, e.g. `LED mode [solid]`. You can still change the device-wide
-value there, but it will not be what you see until you switch to a profile
-that leaves that key alone.
+value there: while you edit it, the row shows the device-wide value, and the
+pad uses it on profiles that leave that key alone.
 
 ### Action vocabulary
 
@@ -221,7 +221,7 @@ that leaves that key alone.
 | combination | `CTRL+SHIFT+F12` | modifiers plus up to three keys |
 | media | `VOL_UP` `MUTE` `PLAY` `NEXT` | consumer control |
 | text | `TEXT:hello world` | types the string |
-| hold | `HOLD:CTRL` … `RELEASE` | keeps keys down across steps |
+| hold | `HOLD:CTRL` … `RELEASE` | keeps keys down across steps, until `RELEASE` or the key's last step |
 | mouse | `MOUSE_LEFT` `SCROLL_UP` | buttons and wheel |
 | modified scroll | `CTRL+SCROLL_UP` | how `zoom` is expressed |
 | pause | `WAIT` with a delay | a step that only waits |
@@ -229,7 +229,8 @@ that leaves that key alone.
 ## On-device controls
 
 - **Macro keys 1–6** run their macros.
-- **Either navigation key** switches profile.
+- **Either navigation key** switches profile; **holding** one (0.7 s) opens
+  the profile list.
 - **Both navigation keys together** open and close the settings menu.
 - In the settings menu, the **wheel** or the navigation keys move and change
   values. **Key 3** selects, or starts and finishes editing a value

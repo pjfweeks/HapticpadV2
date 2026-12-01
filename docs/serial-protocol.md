@@ -32,7 +32,9 @@ OK
 
 `WRITE` is the one command with two answers: `OK` when it is ready for the
 data, then `OK <bytes>` or `ERR` after the closing `.`. Paths are one word:
-a path with a space, or one longer than 63 characters, is refused.
+a path with a space, or one longer than 63 characters (not counting an `sd:`
+prefix), is refused. A line longer than 511 characters is refused too: as a
+command it gets `ERR`, and inside a `WRITE` it fails the upload.
 
 ## Commands
 
@@ -58,7 +60,7 @@ a path with a space, or one longer than 63 characters, is refused.
 | `EXPORT` | copy every file from flash onto the SD card; `ERR` with the counts if any file could not be copied |
 | `FACTORY YES` | erase flash back to the built-in starter set, then reload |
 | `RELOAD` | read settings and profiles from flash again, as at boot |
-| `TEST <action>` | perform one action now, e.g. `TEST CTRL+C`; `ERR busy` while a long `TEXT:` from the previous `TEST` is still being typed |
+| `TEST <action>` | perform one action now, e.g. `TEST CTRL+C`; `ERR busy` while a long `TEXT:` from a previous `TEST` or the wheel is still being typed (send it again shortly) |
 | `TUNE [<key> <value>]` | list or change the live haptic constants; not saved |
 | `SCOPE [<hz>]` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz (default 1000), then read it back |
 | `TONE <hz> [<volts> [<ms>]]` / `TONE OFF` | experimental: play a tone through the motor |

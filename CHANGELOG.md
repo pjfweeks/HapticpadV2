@@ -144,7 +144,10 @@
 
 - **HOLD holds.** The first key after `HOLD:CTRL` let go of Ctrl, so
   `HOLD:CTRL;C;V;RELEASE` typed "cv". Held keys and modifiers now stay down
-  through every step until `RELEASE`.
+  through every step until `RELEASE`, and whatever is still held when the
+  key's last step is done is let go, so a missing `RELEASE` cannot leave Ctrl
+  stuck. Switching profile stops a key that is still running and lets go of
+  its held keys.
 
 - **EXPORT and IMPORT report files they could not copy.** With the card
   pulled out, `EXPORT` answered `OK 0 files`, which looks like a finished
@@ -155,12 +158,16 @@
   default, and `haptic_strength nan` reached the motor. Values are now
   parsed strictly and range-checked; `SET` answers `ERR bad value for <key>`
   and a bad `config.txt` line is logged and skipped. `boot_chime` also takes
-  a chime's name.
+  a chime's name. A profile's `wheel_strength` is checked the same way
+  (0.2–5.0); `inf` there made the motor command NaN, and an out-of-range
+  value now leaves the pad-wide strength.
 
 - **A bad upload gets one answer.** `WRITE` with bad base64 or more than
   4096 bytes ran the rest of the upload as commands, one `ERR` per line, and
   could deadlock a client. It now discards the data up to the `.` and
-  answers once.
+  answers once. A line longer than 511 characters was cut short and still
+  stored, answered `OK`; it now fails the upload, and as a command it is
+  answered `ERR` instead of being run cut short.
 
 - **Paths are never silently changed.** `WRITE /a b.txt` wrote `/a`,
   `DELETE /my file.txt` would delete `/my`, and long names were cut short.
@@ -175,6 +182,19 @@
   back every setting, undoing a `SET` or profile switch made over USB
   meanwhile, so the pad could start on a different profile from the one on
   screen.
+
+- **The comma key works in combinations.** The last comma of a step was
+  always read as the start of its delay, so `CTRL+,` (VS Code's settings,
+  Cmd+, on a Mac), as the configurator records it, lost its comma. A comma
+  now starts the delay only when a number follows it, as the configurator
+  already read it.
+
+- **The configurator's Try waits for long text.** Trying a key whose long
+  `TEXT:` is followed by another step stopped with `ERR busy`; it now waits
+  for the text to be typed, as the pad does.
+
+- **The menu no longer cuts a long screensaver time.** A time over 15
+  minutes set with `SET` dropped to 15 minutes on the first wheel click.
 
 - **The default profile's cut icon.** `excel.txt` named `cut.bin`, which
   the starter set did not include.
