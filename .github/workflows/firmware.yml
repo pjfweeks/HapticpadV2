@@ -2,9 +2,9 @@ name: firmware
 
 on:
   push:
-    paths: ['firmware/**', '.github/workflows/firmware.yml']
+    paths: ['firmware/**', 'sd-card/**', '.github/workflows/firmware.yml']
   pull_request:
-    paths: ['firmware/**']
+    paths: ['firmware/**', 'sd-card/**', '.github/workflows/firmware.yml']
 
 jobs:
   build:
@@ -39,3 +39,4 @@ jobs:
         with:
           name: hapticpad-uf2
           path: firmware/build/hapticpad.uf2
+          if-no-files-found: error
