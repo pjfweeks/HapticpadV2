@@ -33,7 +33,9 @@ const IS_LINUX = !IS_MAC && !IS_WIN && /Linux|X11|CrOS/.test(navigator.platform 
 
 const MAX_PROFILES = 32;        // HP_MAX_PROFILES in firmware/src/board.h
 const NAME_MAX = 19;            // HP_NAME_LEN - 1
-const LABEL_MAX = 11;           // HP_LABEL_LEN - 1
+// The file holds 11 (HP_LABEL_LEN - 1), but the screen's cell fits 10 of the
+// 3x5 font; an 11th makes the pad cut the label to 9 and two dots.
+const LABEL_MAX = 10;
 const ICON_PAGE = 40;
 const LIB_PREFIX = "px-";       // Pixelarticons are stored on the card as px-<name>.bin
 const SAVE_DELAY = 700;
@@ -2194,12 +2196,10 @@ function commitTyped(input, quiet) {
   if (id === "cw" || id === "ccw") edit((p) => { p["wheel_" + id] = value; });
   else {
     const j = +id.slice(1);
-    edit((p) => {
-      const list = p.buttons[state.sel.i].steps;
-      if (value) list[j].action = value;
-      else if (list.length > 1) list.splice(j, 1);
-      else list[j].action = "";
-    });
+    // An emptied step stays, so the wait before it can be set before its
+    // action is chosen; empty steps are left out when the profile is saved,
+    // and the x beside a step removes it.
+    edit((p) => { p.buttons[state.sel.i].steps[j].action = value; });
   }
   return true;
 }

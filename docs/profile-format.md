@@ -26,7 +26,7 @@ wheel_detents=24
 wheel_strength=1.5
 
 # --- keys 1-6 ---
-# label: up to 11 characters (about 10 fit on screen); icon: 24x24 monochrome, in /profiles/icons/
+# label: up to 11 characters, 10 fit on screen; icon: 24x24 monochrome, in /profiles/icons/
 btn1_label=Save
 btn1_icon=save.bin
 btn1_action=CTRL+P,500;ENTER
@@ -46,7 +46,7 @@ btn1_action=CTRL+P,500;ENTER
 | `wheel_detents` | number of clicks per turn | also accepted as `detents` |
 | `wheel_strength` | detent torque, 0.2–5.0, e.g. `1.5`; anything else uses the pad's `haptic_strength` | also accepted as `hap_str`, `haptic_strength` |
 | `wheel_cw` / `wheel_ccw` | an action | overrides the preset — this is what `custom` means |
-| `btnN_label` | text, N = 1–6 | up to 11 characters; about 10 fit on screen |
+| `btnN_label` | text, N = 1–6 | up to 11 characters; 10 fit on screen, and a longer label shows its first 9 and `..` |
 | `btnN_icon` | file name | looked up in `/profiles/icons/`, then `/icons/`, then `/` |
 | `btnN_action` | up to 8 steps | `action,delay_ms` separated by `;` |
 

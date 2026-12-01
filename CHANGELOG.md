@@ -13,6 +13,14 @@
 - **The configurator refuses an unfinished shortcut.** `CTRL+` was accepted
   and saved, and the pad (since 2.1.1) drops the step.
 
+- **A step's wait can be set before the next step's action.** Leaving a
+  new, still-empty step removed it, and the wait box with it, so the only
+  way to set a wait was to fill in the following step first. An empty step
+  now stays until its x is clicked; it is not written to the pad.
+
+- **Labels stop at 10 characters in the configurator.** The pad's key cell
+  fits 10; an 11th made the pad show 9 and two dots.
+
 - **Try lets go of a HOLD.** Trying a key whose `HOLD` has no `RELEASE` left
   the key held on the computer; Try now lets go at the end, as the pad does
   when the key is pressed.
