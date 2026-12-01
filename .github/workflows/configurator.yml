@@ -10,10 +10,6 @@ on:
 jobs:
   selftest:
     runs-on: ${{ matrix.os }}
-    # GitHub's macOS runners are sometimes short: a job no runner picks up
-    # is cancelled after about 15 minutes ("not acquired by Runner").  That
-    # is a warning, not a failed run; Ubuntu and the browser tests still gate.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
