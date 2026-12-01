@@ -15,7 +15,7 @@ questions below into a number instead of a guess.
 
 - The screen stays black after the screensaver timeout — press a key.
 - Nothing at all: reflash. Hold BOOTSEL while plugging it in, drag
-  `firmware/release/hapticpad-2.1.0.uf2` onto the `RPI-RP2` drive.
+  `firmware/release/hapticpad-2.1.1.uf2` onto the `RPI-RP2` drive.
 - No `RPI-RP2` drive appears: try another cable. Charge-only USB cables are the
   most common cause.
 
