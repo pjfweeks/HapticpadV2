@@ -42,6 +42,7 @@ static bool   s_writing;
 static char   s_write_path[HP_PATH_LEN];
 static uint8_t s_write_buf[HP_FILE_BUF_BYTES];
 static size_t s_write_len;
+static bool   s_write_failed;   /* bad data: ignore lines up to the dot, then ERR once */
 
 static bool s_log_stream = true;
 static bool s_log_at_line_start = true;
@@ -209,6 +210,16 @@ static void split(char *line, char **verb, char **arg1, char **rest) {
     *sp2++ = '\0';
     while (*sp2 == ' ') sp2++;
     *rest = sp2;
+}
+
+/* A path argument must be one word that fits the storage layer's buffers;
+ * otherwise "DELETE /my file" would delete "/my", and a long name would be
+ * cut short and written under another name. */
+static bool path_arg_ok(const char *path, const char *rest) {
+    if (rest && *rest) { reply_err("a path cannot contain spaces"); return false; }
+    size_t max = HP_PATH_LEN - 1 + (strncasecmp(path, "sd:", 3) ? 0 : 3);
+    if (strlen(path) > max) { reply_err("path longer than %d characters", HP_PATH_LEN - 1); return false; }
+    return true;
 }
 
 /* After IMPORT or FACTORY replaced the files: read settings and profiles
@@ -448,6 +459,7 @@ static void handle_command(char *line) {
     }
     else if (!strcasecmp(verb, "LIST")) {
         const char *dir = arg1 ? arg1 : "/";
+        if (!path_arg_ok(dir, rest)) return;
         bool card = !strncasecmp(dir, "sd:", 3);
         if (card ? !hp_storage_card_list(dir[3] ? dir + 3 : "/", list_cb, NULL)
                  : !hp_storage_list(dir, list_cb, NULL)) {
@@ -458,6 +470,7 @@ static void handle_command(char *line) {
     }
     else if (!strcasecmp(verb, "READ")) {
         if (!arg1) { reply_err("usage: READ <path>"); return; }
+        if (!path_arg_ok(arg1, rest)) return;
         static uint8_t buf[HP_FILE_BUF_BYTES];
         size_t len = 0;
         bool card = !strncasecmp(arg1, "sd:", 3);
@@ -471,18 +484,22 @@ static void handle_command(char *line) {
     }
     else if (!strcasecmp(verb, "WRITE")) {
         if (!arg1) { reply_err("usage: WRITE <path>"); return; }
+        if (!path_arg_ok(arg1, rest)) return;
         hp_ini_copy(s_write_path, sizeof s_write_path, arg1);
         s_write_len = 0;
+        s_write_failed = false;
         s_writing = true;
         reply_ok("send base64, end with a single dot");
     }
     else if (!strcasecmp(verb, "DELETE")) {
         if (!arg1) { reply_err("usage: DELETE <path>"); return; }
+        if (!path_arg_ok(arg1, rest)) return;
         if (!hp_storage_delete(arg1)) { reply_err("%s", hp_storage_last_error()); return; }
         reply_ok_plain();
     }
     else if (!strcasecmp(verb, "MKDIR")) {
         if (!arg1) { reply_err("usage: MKDIR <path>"); return; }
+        if (!path_arg_ok(arg1, rest)) return;
         if (hp_storage_mkdir(arg1)) reply_ok_plain();
         else reply_err("%s", hp_storage_last_error());
     }
@@ -620,6 +637,11 @@ static void handle_command(char *line) {
 static void handle_write_line(const char *line) {
     if (line[0] == '.' && line[1] == '\0') {
         s_writing = false;
+        if (s_write_failed) {
+            reply_err("bad base64 or file larger than %u bytes; nothing written",
+                      (unsigned)HP_FILE_BUF_BYTES);
+            return;
+        }
         if (hp_storage_write(s_write_path, s_write_buf, s_write_len)) {
             HP_LOGI(TAG, "wrote %s (%u bytes) from USB", s_write_path, (unsigned)s_write_len);
             reply_ok("%u", (unsigned)s_write_len);
@@ -629,10 +651,9 @@ static void handle_write_line(const char *line) {
         return;
     }
 
-    if (!b64_append(line)) {
-        s_writing = false;
-        reply_err("bad base64 or file too large");
-    }
+    /* After bad data keep reading to the dot without answering: ending the
+     * upload here ran every remaining data line as a command, one ERR each. */
+    if (!s_write_failed && !b64_append(line)) s_write_failed = true;
 }
 
 /* --- log streaming ------------------------------------------------------- */
