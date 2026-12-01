@@ -1,11 +1,14 @@
 #include "profile.h"
 
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 
 #include "ini.h"
 #include "log.h"
+#include "macro.h"
 #include "storage.h"
 
 #define TAG "prof"
@@ -237,6 +240,20 @@ static bool wheel_preset(const char *func, const char **cw, const char **ccw) {
 
 /* --- parsing ------------------------------------------------------------ */
 
+/* Digits, optionally surrounded by spaces. */
+static bool is_number(const char *s) {
+    while (*s == ' ' || *s == '\t') s++;
+    if (!isdigit((unsigned char)*s)) return false;
+    while (isdigit((unsigned char)*s)) s++;
+    while (*s == ' ' || *s == '\t') s++;
+    return *s == '\0';
+}
+
+static void trim_end(char *s) {
+    size_t len = strlen(s);
+    while (len && (s[len - 1] == ' ' || s[len - 1] == '\t')) s[--len] = '\0';
+}
+
 /* Splits "CTRL+P,500;ENTER" into steps.  Each segment is "action[,delay_ms]";
  * the delay applies after that step. */
 static void parse_steps(const char *value, hp_step_t *steps, uint8_t *count) {
@@ -247,20 +264,29 @@ static void parse_steps(const char *value, hp_step_t *steps, uint8_t *count) {
         const char *end = strchr(seg, ';');
         size_t seg_len = end ? (size_t)(end - seg) : strlen(seg);
 
+        /* Spaces around a step and its delay are dropped, as both
+         * configurators do: "A , 20" is A with a 20 ms delay. */
+        while (seg_len && (*seg == ' ' || *seg == '\t')) { seg++; seg_len--; }
         char buf[HP_TEXT_LEN + 32];
         size_t n = seg_len < sizeof buf - 1 ? seg_len : sizeof buf - 1;
         memcpy(buf, seg, n);
         buf[n] = '\0';
+        trim_end(buf);
+        if (!buf[0]) goto next;              /* an empty step, as in "A;;B" */
 
         /* A TEXT: payload may legitimately contain commas, so only the last
-         * comma of a non-TEXT segment is treated as the delay separator. */
+         * comma of a non-TEXT segment can separate the delay, and only when
+         * a number follows it: "CTRL+," is Ctrl+comma, not Ctrl with no
+         * delay.  The configurator splits the same way. */
         uint16_t delay = 0;
         if (strncasecmp(buf, "TEXT:", 5) != 0) {
             char *comma = strrchr(buf, ',');
-            if (comma) {
+            if (comma && is_number(comma + 1)) {
                 *comma = '\0';
-                delay = (uint16_t)hp_ini_int(comma + 1, 0);
+                long ms = strtol(comma + 1, NULL, 10);    /* "010" is 10, not octal */
+                delay = (uint16_t)(ms > 65535 ? 65535 : ms);
             }
+            trim_end(buf);
         }
 
         hp_step_t step;
@@ -269,6 +295,7 @@ static void parse_steps(const char *value, hp_step_t *steps, uint8_t *count) {
             steps[(*count)++] = step;
         }
 
+    next:
         if (!end) break;
         seg = end + 1;
     }
@@ -330,7 +357,14 @@ static bool on_key(const char *key, const char *value, void *ctx) {
     }
     if (!strcmp(key, "wheel_strength") || !strcmp(key, "hap_str") ||
         !strcmp(key, "haptic_strength")) {
-        s_current.strength = hp_ini_float(value, 0.0f);
+        /* Same range as the pad-wide haptic_strength.  Anything else ("inf"
+         * once made the motor command NaN) leaves the pad-wide value. */
+        float f;
+        if (hp_ini_get_float(value, &f) && f >= 0.2f && f <= 5.0f) {
+            s_current.strength = f;
+        } else {
+            HP_LOGW(TAG, "wheel_strength '%s' is not 0.2-5.0; using the pad's", value);
+        }
         return true;
     }
     if (!strcmp(key, "wheel_func")) {
@@ -385,6 +419,9 @@ bool hp_profile_load(int index) {
         return false;
     }
 
+    /* Stop the old profile's key, and let go of anything it held, before its
+     * steps are overwritten. */
+    hp_macro_abort();
     reset_profile();
     hp_ini_copy(s_current.file, sizeof s_current.file, s_files[index]);
 

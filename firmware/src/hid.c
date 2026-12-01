@@ -124,6 +124,10 @@ bool hp_hid_key_hold(uint8_t modifiers, const uint8_t keys[HP_STEP_KEYS]) {
     return push(HP_REPORT_ID_KEYBOARD, report, 8, 0);
 }
 
+bool hp_hid_holding(void) {
+    return s_held_mods || s_held_keys[0];
+}
+
 bool hp_hid_release_all(void) {
     s_held_mods = 0;
     memset(s_held_keys, 0, sizeof s_held_keys);

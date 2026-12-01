@@ -48,6 +48,9 @@ uint32_t hp_hid_dropped(void);
 bool hp_hid_key(uint8_t modifiers, const uint8_t keys[HP_STEP_KEYS]);
 bool hp_hid_key_hold(uint8_t modifiers, const uint8_t keys[HP_STEP_KEYS]);
 bool hp_hid_release_all(void);
+
+/* True while a HOLD step has keys or modifiers down. */
+bool hp_hid_holding(void);
 bool hp_hid_consumer(uint16_t usage);
 bool hp_hid_mouse(uint8_t modifiers, uint8_t buttons, int8_t dx, int8_t dy,
                   int8_t wheel, int8_t pan);

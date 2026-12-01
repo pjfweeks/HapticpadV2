@@ -32,7 +32,7 @@ bool hp_macro_running(void) { return s_active || s_adhoc_pending; }
 int  hp_macro_current_button(void) { return s_button; }
 
 void hp_macro_abort(void) {
-    if (s_active || s_adhoc_pending) {
+    if (s_active || s_adhoc_pending || hp_hid_holding()) {
         hp_hid_flush();
         hp_hid_release_all();
     }
@@ -151,6 +151,10 @@ void hp_macro_task(void) {
         if (step->delay_ms) hp_hid_delay(step->delay_ms);
         s_step++;
     }
+
+    /* A HOLD with no RELEASE ends with the key's actions: left down, it
+     * stuck on the computer and changed every key typed after it. */
+    if (hp_hid_holding() && !hp_hid_release_all()) return;   /* queue full */
 
     s_active = false;
     s_button = -1;
