@@ -28,8 +28,13 @@ def check(name, condition, detail=""):
         failures.append("%s %s" % (name, detail))
 
 
+STARTER = os.path.join(REPO, "sd-card", "profiles")
+
+
 def test_profile_roundtrip():
-    for path in sorted(glob.glob(os.path.join(REPO, "profiles", "*.txt"))):
+    paths = sorted(glob.glob(os.path.join(STARTER, "*.txt")))
+    check("starter profiles found (%d)" % len(paths), len(paths) > 0)
+    for path in paths:
         name = os.path.basename(path)
         original = profiles.parse(open(path).read(), name)
         reparsed = profiles.parse(profiles.serialize(original), name)
@@ -40,8 +45,26 @@ def test_profile_roundtrip():
                 and original.led_primary == reparsed.led_primary
                 and all(a.label == b.label and a.icon == b.icon
                         and a.action_text() == b.action_text()
-                        for a, b in zip(original.buttons, reparsed.buttons)))
+                        for a, b in zip(original.buttons, reparsed.buttons))
+                and profiles.serialize(original) == profiles.serialize(reparsed))
         check("profile round trip: %s" % name, same)
+
+
+def test_starter_set():
+    """Everything a starter profile refers to must ship with it."""
+    missing = []
+    for path in sorted(glob.glob(os.path.join(STARTER, "*.txt"))):
+        name = os.path.basename(path)
+        for button in profiles.parse(open(path).read(), name).buttons:
+            if button.icon and not os.path.exists(os.path.join(STARTER, "icons", button.icon)):
+                missing.append("%s: %s" % (name, button.icon))
+    check("every icon a starter profile names exists", not missing, "; ".join(missing))
+
+    order = os.path.join(STARTER, "order.cfg")
+    if os.path.exists(order):
+        names = [l.strip() for l in open(order) if l.strip() and not l.startswith("#")]
+        unknown = [n for n in names if not os.path.exists(os.path.join(STARTER, n))]
+        check("order.cfg names only real profiles", not unknown, ", ".join(unknown))
 
 
 def test_led_overrides():
@@ -92,8 +115,8 @@ def test_step_parsing():
 
 
 def test_icons():
-    sources = sorted(glob.glob(os.path.join(REPO, "assets", "icons-png", "*.png")))[:25]
-    check("icon sources found", len(sources) > 0)
+    sources = sorted(glob.glob(os.path.join(REPO, "assets", "icons-png", "*.png")))
+    check("icon sources found (%d)" % len(sources), len(sources) > 0)
 
     blank = []
     for path in sources:
@@ -106,14 +129,17 @@ def test_icons():
           not blank, "blank: %s" % ", ".join(blank))
 
     on_card = sorted(glob.glob(os.path.join(REPO, "sd-card", "profiles", "icons", "*.bin")))
+    check("starter icons found (%d)" % len(on_card), len(on_card) > 0)
     empty = [os.path.basename(p) for p in on_card
-             if images.icon_coverage(open(p, "rb").read()) < 0.01]
-    check("%d icons on the card are not blank" % len(on_card),
-          not empty, "blank: %s" % ", ".join(empty))
+             if len(open(p, "rb").read()) != images.ICON_BYTES
+             or images.icon_coverage(open(p, "rb").read()) < 0.01]
+    check("%d icons on the card are the right size and not blank" % len(on_card),
+          not empty, "bad: %s" % ", ".join(empty))
 
 
 def test_preview():
     path = os.path.join(REPO, "sd-card", "profiles", "excel.txt")
+    check("preview profile present", os.path.exists(path))
     if not os.path.exists(path):
         return
     profile = profiles.parse(open(path).read(), "excel.txt")
@@ -171,8 +197,8 @@ def test_active_file():
 def test_kitty():
     import struct
     from hp import gif, kitty
+    check("kitty assets present", os.path.exists(kitty.GIF_PATH))
     if not os.path.exists(kitty.GIF_PATH):
-        check("kitty assets present (skipped: no cat.gif)", True)
         return
     frames = gif.decode(open(kitty.GIF_PATH, "rb").read())
     check("cat.gif decodes", len(frames) >= 1 and all(d > 0 for _, d in frames))
@@ -332,6 +358,7 @@ def test_webserver():
               "rows=%d lit=%d" % (len(rows), lit))
 
         sources = sorted(glob.glob(os.path.join(REPO, "assets", "icons-png", "*.png")))
+        check("an icon to convert over the API", bool(sources))
         if sources:
             with open(sources[0], "rb") as handle:
                 encoded = base64.b64encode(handle.read()).decode()
@@ -352,6 +379,7 @@ def test_webserver():
 
 def main():
     test_profile_roundtrip()
+    test_starter_set()
     test_led_overrides()
     test_step_parsing()
     test_icons()
