@@ -138,7 +138,9 @@ test("the page as plain files, in a real browser", {skip}, async (t) => {
     for (const file of readdirSync(join(REPO, "sd-card", "profiles")).filter((f) => f.endsWith(".txt"))) {
       for (const line of readFileSync(join(REPO, "sd-card", "profiles", file), "utf8").split("\n")) {
         const m = /^\s*(?:btn\d+_action|wheel_cw|wheel_ccw)\s*=\s*(.+)$/.exec(line);
-        if (m) for (const step of m[1].split(";")) actions.add(step.split(",")[0].trim());
+        // The delay is after the last comma, and only when a number follows,
+        // as the firmware reads it: "CTRL+,,100" is CTRL+, with 100 ms.
+        if (m) for (const step of m[1].split(";")) actions.add(step.replace(/,\s*\d+\s*$/, "").trim());
       }
     }
     assert.ok(actions.size > 50);
