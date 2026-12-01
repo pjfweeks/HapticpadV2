@@ -147,12 +147,15 @@ test("the page as plain files, in a real browser", {skip}, async (t) => {
     // ...and these, with the firmware's quirks, are accepted or refused as it would.
     const verdicts = await page.evaluate(`[
       "ctrl+l", "CTRL++", "CTRL+SCROLL_UP", "HOLD:ALT", "RELEASE", "WAIT", "TEXT:a;b",
-      "VOL_UP", "F24", "CTRL+!", "", "CTRL+VOL_UP", "CTRLL+L", "A+B+C+D", "TEXT:", "F25", "ALT+TAB"
+      "VOL_UP", "F24", "CTRL+!", "", "CTRL+VOL_UP", "CTRLL+L", "A+B+C+D", "TEXT:", "F25", "ALT+TAB",
+      "CTRL+", "HOLD:SHIFT+", "+", "CTRL+,"
     ].map(a => [a, checkAction(a) === ""])`);
     assert.deepEqual(Object.fromEntries(verdicts), {
       "ctrl+l": true, "CTRL++": true, "CTRL+SCROLL_UP": true, "HOLD:ALT": true, "RELEASE": true, "WAIT": true,
       "TEXT:a;b": false, "VOL_UP": true, "F24": true, "CTRL+!": true, "": true, "CTRL+VOL_UP": false,
       "CTRLL+L": false, "A+B+C+D": false, "TEXT:": false, "F25": false, "ALT+TAB": true,
+      // The pad refuses an unfinished combination and drops the step.
+      "CTRL+": false, "HOLD:SHIFT+": false, "+": true, "CTRL+,": true,
     });
     assert.equal(await page.evaluate("normaliseAction(' ctrl + shift + t ')"), "CTRL+SHIFT+T");
     assert.equal(await page.evaluate("normaliseAction('text:Hello there')"), "TEXT:Hello there");

@@ -47,6 +47,9 @@ export const WHEEL_FUNCS = [
   ["custom", ["", ""]],
 ];
 
+// Other names the pad accepts for the same presets; read as the name above.
+export const WHEEL_FUNC_ALIASES = {scroll_x: "scroll_h", arrow_h: "timeline"};
+
 export const WHEEL_FUNC_HELP = {
   scroll: "Vertical mouse wheel",
   scroll_h: "Horizontal scroll - Excel columns, video timelines",
@@ -155,7 +158,10 @@ export function parse(text, filename = "") {
       const mode = value.toLowerCase();
       p.wheel = WHEEL_ALIASES[mode] || mode;
       if (mode === "4points" || mode === "4_points") fourPoints = true;
-    } else if (key === "wheel_func") p.wheel_func = value.toLowerCase();
+    } else if (key === "wheel_func") {
+      const func = value.toLowerCase();
+      p.wheel_func = WHEEL_FUNC_ALIASES[func] || func;
+    }
     else if (key === "wheel_detents" || key === "detents") p.detents = value;
     else if (["wheel_strength", "hap_str", "haptic_strength"].includes(key)) p.strength = value;
     else if (key === "wheel_cw") p.wheel_cw = value;

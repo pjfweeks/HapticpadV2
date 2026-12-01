@@ -1269,10 +1269,31 @@
       ]
      },
      {
-      "action": "",
+      "action": "CTRL+,;CTRL+,,100;A,20;B;CTRL+P,10",
       "icon": "",
       "label": "",
-      "steps": []
+      "steps": [
+       {
+        "action": "CTRL+,",
+        "delay": 0
+       },
+       {
+        "action": "CTRL+,",
+        "delay": 100
+       },
+       {
+        "action": "A",
+        "delay": 20
+       },
+       {
+        "action": "B",
+        "delay": 0
+       },
+       {
+        "action": "CTRL+P",
+        "delay": 10
+       }
+      ]
      },
      {
       "action": "",
@@ -1290,7 +1311,7 @@
     "detents": "4",
     "effective_wheel": [
      "CTRL+RIGHT",
-     "SCROLL_DOWN"
+     "LEFT"
     ],
     "extra": [
      "btn7_label=ignored: there is no button 7",
@@ -1313,7 +1334,7 @@
     "wheel": "clicky",
     "wheel_ccw": "",
     "wheel_cw": "CTRL+RIGHT",
-    "wheel_func": "scroll"
+    "wheel_func": "timeline"
    },
    "preview": [
     "00000000000000000000000000000000000000000010000000000000000000000000000000000000000001000000000000000000000000000000000000000000",
@@ -1381,7 +1402,7 @@
     "00000000000000000000000000000000000000000010000000000000000000000000000000000000000001000000000000000000000000000000000000000000",
     "00000000000000000000000000000000000000000010000000000000000000000000000000000000000001000000000000000000000000000000000000000000"
    ],
-   "serialized": "# Odd one\n# Written by the HapticPad configurator.\n\nname=Odd one\n\n# LED ring - anything omitted follows the device setting\nled_mode=breath\nled_primary=#FF8800\n\nwheel=clicky\nwheel_func=scroll\nwheel_detents=4\nwheel_strength=1.5\nwheel_cw=CTRL+RIGHT\n\n# button 1\nbtn1_label=Paste,then\nbtn1_action=CTRL+V,250;TEXT:a,b,c;ENTER,10\n\n# button 2\nbtn2_label=\nbtn2_icon=copy.bin\n\n# button 3\nbtn3_label=\nbtn3_action=A;B;C;D;E;F;G;H\n\n# preserved from the original file\nbtn7_label=ignored: there is no button 7\nunknown_key = kept verbatim\n=no key\n"
+   "serialized": "# Odd one\n# Written by the HapticPad configurator.\n\nname=Odd one\n\n# LED ring - anything omitted follows the device setting\nled_mode=breath\nled_primary=#FF8800\n\nwheel=clicky\nwheel_func=timeline\nwheel_detents=4\nwheel_strength=1.5\nwheel_cw=CTRL+RIGHT\n\n# button 1\nbtn1_label=Paste,then\nbtn1_action=CTRL+V,250;TEXT:a,b,c;ENTER,10\n\n# button 2\nbtn2_label=\nbtn2_icon=copy.bin\n\n# button 3\nbtn3_label=\nbtn3_action=A;B;C;D;E;F;G;H\n\n# button 4\nbtn4_label=\nbtn4_action=CTRL+,;CTRL+,,100;A,20;B;CTRL+P,10\n\n# preserved from the original file\nbtn7_label=ignored: there is no button 7\nunknown_key = kept verbatim\n=no key\n"
   },
   "excel.txt": {
    "input": "../sd-card/profiles/excel.txt",

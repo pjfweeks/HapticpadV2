@@ -312,12 +312,16 @@ function checkAction(text) {
 }
 
 function checkCombo(text) {
-  let rest = text, keys = 0, mods = 0;
+  let rest = text, keys = 0, mods = 0, plusKey = false;
   for (;;) {
     const at = rest.indexOf("+");
     const t = at < 0 ? rest : rest.slice(0, at);
-    if (!t && at >= 0) keys++;                         // "CTRL++": the plus key
-    else if (t) {
+    if (!t && at >= 0) { keys++; plusKey = true; }     // "CTRL++": the plus key
+    else if (!t) {
+      // Nothing after the last "+": the pad refuses "CTRL+" and drops the step.
+      if (!plusKey) return "Finish the shortcut: add a key after the last +.";
+    } else {
+      plusKey = false;
       const name = t.toUpperCase();
       if (SET_MOD.has(name)) mods++;
       else if (SET_KEY.has(name) || (t.length === 1 && keyChar(t))) keys++;
@@ -1223,13 +1227,21 @@ async function tryKey(index) {
     say("Key " + (index + 1) + " doesn't do anything yet.");
     return;
   }
+  // The pad lets go of anything a HOLD left down when a key's last step is
+  // done; steps tried one at a time need that done here, or a HOLD with no
+  // RELEASE leaves the key stuck on this computer.
+  let holding = false;
+  const letGo = () => (holding ? guarded(() => api("/api/test", {action: "RELEASE"})) : true);
   for (const step of steps) {
     const action = step.action.trim();
+    if (/^HOLD:/i.test(action)) holding = true;
+    else if (/^RELEASE/i.test(action)) holding = false;
     if (!/^(WAIT|DELAY)$/i.test(action)) {
-      if (!(await guarded(() => api("/api/test", {action})))) return;
+      if (!(await guarded(() => api("/api/test", {action})))) { await letGo(); return; }
     }
     if (step.delay) await sleep(step.delay);
   }
+  await letGo();
   say("Sent " + steps.map((s) => describe(s.action)).join(", then ") + " to your computer");
 }
 

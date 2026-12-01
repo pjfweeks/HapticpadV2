@@ -107,6 +107,12 @@ def test_step_parsing():
         ("TEXT:hello, world", [("TEXT:hello, world", 0)]),
         ("SHIFT+F12,10", [("SHIFT+F12", 10)]),
         ("HOLD:CTRL;A;RELEASE", [("HOLD:CTRL", 0), ("A", 0), ("RELEASE", 0)]),
+        # As the firmware reads them since 2.1.1: a comma starts the delay
+        # only when a number follows, spaces are trimmed, delays are decimal.
+        ("CTRL+,", [("CTRL+,", 0)]),
+        ("CTRL+,,100", [("CTRL+,", 100)]),
+        (" A , 20 ;;B", [("A", 20), ("B", 0)]),
+        ("CTRL+P,010", [("CTRL+P", 10)]),
     ]
     for text, expected in cases:
         steps = profiles.parse_steps(text)
@@ -377,11 +383,33 @@ def test_webserver():
         server.server_close()
 
 
+def test_wheel_presets_match_firmware():
+    """Every wheel_func the pad knows is one the configurator knows, with the
+    same two actions, and the other way round."""
+    import re
+    src = open(os.path.join(REPO, "firmware", "src", "profile.c")).read()
+    table = src[src.index("static bool wheel_preset("):]
+    table = table[:table.index("};")]
+    pad = {m.group(1): (m.group(2), m.group(3))
+           for m in re.finditer(r'\{\s*"(\w+)",\s*"([^"]*)",\s*"([^"]*)"\s*\}', table)}
+    check("wheel presets: read from profile.c", len(pad) >= 10, "found %d" % len(pad))
+    ours = dict((k, v) for k, v in profiles.WHEEL_FUNCS.items() if k != "custom")
+    for name, alias_of in profiles.WHEEL_FUNC_ALIASES.items():
+        ours[name] = ours[alias_of]
+    check("wheel presets: same names as the pad", set(pad) == set(ours),
+          "pad only %s, configurator only %s" % (sorted(set(pad) - set(ours)), sorted(set(ours) - set(pad))))
+    differ = [n for n in pad if n in ours and pad[n] != ours[n]]
+    check("wheel presets: same actions as the pad", not differ, "%s" % differ)
+    p = profiles.parse("wheel_func=ARROW_H\n")
+    check("wheel presets: arrow_h reads as timeline", p.wheel_func == "timeline", p.wheel_func)
+
+
 def main():
     test_profile_roundtrip()
     test_starter_set()
     test_led_overrides()
     test_step_parsing()
+    test_wheel_presets_match_firmware()
     test_icons()
     test_preview()
     test_small_font()

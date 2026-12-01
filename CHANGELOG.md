@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **The configurator reads `wheel_func=arrow_h` and `scroll_x`.** The pad
+  accepts them as other names for `timeline` and `scroll_h`; the
+  configurator showed such a profile's wheel as doing nothing. It now reads
+  them as those presets, and `selftest.py` checks its presets against the
+  firmware's table.
+
+- **The configurator refuses an unfinished shortcut.** `CTRL+` was accepted
+  and saved, and the pad (since 2.1.1) drops the step.
+
+- **Try lets go of a HOLD.** Trying a key whose `HOLD` has no `RELEASE` left
+  the key held on the computer; Try now lets go at the end, as the pad does
+  when the key is pressed.
+
 ## 2.1.1
 
 ### Added

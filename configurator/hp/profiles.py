@@ -52,6 +52,9 @@ WHEEL_FUNCS = collections.OrderedDict([
     ("custom",    ("", "")),
 ])
 
+# Other names the pad accepts for the same presets; read as the name above.
+WHEEL_FUNC_ALIASES = {"scroll_x": "scroll_h", "arrow_h": "timeline"}
+
 WHEEL_FUNC_HELP = {
     "scroll":    "Vertical mouse wheel",
     "scroll_h":  "Horizontal scroll - Excel columns, video timelines",
@@ -187,7 +190,8 @@ def parse(text, filename=""):
             if mode in ("4points", "4_points"):
                 four_points = True
         elif key == "wheel_func":
-            profile.wheel_func = value.lower()
+            func = value.lower()
+            profile.wheel_func = WHEEL_FUNC_ALIASES.get(func, func)
         elif key in ("wheel_detents", "detents"):
             profile.detents = value
         elif key in ("wheel_strength", "hap_str", "haptic_strength"):
