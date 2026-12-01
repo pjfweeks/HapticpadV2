@@ -86,9 +86,9 @@ static bool menu_is_editable(menu_id_t id) {
     }
 }
 
-/* A value the active profile has taken over is shown in brackets: changing the
- * device-wide setting is still possible, but it will not be what you see until
- * you switch to a profile that does not override it. */
+/* A value the active profile has taken over is shown in brackets.  The
+ * device-wide setting can still be changed: the row shows it while it is being
+ * edited, and the pad uses it on profiles that do not override it. */
 static void menu_format_value(menu_id_t id, char *buf, size_t size) {
     hp_settings_t *cfg = hp_settings();
     const hp_profile_t *p = hp_profile_current();
@@ -157,8 +157,13 @@ static void menu_adjust(menu_id_t id, int delta) {
             cfg->contrast = (uint8_t)clamp_int(cfg->contrast + delta * 16, 0, 255);
             break;
         case MI_SCREENSAVER:
-            cfg->screensaver_sec = (uint16_t)clamp_int(cfg->screensaver_sec + delta * 30, 0, 900);
+        {
+            /* The wheel goes up to 15 minutes.  A longer time set over serial
+             * can be turned down, but the first click must not cut it to 900. */
+            int hi = cfg->screensaver_sec > 900 ? cfg->screensaver_sec : 900;
+            cfg->screensaver_sec = (uint16_t)clamp_int(cfg->screensaver_sec + delta * 30, 0, hi);
             break;
+        }
         case MI_FLIP:       cfg->flip = !cfg->flip; break;
         case MI_ENC_INVERT: cfg->encoder_invert = !cfg->encoder_invert; break;
         default: return;
