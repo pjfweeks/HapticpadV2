@@ -1,4 +1,4 @@
-# HapticPad firmware 2.0
+# HapticPad firmware
 
 A ground-up rewrite of the macropad firmware on the Raspberry Pi Pico SDK,
 replacing the Arduino sketch that shipped with version 1 of the project.
@@ -173,20 +173,28 @@ name=Excel
 # LED ring - every key is optional; whatever you leave out follows the
 # device-wide setting, so a profile can restate the whole ring or just
 # its colour.
-led_mode=solid          # off solid rainbow breath bands halo reactive profile
+# Comments go on their own line: a '#' after a value is part of the value.
+# led_mode: off solid rainbow breath bands halo reactive profile
+led_mode=solid
 led_primary=#00FF00
-led_secondary=#0000FF   # used by 'bands'
-led_brightness=180      # 0-255
+# led_secondary is used by 'bands'
+led_secondary=#0000FF
+# led_brightness: 0-255
+led_brightness=180
 
-wheel=clicky            # clicky free off
-wheel_func=scroll_h     # scroll scroll_h zoom volume page tabs history
-                        # undo_redo arrow timeline custom
+# wheel: clicky free off
+wheel=clicky
+# wheel_func: scroll scroll_h zoom volume page tabs history undo_redo arrow
+#             arrow_h timeline custom
+wheel_func=scroll_h
 wheel_detents=24
-wheel_strength=1.5      # omit to use the device-wide setting
+# wheel_strength: omit to use the device-wide setting
+wheel_strength=1.5
 
 btn1_label=Save
 btn1_icon=save.bin
-btn1_action=CTRL+P,500;ENTER      # up to 8 steps of "action,delay_ms"
+# up to 8 steps of "action,delay_ms"; the delay is a pause after the step
+btn1_action=CTRL+P,500;ENTER
 ```
 
 Older and hand-written spellings are accepted so existing cards keep working:

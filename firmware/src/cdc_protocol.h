@@ -15,25 +15,29 @@
  *   PING                    identity handshake
  *   INFO                    device, storage and firmware facts
  *   STATUS                  live telemetry (wheel, queues, screen)
- *   GET  <key>              read one setting
- *   SET  <key> <value>      change one setting (applied immediately)
- *   SAVE                    flush settings to the card now
+ *   GET  <key>              read one setting: +key<TAB>value
+ *   SET  <key> <value>      change one setting (applied now, saved ~2 s later)
+ *   CONFIG                  the whole config.txt, base64
+ *   SAVE                    flush settings to flash now
  *   PROFILES                list profile files
  *   PROFILE <file>          make that profile active
- *   RESCAN                  re-read the card and reload the active profile
- *   LIST <dir>              directory listing
- *   READ <path>             file contents, base64
- *   WRITE <path>            base64 lines follow, terminated by "."
+ *   PROFILE                 dump the active profile as parsed
+ *   RESCAN                  re-mount storage and the card, reload the active profile
+ *   LIST <dir>              directory listing; sd:<dir> lists the card
+ *   READ <path>             file contents, base64; sd:<path> reads the card
+ *   WRITE <path>            base64 lines follow, terminated by "." (max 4096 bytes)
  *   DELETE <path>           remove a file
  *   MKDIR <path>            create a directory
  *   TEST <action>           perform one action, e.g. TEST CTRL+C
  *   TUNE [<key> <value>]    list or change live haptic constants (not saved)
- *   SCOPE <hz> | SCOPE DUMP arm a 512-sample FOC capture; dump it as base64
+ *   SCOPE [<hz>] | SCOPE DUMP arm a 512-sample FOC capture (1000 Hz); dump it
  *   TONE <hz> [<v> [<ms>]]  experimental: sine on the motor q axis; TONE OFF
  *   TONE CHIME <name> [<%>] preview a startup chime: boot, boot1..boot10
  *   SHOW <dir> [<%> [<s>]]  full-screen animation and tune from a folder; SHOW OFF
  *   IMPORT | EXPORT         copy every file card -> flash | flash -> card
  *   FACTORY YES             erase flash back to the starter set
+ *
+ * Paths are one word of at most 63 characters; anything else is refused.
  *   RELOAD                  read settings and profiles again, as at boot
  *   LOG <off|error|warn|info|debug>
  *   BOOTSEL                 reboot into the USB firmware bootloader

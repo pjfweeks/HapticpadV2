@@ -1,27 +1,34 @@
 # Profile format
 
 One profile is one plain-text file in `/profiles/` on the pad, `key=value`
-per line, `#` starts a comment. Up to 32 profiles are loaded. The file name is
+per line. A line starting with `#` is a comment; a `#` later in a line is part
+of the value, so comments go on their own line. Up to 32 profiles are loaded. The file name is
 what you pass to `PROFILE` over USB; the `name=` key is what the screen shows.
 
 ```ini
 name=Excel
 
 # --- LED ring (every key optional — see "Inheritance" below) ---
-led_mode=solid          # off solid rainbow breath bands halo reactive profile
+# led_mode: off solid rainbow breath bands halo reactive profile
+led_mode=solid
 led_primary=#00FF00
-led_secondary=#0000FF   # used by 'bands'
-led_brightness=180      # 0-255
+# led_secondary is used by 'bands'
+led_secondary=#0000FF
+# led_brightness: 0-255
+led_brightness=180
 
 # --- wheel ---
-wheel=clicky            # off free clicky
-wheel_func=scroll_h     # preset, see the table below
+# wheel: off free clicky
+wheel=clicky
+# wheel_func: a preset, see the table below
+wheel_func=scroll_h
 wheel_detents=24
 wheel_strength=1.5
 
 # --- keys 1-6 ---
-btn1_label=Save         # up to 12 characters
-btn1_icon=save.bin      # 24x24 monochrome, in /profiles/icons/
+# label: up to 11 characters; icon: 24x24 monochrome, in /profiles/icons/
+btn1_label=Save
+btn1_icon=save.bin
 btn1_action=CTRL+P,500;ENTER
 ```
 
@@ -29,7 +36,7 @@ btn1_action=CTRL+P,500;ENTER
 
 | Key | Values | Notes |
 | --- | --- | --- |
-| `name` | text | shown on screen, up to 20 characters |
+| `name` | text | shown on screen, up to 19 characters |
 | `led_mode` | `off solid rainbow breath bands halo reactive profile` | also accepted as `led` |
 | `led_primary` | `#RRGGBB` or `0xRRGGBB` | also accepted as `color`, `colour`, `led_color`, `led_colour` |
 | `led_secondary` | `#RRGGBB` | used by `bands` |
@@ -39,8 +46,8 @@ btn1_action=CTRL+P,500;ENTER
 | `wheel_detents` | number of clicks per turn | also accepted as `detents` |
 | `wheel_strength` | detent torque, e.g. `1.5` | also accepted as `hap_str`, `haptic_strength` |
 | `wheel_cw` / `wheel_ccw` | an action | overrides the preset — this is what `custom` means |
-| `btnN_label` | text, N = 1–6 | up to 12 characters |
-| `btnN_icon` | file name | looked up in `/profiles/icons/`, then `/icons/` |
+| `btnN_label` | text, N = 1–6 | up to 11 characters |
+| `btnN_icon` | file name | looked up in `/profiles/icons/`, then `/icons/`, then `/` |
 | `btnN_action` | up to 8 steps | `action,delay_ms` separated by `;` |
 
 ## Wheel feel modes
@@ -82,9 +89,9 @@ are the same thing to everything downstream.
 
 | Form | Example | Meaning |
 | --- | --- | --- |
-| combination | `CTRL+SHIFT+F12` | modifiers plus up to three keys |
+| combination | `CTRL+SHIFT+F12` | modifiers plus up to three keys; a fourth key is refused, not dropped |
 | media | `VOL_UP` `MUTE` `PLAY` `NEXT` | consumer control |
-| text | `TEXT:hello world` | types the string, up to 64 characters |
+| text | `TEXT:hello world` | types the string, up to 63 printable ASCII characters |
 | hold | `HOLD:CTRL` … `RELEASE` | keeps keys down across later steps |
 | mouse | `MOUSE_LEFT` `SCROLL_UP` | buttons and wheel |
 | modified scroll | `CTRL+SCROLL_UP` | how `zoom` is expressed |
@@ -98,13 +105,19 @@ capitals are typed as capitals.
 ### Steps
 
 `btnN_action` is up to 8 steps separated by `;`, each `action,delay_ms` where
-the delay is applied **before** the action:
+the delay is a pause **after** the action, before the next step. Steps past
+the eighth are ignored.
 
 ```ini
-btn1_action=CTRL+P,0;WAIT,500;ENTER,0
-btn2_action=HOLD:CTRL,0;C,20;V,20;RELEASE,0
-btn3_action=TEXT:lorenzo@example.com,0
+btn1_action=CTRL+P,500;ENTER
+btn2_action=HOLD:CTRL;C,20;V,20;RELEASE
+btn3_action=TEXT:lorenzo@example.com
 ```
+
+A `TEXT:` step takes no delay and cannot contain `;`: everything after
+`TEXT:` up to the next `;` is typed, commas included. Because a comma starts
+the delay, a combination cannot use the comma key (`SHIFT+,` is Shift alone);
+type `<` with `TEXT:<` instead.
 
 Delays do not block anything: the display, the LEDs and the wheel keep running
 while a macro plays out.

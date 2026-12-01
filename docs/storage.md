@@ -14,6 +14,7 @@ the end of a smaller chip would land on the firmware itself.
 ```
 /config.txt              device settings, written by the firmware
 /profiles/*.txt          one file per profile, up to 32
+/profiles/order.cfg      the order profiles are listed and cycled in, written by the configurator
 /profiles/icons/*.bin    24x24 monochrome icons, 72 bytes each
 /icons/*.bin             also searched, for v1 compatibility
 /kitty/                  Kitty mode's animation and tune, written by the configurator
@@ -67,8 +68,14 @@ serial commands (see [serial-protocol.md](serial-protocol.md)):
   reloads settings and profiles.
 - `READ sd:<path>` and `LIST sd:<dir>` look at the card without copying.
 
+The card is looked for at power-on and on `RESCAN`, so after inserting or
+removing it, send `RESCAN` (or restart the pad) before `IMPORT` or `EXPORT`.
+If any file cannot be copied, for example because the card was pulled out,
+the command answers `ERR` with how many files were copied and how many
+failed. FAT32 and exFAT cards both work.
+
 So to edit the files by hand: `EXPORT`, take the card out, edit the text files
-on a computer, put the card back and `IMPORT`.
+on a computer, put the card back, `RESCAN` and `IMPORT`.
 
 ## Starting again
 
@@ -77,8 +84,9 @@ starter set, as on a first boot without a card.
 
 ## What the firmware writes
 
-- `config.txt` — on `SAVE`, on **Save now** in the on-device menu, and a moment after
-  you stop changing a value in the on-device menu.
+- `config.txt` — on `SAVE`, on **Save now** in the on-device menu, a moment after
+  you stop changing a value in the on-device menu, and about 2 s after a
+  `SET` or `PROFILE` over USB.
 - `last_profile=` inside `config.txt` — on every profile change, so the pad
   starts on whichever profile was last active.
 

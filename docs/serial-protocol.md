@@ -17,15 +17,22 @@ Every command answers with zero or more `+` data lines, then exactly one
 terminator: `OK` (optionally with text) or `ERR <reason>`.
 
 Lines beginning with `#` are asynchronous log output and can appear at any
-moment; a client that ignores them still sees a well-formed exchange.
+moment; a client that ignores them still sees a well-formed exchange. Data
+lines are `+name<TAB>value` (shown here with spaces):
 
 ```
 > STATUS
-+ foc_hz=6800
-+ hid_queue=0
-+ dropped=0
++angle        0.2577
++foc_hz       10882
++hid_queued   0
++hid_dropped  0
+...
 OK
 ```
+
+`WRITE` is the one command with two answers: `OK` when it is ready for the
+data, then `OK <bytes>` or `ERR` after the closing `.`. Paths are one word:
+a path with a space, or one longer than 63 characters, is refused.
 
 ## Commands
 
@@ -34,24 +41,26 @@ OK
 | `PING` | identity handshake |
 | `INFO` | device, storage and firmware facts |
 | `STATUS` | live telemetry: wheel, queues, screen |
-| `GET <key>` | read one setting |
-| `SET <key> <value>` | change one setting, applied immediately |
+| `GET <key>` | read one setting: `+key<TAB>value` |
+| `SET <key> <value>` | change one setting, applied at once and saved about 2 s later |
+| `CONFIG` | the whole `config.txt` as the pad would write it, base64 |
 | `SAVE` | write settings to flash now |
 | `PROFILES` | list profile files |
 | `PROFILE <file>` | make that profile active |
+| `PROFILE` | the active profile as parsed, with the values in effect |
 | `RESCAN` | re-mount the files and reload the active profile |
 | `LIST <dir>` | directory listing; `sd:<dir>` lists the SD card instead |
 | `READ <path>` | file contents, base64; `sd:<path>` reads the SD card instead |
-| `WRITE <path>` | base64 lines follow, terminated by a line containing `.` |
+| `WRITE <path>` | base64 lines follow, terminated by a line containing `.`; up to 4096 bytes. Bad data is discarded up to the `.` and answered with one `ERR` |
 | `DELETE <path>` | remove a file |
 | `MKDIR <path>` | create a directory |
-| `IMPORT` | copy every file from the SD card into flash, then reload settings and profiles |
-| `EXPORT` | copy every file from flash onto the SD card |
+| `IMPORT` | copy every file from the SD card into flash, then reload settings and profiles; `ERR` with the counts if any file could not be copied |
+| `EXPORT` | copy every file from flash onto the SD card; `ERR` with the counts if any file could not be copied |
 | `FACTORY YES` | erase flash back to the built-in starter set, then reload |
 | `RELOAD` | read settings and profiles from flash again, as at boot |
-| `TEST <action>` | perform one action now, e.g. `TEST CTRL+C` |
+| `TEST <action>` | perform one action now, e.g. `TEST CTRL+C`; `ERR busy` while a long `TEXT:` from the previous `TEST` is still being typed |
 | `TUNE [<key> <value>]` | list or change the live haptic constants; not saved |
-| `SCOPE <hz>` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz, then read it back |
+| `SCOPE [<hz>]` / `SCOPE DUMP` | capture the FOC loop at 100–4000 Hz (default 1000), then read it back |
 | `TONE <hz> [<volts> [<ms>]]` / `TONE OFF` | experimental: play a tone through the motor |
 | `TONE CHIME <name> [<volume>]` | experimental: preview a startup chime (`boot`, `boot1`–`boot10`), volume 1–100 |
 | `SHOW <dir> [<volume> [<seconds>]]` / `SHOW OFF` | full-screen animation and tune from a folder on the pad |

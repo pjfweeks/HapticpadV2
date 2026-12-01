@@ -38,7 +38,8 @@ The screen says why:
 The card is optional and only used by `IMPORT` and `EXPORT`
 ([storage.md](storage.md)). If `INFO` says `sd missing` with a card fitted:
 
-- Format FAT32, not exFAT.
+- The card is only looked for at power-on: send `RESCAN` after inserting it.
+- Format it FAT32 or exFAT, with a single partition.
 - Check the SD reader's orientation and its power and ground pins against the
   labels on the controller board.
 

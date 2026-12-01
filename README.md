@@ -49,7 +49,7 @@ Full details in [CHANGELOG.md](CHANGELOG.md); coming from a working v1 pad, read
 ## Repository layout
 
 ```
-firmware/      HapticPad 2.0 firmware — C/C++ on the Pico SDK
+firmware/      HapticPad 2.x firmware — C/C++ on the Pico SDK
   release/     hapticpad-2.1.0.uf2, ready to flash
 configurator/  desktop app: profiles, macros, icons, settings over USB
 hardware/      PCBs (KiCad + gerbers), 3D printable and machinable parts, BOM

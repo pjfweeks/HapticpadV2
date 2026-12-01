@@ -175,7 +175,7 @@ The same page also runs without Python, as plain files in Chrome or Edge: it
 then talks to the pad itself over Web Serial, so a new owner installs
 nothing. It knows which it is from the token `hapticpad.py` writes into the
 page; left as the placeholder, the page loads `hp/webui/local.js`, its own
-backend, which answers the same 30 calls as `hp/webserver.py`. The first time,
+backend, which answers the same 31 calls as `hp/webserver.py`. The first time,
 **Connect your HapticPad** opens the browser's chooser; after that it
 connects by itself. Firefox and Safari have no Web Serial, so this Python
 version stays for them and for working offline.
