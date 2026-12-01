@@ -70,21 +70,41 @@ static void fill_keyboard(uint8_t *out, uint8_t modifiers, const uint8_t keys[HP
     }
 }
 
+/* Held keys plus a step's own keys, in the report's six key slots.  Held
+ * keys come first and a key already held is not listed twice; 3 + 3 always
+ * fits, so nothing is dropped. */
+static void fill_keyboard_with_held(uint8_t *out, uint8_t modifiers,
+                                    const uint8_t keys[HP_STEP_KEYS]) {
+    fill_keyboard(out, modifiers, s_held_keys);
+    if (!keys) return;
+    int n = 0;
+    while (n < HP_STEP_KEYS && out[2 + n]) n++;
+    for (int i = 0; i < HP_STEP_KEYS && n < 6; i++) {
+        if (!keys[i]) continue;
+        bool dup = false;
+        for (int j = 0; j < n; j++) if (out[2 + j] == keys[i]) dup = true;
+        if (!dup) out[2 + n++] = keys[i];
+    }
+}
+
 bool hp_hid_key(uint8_t modifiers, const uint8_t keys[HP_STEP_KEYS]) {
     uint8_t report[8];
+
+    /* Everything a HOLD step put down stays down through this press and its
+     * release: without that, the first key after HOLD:CTRL let go of Ctrl. */
 
     /* Modifiers land in their own report first: applications that watch for
      * Ctrl going down before the letter arrives (Office, Adobe) miss the
      * shortcut otherwise. */
     if (modifiers) {
-        fill_keyboard(report, modifiers, NULL);
+        fill_keyboard(report, s_held_mods | modifiers, s_held_keys);
         if (!push(HP_REPORT_ID_KEYBOARD, report, 8, 0)) return false;
     }
 
-    fill_keyboard(report, modifiers, keys);
+    fill_keyboard_with_held(report, s_held_mods | modifiers, keys);
     if (!push(HP_REPORT_ID_KEYBOARD, report, 8, 0)) return false;
 
-    fill_keyboard(report, 0, NULL);
+    fill_keyboard(report, s_held_mods, s_held_keys);
     return push(HP_REPORT_ID_KEYBOARD, report, 8, 0);
 }
 
