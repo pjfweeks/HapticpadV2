@@ -92,23 +92,33 @@ static bool menu_is_editable(menu_id_t id) {
 static void menu_format_value(menu_id_t id, char *buf, size_t size) {
     hp_settings_t *cfg = hp_settings();
     const hp_profile_t *p = hp_profile_current();
+    /* While a row is being edited it shows the pad-wide value it is changing,
+     * even when the profile overrides it: otherwise the wheel changes a value
+     * that is not on screen, and the edit looks like it does nothing. */
+    const bool editing = s_menu_editing && (int)id == s_menu_index;
     switch (id) {
         case MI_LED_MODE:
-            if (hp_profile_overrides_led_mode()) {
+            if (hp_profile_overrides_led_mode() && !editing) {
                 snprintf(buf, size, "[%s]", hp_led_mode_name(p->led.mode));
             } else {
                 snprintf(buf, size, "%s", hp_led_mode_name(cfg->led_mode));
             }
             break;
         case MI_LED_BRIGHT:
-            if (hp_profile_overrides_led_brightness()) {
+            if (hp_profile_overrides_led_brightness() && !editing) {
                 snprintf(buf, size, "[%d%%]", (p->led.brightness * 100) / 255);
             } else {
                 snprintf(buf, size, "%d%%", (cfg->led_brightness * 100) / 255);
             }
             break;
-        case MI_HAPTIC:      snprintf(buf, size, "%.1f", (double)cfg->haptic_strength); break;
-        case MI_DETENTS:     snprintf(buf, size, "%u", cfg->haptic_detents); break;
+        case MI_HAPTIC:
+            if (p->strength > 0.0f && !editing) snprintf(buf, size, "[%.1f]", (double)p->strength);
+            else                                snprintf(buf, size, "%.1f", (double)cfg->haptic_strength);
+            break;
+        case MI_DETENTS:
+            if (p->detents && !editing) snprintf(buf, size, "[%u]", p->detents);
+            else                        snprintf(buf, size, "%u", cfg->haptic_detents);
+            break;
         case MI_CONTRAST:    snprintf(buf, size, "%d%%", (cfg->contrast * 100) / 255); break;
         case MI_SCREENSAVER:
             if (cfg->screensaver_sec == 0) snprintf(buf, size, "off");
@@ -138,7 +148,10 @@ static void menu_adjust(menu_id_t id, int delta) {
             break;
         }
         case MI_DETENTS:
-            cfg->haptic_detents = (uint16_t)clamp_int(cfg->haptic_detents + delta * 2, 2, 100);
+            /* One click at a time over the whole range SET and the
+             * configurator allow; steps of 2 from 2 to 100 turned an odd
+             * value into an even one and pulled 150 down to 100. */
+            cfg->haptic_detents = (uint16_t)clamp_int(cfg->haptic_detents + delta, 1, 200);
             break;
         case MI_CONTRAST:
             cfg->contrast = (uint8_t)clamp_int(cfg->contrast + delta * 16, 0, 255);
@@ -469,6 +482,24 @@ static void open_profile_list(void) {
     go(HP_SCREEN_PROFILE_LIST);
 }
 
+/* Copies one menu value back from before; true if that changed anything. */
+static bool menu_restore(menu_id_t id, const hp_settings_t *before) {
+    hp_settings_t *cfg = hp_settings();
+    hp_settings_t was = *cfg;
+    switch (id) {
+        case MI_LED_MODE:    cfg->led_mode = before->led_mode; break;
+        case MI_LED_BRIGHT:  cfg->led_brightness = before->led_brightness; break;
+        case MI_HAPTIC:      cfg->haptic_strength = before->haptic_strength; break;
+        case MI_DETENTS:     cfg->haptic_detents = before->haptic_detents; break;
+        case MI_CONTRAST:    cfg->contrast = before->contrast; break;
+        case MI_SCREENSAVER: cfg->screensaver_sec = before->screensaver_sec; break;
+        case MI_FLIP:        cfg->flip = before->flip; break;
+        case MI_ENC_INVERT:  cfg->encoder_invert = before->encoder_invert; break;
+        default: return false;
+    }
+    return memcmp(&was, cfg, sizeof was) != 0;
+}
+
 static void menu_activate(void) {
     menu_id_t id = (menu_id_t)s_menu_index;
 
@@ -627,9 +658,12 @@ void hp_ui_button(int index, hp_btn_event_t event) {
         if (index == 2) {
             menu_activate();                     /* SELECT / EDIT / DONE */
         } else if (index == 1 && s_menu_editing) {
-            *hp_settings() = s_menu_before_edit; /* CANCEL: put it back */
-            hp_settings_apply();
-            hp_settings_touch();
+            /* CANCEL puts back only the value being edited: anything else
+             * may have changed meanwhile, from USB or a profile switch. */
+            if (menu_restore((menu_id_t)s_menu_index, &s_menu_before_edit)) {
+                hp_settings_apply();
+                hp_settings_touch();
+            }
             s_menu_editing = false;
             hp_ui_invalidate();
         } else if (index == 1) {
