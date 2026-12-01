@@ -13,7 +13,7 @@ the end of a smaller chip would land on the firmware itself.
 
 ```
 /config.txt              device settings, written by the firmware
-/profiles/*.txt          one file per profile, up to 32
+/profiles/*.txt          one file per profile, up to 32 (.ini also works)
 /profiles/order.cfg      the order profiles are listed and cycled in, written by the configurator
 /profiles/icons/*.bin    24x24 monochrome icons, 72 bytes each
 /icons/*.bin             also searched, for v1 compatibility

@@ -78,8 +78,7 @@ detents fill one revolution.
 | `history` | `ALT+RIGHT` | `ALT+LEFT` |
 | `undo_redo` | `CTRL+Y` | `CTRL+Z` |
 | `arrow` | `DOWN` | `UP` |
-| `arrow_h` | `RIGHT` | `LEFT` |
-| `timeline` | `RIGHT` | `LEFT` |
+| `timeline` (`arrow_h`) | `RIGHT` | `LEFT` |
 | `custom` | whatever `wheel_cw` says | whatever `wheel_ccw` says |
 
 A preset is only a shorthand for a pair of actions, so `wheel_cw=` and a preset
@@ -115,7 +114,8 @@ btn3_action=TEXT:lorenzo@example.com
 ```
 
 A `TEXT:` step takes no delay and cannot contain `;`: everything after
-`TEXT:` up to the next `;` is typed, commas included. Elsewhere the last comma
+`TEXT:` up to the next `;` is typed, commas included. Spaces around a step
+are dropped, so a `TEXT:` cannot end with a space. Elsewhere the last comma
 starts the delay only when a number follows it, so the comma key works in a
 combination: `CTRL+,` is Ctrl and comma, and `CTRL+,,100` is the same with a
 100 ms delay.
@@ -130,7 +130,7 @@ PREV and NEXT step through the profiles alphabetically by file name, unless
 comment. The files it names come first, in its order; any others follow
 alphabetically; names of files that no longer exist are skipped. The
 configurator writes it when you reorder profiles. It is `.cfg`, not `.txt`,
-because every `.txt` file in `/profiles/` is a profile.
+because every `.txt` (or `.ini`) file in `/profiles/` is a profile.
 
 ```ini
 # Profile order, written by the configurator

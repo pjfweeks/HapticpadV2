@@ -155,7 +155,7 @@ The files live in a littlefs filesystem in flash, from 1 MB to the end of the
 
 ```
 /config.txt              device settings (written by the firmware)
-/profiles/*.txt          one file per profile
+/profiles/*.txt          one file per profile (.ini also works)
 /profiles/icons/*.bin    24x24 monochrome icons, 72 bytes each
 /icons/*.bin             also searched, for compatibility
 /kitty/                  Kitty mode's animation and tune

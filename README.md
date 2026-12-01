@@ -19,7 +19,7 @@ rewiring.
 | --- | --- | --- |
 | Macro delivery | `sendKeystroke()` called from both cores; reports lost | one core owns USB; queued, never dropped silently |
 | Macro delays | `delay()` froze screen, LEDs and buttons | non-blocking playback, UI keeps running |
-| Wheel zoom | broken (Ctrl written into the modifier byte as a keycode) | works, and is one preset among twelve |
+| Wheel zoom | broken (Ctrl written into the modifier byte as a keycode) | works, and is one preset among ten |
 | Display | bit-banged SPI, ~30 ms of blocked CPU per frame | PIO + DMA, ~1 ms, CPU free |
 | LED ring | FastLED bit-bang with interrupts off | PIO + DMA |
 | Encoder | 2 GPIO interrupts, up to 80 k/s | PIO decoder, zero interrupts |
@@ -37,7 +37,7 @@ Full details in [CHANGELOG.md](CHANGELOG.md); coming from a working v1 pad, read
 - Actions: key combinations, media keys, typed text, held modifiers, mouse
   buttons and scrolling
 - 128×64 OLED with a 24×24 icon and a label per key
-- Haptic wheel: 3 feel modes (`off free clicky`), any detent count, and 12
+- Haptic wheel: 3 feel modes (`off free clicky`), any detent count, and 10
   function presets (scroll, zoom, volume, tabs, history, undo/redo, timeline…)
 - 20-LED ring: `off solid rainbow breath bands halo reactive profile`
 - Up to 32 profiles stored in the pad's own flash, switched from the keys or
