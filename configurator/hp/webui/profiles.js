@@ -66,7 +66,13 @@ export const WHEEL_FUNC_HELP = {
 
 const wheelFunc = (name) => (WHEEL_FUNCS.find(([n]) => n === name) || [name, ["", ""]])[1];
 
+export const isTextStep = (step) => /^TEXT:/i.test(step.action.trim());
+
+/* The pad never splits a TEXT step at a comma, so "TEXT:hi,100" would type
+ * "hi,100".  A typed text's wait is written as a WAIT step of its own
+ * instead, and parseSteps() folds it back in. */
 export function stepText(step) {
+  if (isTextStep(step)) return step.delay ? `${step.action};WAIT,${step.delay}` : step.action;
   return step.delay ? `${step.action},${step.delay}` : step.action;
 }
 
@@ -109,7 +115,10 @@ export function effectiveWheelActions(p) {
 /* Python's int(): the delay may be "  500 " but not "5a". */
 const toInt = (v) => (v === "" || v === null || v === undefined ? 0 : parseInt(v, 10) || 0);
 
-/* Splits "CTRL+P,500;ENTER" the way the firmware's parse_steps() does. */
+/* Splits "CTRL+P,500;ENTER" the way the firmware's parse_steps() does.
+ * Every step is kept, however many there are: the pad runs the first
+ * MAX_STEPS it accepts, and skips ones it refuses without counting them,
+ * so which those are is for the pad to decide, not for a save to cut. */
 export function parseSteps(text) {
   const steps = [];
   for (let segment of text.split(";")) {
@@ -127,8 +136,10 @@ export function parseSteps(text) {
         }
       }
     }
-    steps.push({action: segment, delay});
-    if (steps.length >= MAX_STEPS) break;
+    // A WAIT after typed text is how that text's own wait is written.
+    const last = steps[steps.length - 1];
+    if (delay && /^(WAIT|DELAY)$/i.test(segment) && last && isTextStep(last) && !last.delay) last.delay = delay;
+    else steps.push({action: segment, delay});
   }
   return steps;
 }

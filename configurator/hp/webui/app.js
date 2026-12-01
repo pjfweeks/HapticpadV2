@@ -313,6 +313,51 @@ function checkAction(text) {
   return checkCombo(a);
 }
 
+/* What the pad does with a key's steps (parse_steps() in
+ * firmware/src/profile.c): it skips a step it can't read without counting
+ * it, and runs the first MAX it accepts.  A typed text's wait is written as
+ * a WAIT step of its own, so it takes one of the MAX too.  Returns the steps
+ * the pad runs, with a text's wait as a WAIT step, and how many it skips
+ * (refused) and leaves out (past MAX). */
+const isTextStep = (step) => /^TEXT:/i.test(step.action.trim());
+
+function padAccepts(action) {
+  // The pad keeps the first 63 characters of a long text, so only an
+  // empty one is refused; the page's own 63 limit is for what it saves.
+  if (/^TEXT:/i.test(action)) return action.length > 5;
+  return !checkAction(action);
+}
+
+function padRuns(steps, max) {
+  const run = [];
+  let refused = 0, cut = 0;
+  for (const step of steps) {
+    const action = step.action.trim();
+    if (!action) continue;
+    if (!padAccepts(action)) { refused++; continue; }
+    const delay = Math.max(0, parseInt(step.delay, 10) || 0);
+    const parts = isTextStep(step) && delay
+      ? [{action, delay: 0}, {action: "WAIT", delay}]
+      : [{action, delay}];
+    for (const part of parts) {
+      if (run.length < max) run.push(part);
+      else cut++;
+    }
+  }
+  return {run, refused, cut};
+}
+
+/* How many of the pad's steps a key takes as the page shows it: one each,
+ * and one more for a typed text's wait. */
+const padSlots = (steps) => steps.reduce((n, s) => n + (isTextStep(s) && s.delay ? 2 : 1), 0);
+
+/* Moving on to a new step leaves a short wait after the last one, except
+ * after typed text, where a wait takes a step of its own. */
+function waitBeforeNext(list) {
+  const last = list[list.length - 1];
+  if (!isTextStep(last)) last.delay = last.delay || 100;
+}
+
 function checkCombo(text) {
   let rest = text, keys = 0, mods = 0, plusKey = false;
   for (;;) {
@@ -1224,18 +1269,20 @@ function endBriefTips() {
 }
 
 async function tryKey(index) {
-  const steps = state.profile.buttons[index].steps.filter((s) => s.action.trim());
-  if (!steps.length) {
-    say("Key " + (index + 1) + " doesn't do anything yet.");
+  const max = (state.vocab && state.vocab.max_steps) || 8;
+  const {run, refused, cut} = padRuns(state.profile.buttons[index].steps, max);
+  if (!run.length) {
+    say(refused ? "The pad can't run any of key " + (index + 1) + "'s steps." : "Key " + (index + 1) + " doesn't do anything yet.", !!refused);
     return;
   }
   // The pad lets go of anything a HOLD left down when a key's last step is
   // done; steps tried one at a time need that done here, or a HOLD with no
-  // RELEASE leaves the key stuck on this computer.
+  // RELEASE leaves the key stuck on this computer.  Only the steps the pad
+  // itself runs are sent: the first eight it accepts.
   let holding = false;
   const letGo = () => (holding ? guarded(() => api("/api/test", {action: "RELEASE"})) : true);
-  for (const step of steps) {
-    const action = step.action.trim();
+  for (const step of run) {
+    const action = step.action;
     if (/^HOLD:/i.test(action)) holding = true;
     else if (/^RELEASE/i.test(action)) holding = false;
     if (!/^(WAIT|DELAY)$/i.test(action)) {
@@ -1244,7 +1291,12 @@ async function tryKey(index) {
     if (step.delay) await sleep(step.delay);
   }
   await letGo();
-  say("Sent " + steps.map((s) => describe(s.action)).join(", then ") + " to your computer");
+  const sent = run.filter((s) => !/^(WAIT|DELAY)$/i.test(s.action)).map((s) => describe(s.action));
+  const notes = [];
+  if (refused) notes.push("skipped " + refused + (refused === 1 ? " step" : " steps") + " the pad can't read");
+  if (cut) notes.push("left out " + cut + (cut === 1 ? " step" : " steps") + " past the pad's " + max);
+  say("Sent " + (sent.length ? sent.join(", then ") : "a wait") + " to your computer" +
+      (notes.length ? "; " + notes.join(" and ") + ", as the pad does" : ""));
 }
 
 async function tryWheel(dir) {
@@ -1621,6 +1673,15 @@ function keyPanel(i) {
     return '<div class="step-row"><span class="step-num" aria-hidden="true">' + (j + 1) + "</span>" + main + wait + remove + "</div>";
   }).join("");
 
+  // A file can hold more steps than the pad runs, or steps it can't read;
+  // they are kept, and the panel says what the pad does with them.
+  const {refused, cut} = padRuns(button.steps, max);
+  const stepsNote = refused || cut
+    ? '<p class="hint" style="margin:8px 0 0">' +
+      (cut ? "The pad runs only the first " + max + " steps; the rest stay in the file. " : "") +
+      (refused ? "The pad skips " + (refused === 1 ? "a step" : refused + " steps") + " it can't read." : "") + "</p>"
+    : "";
+
   const specials = state.specialOpen
     ? '<div class="pop specials">' + SPECIALS.map((code) =>
         '<button class="btn" data-act="special" data-code="' + code + '">' +
@@ -1629,10 +1690,10 @@ function keyPanel(i) {
 
   return head +
     '<div class="section first"><div class="label"><span>When pressed</span>' +
-    (button.steps.length > 1 ? '<span class="hint" style="font-weight:400">' + button.steps.length + " of " + max + " steps</span>" : "") +
-    '</div><div class="steps">' + steps + "</div>" +
+    (padSlots(button.steps) > 1 ? '<span class="hint" style="font-weight:400">' + padSlots(button.steps) + " of " + max + " steps</span>" : "") +
+    '</div><div class="steps">' + steps + "</div>" + stepsNote +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;position:relative">' +
-    '<button class="btn" data-act="add-step"' + (button.steps.length >= max ? " disabled" : "") + ">+ Add a step</button>" +
+    '<button class="btn" data-act="add-step"' + (padSlots(button.steps) >= max ? " disabled" : "") + ">+ Add a step</button>" +
     '<button class="btn quiet" data-act="toggle-special" aria-expanded="' + state.specialOpen + '">Media, mouse or text…</button>' +
     specials + "</div></div>";
 }
@@ -2018,7 +2079,7 @@ const ACTIONS = {
     const steps = state.profile.buttons[state.sel.i].steps;
     edit((p) => {
       const list = p.buttons[state.sel.i].steps;
-      list[list.length - 1].delay = list[list.length - 1].delay || 100;
+      waitBeforeNext(list);
       list.push({action: "", delay: 0});
     }, {panel: false});
     state.typing = "k" + (steps.length - 1);
@@ -2032,7 +2093,7 @@ const ACTIONS = {
     const max = (state.vocab && state.vocab.max_steps) || 8;
     const steps = state.profile.buttons[state.sel.i].steps;
     const reuse = steps.length === 1 && !steps[0].action;
-    if (!reuse && steps.length >= max) {
+    if (!reuse && padSlots(steps) >= max) {
       say("A key holds at most " + max + " steps.", true);
       return;
     }
@@ -2042,7 +2103,7 @@ const ACTIONS = {
       const value = code;
       if (reuse) list[0].action = value;
       else {
-        list[list.length - 1].delay = list[list.length - 1].delay || 100;
+        waitBeforeNext(list);
         list.push({action: value, delay: 0});
       }
     }, {panel: false});
@@ -2166,9 +2227,29 @@ function onPanelInput(event) {
   } else if (field === "label") {
     edit((p) => { p.buttons[i].label = target.value.slice(0, LABEL_MAX); }, {panel: false});
   } else if (field === "text") {
+    // The pad reads a ";" as the start of the next step, and keeps at most
+    // 63 characters: text it would not type as written is refused, and the
+    // box goes back to what it had.
+    const problem = target.value.includes(";")
+      ? "A semicolon can't be typed by a key: in the profile file it starts the next step."
+      : [...target.value].length > 63 ? "Text can be at most 63 characters." : "";
+    if (problem) {
+      say(problem, true);
+      target.value = state.profile.buttons[i].steps[j].action.slice(5);
+      return;
+    }
     edit((p) => { p.buttons[i].steps[j].action = "TEXT:" + target.value; }, {panel: false});
   } else if (field === "delay") {
-    edit((p) => { p.buttons[i].steps[j].delay = Math.max(0, parseInt(target.value, 10) || 0); }, {panel: false});
+    const steps = state.profile.buttons[i].steps;
+    const delay = Math.max(0, parseInt(target.value, 10) || 0);
+    // A wait after typed text is a WAIT step of its own on the pad.
+    const max = (state.vocab && state.vocab.max_steps) || 8;
+    if (delay && !steps[j].delay && isTextStep(steps[j]) && padSlots(steps) >= max) {
+      say("A wait after typed text takes a step of its own on the pad, and this key has all " + max + " in use.", true);
+      target.value = 0;
+      return;
+    }
+    edit((p) => { p.buttons[i].steps[j].delay = delay; }, {panel: false});
   } else if (field === "detents") {
     $("detents-out").textContent = target.value;
     edit((p) => { p.detents = target.value; }, {panel: false});

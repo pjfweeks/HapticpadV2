@@ -167,6 +167,68 @@ test("the page as plain files, in a real browser", {skip}, async (t) => {
     assert.deepEqual(await page.evaluate("suggestionsFor('TEXT:hi')"), []);
   });
 
+  await t.test("a key's steps are counted, tried and typed as the pad runs them", async () => {
+    // A profile of the page's own, with no pad: nothing is saved, and Try
+    // it's calls are caught instead of sent.
+    await page.evaluate(`(() => {
+      state.vocab = Object.assign({}, state.vocab, {max_steps: 8});
+      state.profile = blankProfile();
+      state.sel = {kind: "key", i: 0};
+      window.__sent = [];
+      window.__realApi = api;
+      api = async (path, body) => { if (path === "/api/test") { __sent.push(body.action); return {}; } return __realApi(path, body); };
+    })()`);
+    const steps = (list) => page.evaluate(`state.profile.buttons[0].steps = ${JSON.stringify(list)}`);
+    const toast = () => page.evaluate("$('toast').textContent");
+
+    // Adding a step after typed text leaves the text without a wait, which
+    // would cost a step of its own; after a shortcut it leaves 100 ms.
+    await steps([{action: "TEXT:hello", delay: 0}]);
+    await page.evaluate("ACTIONS['add-step']()");
+    assert.deepEqual(await page.evaluate("state.profile.buttons[0].steps"),
+      [{action: "TEXT:hello", delay: 0}, {action: "", delay: 0}]);
+    await steps([{action: "CTRL+C", delay: 0}]);
+    await page.evaluate("ACTIONS['add-step']()");
+    assert.equal(await page.evaluate("state.profile.buttons[0].steps[0].delay"), 100);
+
+    // What is saved splits on the pad as it was meant.
+    await steps([{action: "TEXT:a, b", delay: 250}, {action: "ENTER", delay: 0}]);
+    const saved = await page.evaluate("import('./profiles.js').then(P => P.actionText(toServer(state.profile).buttons[0]))");
+    assert.equal(saved, "TEXT:a, b;WAIT,250;ENTER");
+
+    // A typed text's wait counts as a step; a full key refuses one more.
+    assert.equal(await page.evaluate("padSlots(state.profile.buttons[0].steps)"), 3);
+    await steps(Array.from({length: 7}, (_, k) => ({action: "F" + (k + 1), delay: 0})).concat([{action: "TEXT:x", delay: 0}]));
+    await page.evaluate(`onPanelInput({target: {dataset: {field: "delay", j: "7"}, value: "100"}})`);
+    assert.equal(await page.evaluate("state.profile.buttons[0].steps[7].delay"), 0);
+    assert.match(await toast(), /step of its own/);
+    assert.match(await page.evaluate("keyPanel(0)"), /data-act="add-step" disabled/);
+
+    // The Types box refuses what the pad would not type as written.
+    await steps([{action: "TEXT:ok", delay: 0}]);
+    for (const value of ["a;b", "x".repeat(64)]) {
+      const target = {dataset: {field: "text", j: "0"}, value};
+      await page.evaluate(`(() => { const t = ${JSON.stringify(target)}; onPanelInput({target: t}); return t.value; })()`)
+        .then((left) => assert.equal(left, "ok", value));
+      assert.equal(await page.evaluate("state.profile.buttons[0].steps[0].action"), "TEXT:ok", value);
+    }
+    await page.evaluate(`onPanelInput({target: {dataset: {field: "text", j: "0"}, value: "fine, thanks"}})`);
+    assert.equal(await page.evaluate("state.profile.buttons[0].steps[0].action"), "TEXT:fine, thanks");
+
+    // Try it sends what the pad runs: refused steps are skipped without
+    // counting, a text's wait takes a step, and nothing past the eighth goes.
+    await steps([{action: "NOPE", delay: 0}, {action: "TEXT:", delay: 0}, {action: "TEXT:hi", delay: 1},
+                 ...["A", "B", "C", "D", "E", "F", "G"].map((a) => ({action: a, delay: 0}))]);
+    await page.evaluate("__sent.length = 0; tryKey(0)");
+    for (let i = 0; i < 50 && !/^Sent/.test(await toast()); i++) await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(await page.evaluate("__sent"), ["TEXT:hi", "A", "B", "C", "D", "E", "F"]);
+    assert.match(await toast(), /skipped 2 steps the pad can't read and left out 1 step past the pad's 8/);
+    assert.match(await page.evaluate("keyPanel(0)"),
+      /The pad runs only the first 8 steps.*The pad skips 2 steps it can't read/);
+
+    await page.evaluate("api = __realApi; state.profile = null; state.sel = null");
+  });
+
   await t.test("no errors on the page", async () => {
     assert.deepEqual(await page.evaluate("window.__errs"), []);
   });

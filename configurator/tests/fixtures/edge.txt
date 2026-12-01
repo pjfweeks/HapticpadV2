@@ -16,3 +16,5 @@ btn3_action=A;B;C;D;E;F;G;H;I;J
 unknown_key = kept verbatim
 ; a comment
 =no key
+btn5_action=TEXT:me@x.com;WAIT,100;ENTER;TEXT:a;WAIT;TEXT:b;WAIT,50;WAIT,60;TEXT:hi,100
+btn6_action=NOPE;A;B;C;D;E;F;G;H
