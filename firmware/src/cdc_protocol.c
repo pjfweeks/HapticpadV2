@@ -42,6 +42,7 @@ static bool   s_writing;
 static char   s_write_path[HP_PATH_LEN];
 static uint8_t s_write_buf[HP_FILE_BUF_BYTES];
 static size_t s_write_len;
+static bool   s_line_long;      /* the current line overflowed s_line */
 static bool   s_write_failed;   /* bad data: ignore lines up to the dot, then ERR once */
 
 static bool s_log_stream = true;
@@ -435,10 +436,15 @@ static void handle_command(char *line) {
         int n = factory ? hp_storage_factory()
               : import ? hp_storage_import() : hp_storage_export();
         if (n < 0) { reply_err("%s", hp_storage_last_error()); return; }
+        /* Keep the copy's message: the reload below reads files, and each
+         * read replaces the storage error. */
+        bool failed = !factory && hp_storage_copy_failed();
+        char msg[96];
+        snprintf(msg, sizeof msg, "%s", hp_storage_last_error());
         /* Reload after an import that copied anything, even one that also
          * failed partway, so the pad runs on what flash now holds. */
         if (factory || (import && n > 0)) reload_everything();
-        if (!factory && hp_storage_copy_failed()) { reply_err("%s", hp_storage_last_error()); return; }
+        if (failed) { reply_err("%s", msg); return; }
         reply_ok("%d files", n);
     }
     else if (!strcasecmp(verb, "RELOAD")) {
@@ -638,7 +644,7 @@ static void handle_write_line(const char *line) {
     if (line[0] == '.' && line[1] == '\0') {
         s_writing = false;
         if (s_write_failed) {
-            reply_err("bad base64 or file larger than %u bytes; nothing written",
+            reply_err("bad base64, a line over %d characters, or a file larger than %u bytes; nothing written", LINE_MAX - 1,
                       (unsigned)HP_FILE_BUF_BYTES);
             return;
         }
@@ -710,11 +716,23 @@ void hp_cdc_task(void) {
         if (c == '\r') continue;
         if (c != '\n') {
             if (s_line_len < LINE_MAX - 1) s_line[s_line_len++] = c;
+            else s_line_long = true;
             continue;
         }
 
         s_line[s_line_len] = '\0';
         s_line_len = 0;
+
+        /* A cut-off line must not be acted on: as a command it could do
+         * something else, and as upload data it stored the wrong bytes
+         * while the pad still answered OK. */
+        bool too_long = s_line_long;
+        s_line_long = false;
+        if (too_long) {
+            if (s_writing) s_write_failed = true;
+            else reply_err("line longer than %d characters", LINE_MAX - 1);
+            continue;
+        }
 
         if (s_writing) handle_write_line(s_line);
         else           handle_command(s_line);

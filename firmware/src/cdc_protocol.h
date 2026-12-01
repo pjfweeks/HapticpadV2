@@ -36,12 +36,13 @@
  *   SHOW <dir> [<%> [<s>]]  full-screen animation and tune from a folder; SHOW OFF
  *   IMPORT | EXPORT         copy every file card -> flash | flash -> card
  *   FACTORY YES             erase flash back to the starter set
- *
- * Paths are one word of at most 63 characters; anything else is refused.
  *   RELOAD                  read settings and profiles again, as at boot
  *   LOG <off|error|warn|info|debug>
  *   BOOTSEL                 reboot into the USB firmware bootloader
  *   REBOOT                  restart the firmware
+ *
+ * Paths are one word of at most 63 characters (plus an "sd:" prefix);
+ * anything else is refused, as is a line longer than 511 characters.
  */
 #ifndef HP_CDC_PROTOCOL_H
 #define HP_CDC_PROTOCOL_H
