@@ -11,6 +11,7 @@
 #include "encoder.h"
 #include "profile.h"
 #include "ssd1309.h"
+#include "sound.h"
 #include "storage.h"
 #include "ui.h"
 
@@ -43,41 +44,78 @@ void hp_settings_defaults(void) {
 
 /* --- key/value ---------------------------------------------------------- */
 
+bool hp_settings_is_key(const char *key) {
+    static const char *const keys[] = {
+        "contrast", "display_flip", "flip", "screensaver_sec", "screensaver",
+        "led_mode", "led_brightness", "led_primary", "led_secondary",
+        "haptic_strength", "haptic_detents", "encoder_invert", "sound_volume",
+        "boot_chime", "log_level", "last_profile",
+    };
+    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++)
+        if (key && !strcmp(key, keys[i])) return true;
+    return false;
+}
+
+/* Every value is checked: SET answers ERR, and a bad config.txt line is
+ * logged and skipped, instead of storing a wrapped or defaulted number. */
+static bool int_in(const char *value, int32_t lo, int32_t hi, int32_t *out) {
+    return hp_ini_get_int(value, out) && *out >= lo && *out <= hi;
+}
+
 bool hp_settings_set(const char *key, const char *value) {
     if (!key || !value) return false;
+    int32_t v;
+    bool b;
 
-    if (!strcmp(key, "contrast"))        { s_cfg.contrast = (uint8_t)hp_ini_int(value, 223); }
-    else if (!strcmp(key, "display_flip") || !strcmp(key, "flip"))
-                                         { s_cfg.flip = hp_ini_bool(value, HP_DISP_FLIP); }
-    else if (!strcmp(key, "screensaver_sec") || !strcmp(key, "screensaver"))
-                                         { s_cfg.screensaver_sec = (uint16_t)hp_ini_int(value, 120); }
+    if (!strcmp(key, "contrast")) {
+        if (!int_in(value, 0, 255, &v)) return false;
+        s_cfg.contrast = (uint8_t)v;
+    }
+    else if (!strcmp(key, "display_flip") || !strcmp(key, "flip")) {
+        if (!hp_ini_get_bool(value, &b)) return false;
+        s_cfg.flip = b;
+    }
+    else if (!strcmp(key, "screensaver_sec") || !strcmp(key, "screensaver")) {
+        if (!int_in(value, 0, 65535, &v)) return false;
+        s_cfg.screensaver_sec = (uint16_t)v;
+    }
     else if (!strcmp(key, "led_mode")) {
         hp_led_mode_t m;
         if (!hp_led_mode_from_name(value, &m)) return false;
         s_cfg.led_mode = m;
     }
     else if (!strcmp(key, "led_brightness")) {
-        int32_t v = hp_ini_int(value, 128);
-        s_cfg.led_brightness = (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v));
+        if (!int_in(value, 0, 255, &v)) return false;
+        s_cfg.led_brightness = (uint8_t)v;
     }
-    else if (!strcmp(key, "led_primary"))   { s_cfg.led_primary = hp_ini_color(value, 0x00FF00); }
-    else if (!strcmp(key, "led_secondary")) { s_cfg.led_secondary = hp_ini_color(value, 0x0000FF); }
+    else if (!strcmp(key, "led_primary"))   { if (!hp_ini_get_color(value, &s_cfg.led_primary))   return false; }
+    else if (!strcmp(key, "led_secondary")) { if (!hp_ini_get_color(value, &s_cfg.led_secondary)) return false; }
     else if (!strcmp(key, "haptic_strength")) {
-        float v = hp_ini_float(value, 1.0f);
-        s_cfg.haptic_strength = v < 0.2f ? 0.2f : (v > 5.0f ? 5.0f : v);
+        float f;
+        if (!hp_ini_get_float(value, &f) || f < 0.2f || f > 5.0f) return false;
+        s_cfg.haptic_strength = f;
     }
     else if (!strcmp(key, "haptic_detents")) {
-        int32_t v = hp_ini_int(value, 24);
-        s_cfg.haptic_detents = (uint16_t)(v < 1 ? 1 : (v > 200 ? 200 : v));
+        if (!int_in(value, 1, 200, &v)) return false;
+        s_cfg.haptic_detents = (uint16_t)v;
     }
-    else if (!strcmp(key, "encoder_invert")) { s_cfg.encoder_invert = hp_ini_bool(value, false); }
+    else if (!strcmp(key, "encoder_invert")) {
+        if (!hp_ini_get_bool(value, &b)) return false;
+        s_cfg.encoder_invert = b;
+    }
     else if (!strcmp(key, "sound_volume")) {
-        int32_t v = hp_ini_int(value, 0);
-        s_cfg.sound_volume = (uint8_t)(v < 0 ? 0 : (v > 100 ? 100 : v));
+        if (!int_in(value, 0, 100, &v)) return false;
+        s_cfg.sound_volume = (uint8_t)v;
     }
     else if (!strcmp(key, "boot_chime")) {
-        int32_t v = hp_ini_int(value, 6);
-        s_cfg.boot_chime = (uint8_t)(v < 1 ? 1 : (v > 10 ? 10 : v));
+        /* A number or a chime's name, as the config.txt comment lists them. */
+        if (!int_in(value, 1, HP_BOOT_CHIME_COUNT, &v)) {
+            v = 0;
+            for (int n = 1; n <= HP_BOOT_CHIME_COUNT; n++)
+                if (!strcasecmp(value, hp_sound_boot_chime_name(n))) v = n;
+            if (!v) return false;
+        }
+        s_cfg.boot_chime = (uint8_t)v;
     }
     else if (!strcmp(key, "log_level")) {
         if      (!strcasecmp(value, "error")) s_cfg.log_level = HP_LOG_ERROR;
@@ -87,6 +125,9 @@ bool hp_settings_set(const char *key, const char *value) {
         else return false;
     }
     else if (!strcmp(key, "last_profile")) {
+        /* A file name in /profiles, never a path. */
+        if (strchr(value, '/') || strchr(value, '\\') || strlen(value) >= sizeof s_cfg.last_profile)
+            return false;
         hp_ini_copy(s_cfg.last_profile, sizeof s_cfg.last_profile, value);
     }
     else {

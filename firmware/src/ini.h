@@ -36,6 +36,14 @@ float    hp_ini_float(const char *value, float fallback);
 /* Accepts 0xRRGGBB, #RRGGBB, RRGGBB or "r,g,b". */
 uint32_t hp_ini_color(const char *value, uint32_t fallback);
 
+/* Strict forms for values a person types (SET, config.txt): the whole value
+ * must parse, numbers are decimal, floats must be finite.  They return false
+ * and leave *out alone otherwise. */
+bool hp_ini_get_int(const char *value, int32_t *out);
+bool hp_ini_get_float(const char *value, float *out);
+bool hp_ini_get_bool(const char *value, bool *out);
+bool hp_ini_get_color(const char *value, uint32_t *out);
+
 /* Bounded copy that always null-terminates. */
 void hp_ini_copy(char *dst, size_t dst_size, const char *src);
 

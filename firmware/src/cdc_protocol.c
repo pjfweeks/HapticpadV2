@@ -355,9 +355,35 @@ static void handle_command(char *line) {
         b64_emit((const uint8_t *)buf, len);
         reply_ok("%u", (unsigned)len);
     }
+    else if (!strcasecmp(verb, "GET")) {
+        /* One setting, read from the same text config.txt gets: "+key<TAB>value". */
+        if (!arg1) { reply_err("usage: GET <key>"); return; }
+        const char *key = !strcmp(arg1, "flip") ? "display_flip"
+                        : !strcmp(arg1, "screensaver") ? "screensaver_sec" : arg1;
+        if (!hp_settings_is_key(key)) { reply_err("unknown key '%s'", arg1); return; }
+        static char buf[HP_FILE_BUF_BYTES];
+        size_t len = hp_settings_serialize(buf, sizeof buf - 1);
+        buf[len] = '\0';
+        size_t klen = strlen(key);
+        for (char *line = buf; line && *line; ) {
+            char *next = strchr(line, '\n');
+            if (next) *next++ = '\0';
+            if (!strncmp(line, key, klen) && line[klen] == '=') {
+                emitf("+%s\t%s\r\n", key, line + klen + 1);
+                reply_ok_plain();
+                return;
+            }
+            line = next;
+        }
+        reply_err("%s is not set", key);
+    }
     else if (!strcasecmp(verb, "SET")) {
         if (!arg1) { reply_err("usage: SET <key> <value>"); return; }
-        if (!hp_settings_set(arg1, rest ? rest : "")) { reply_err("unknown key or value"); return; }
+        if (!hp_settings_set(arg1, rest ? rest : "")) {
+            if (hp_settings_is_key(arg1)) reply_err("bad value for %s; see docs/configuration.md", arg1);
+            else                          reply_err("unknown key '%s'", arg1);
+            return;
+        }
         hp_settings_apply();
         hp_settings_touch();
         hp_ui_notify_activity();

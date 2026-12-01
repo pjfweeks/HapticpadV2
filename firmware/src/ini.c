@@ -1,5 +1,8 @@
 #include "ini.h"
 
+#include <stdint.h>
+#include <math.h>
+#include <errno.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -144,5 +147,61 @@ bool hp_ini_indexed(const char *key, const char *prefix, const char *suffix, int
     if (strcmp(p, suffix) != 0) return false;
 
     *index = n;
+    return true;
+}
+
+/* --- strict parsing ------------------------------------------------------ */
+
+static bool only_space(const char *p) {
+    while (*p == ' ' || *p == '\t') p++;
+    return *p == '\0';
+}
+
+bool hp_ini_get_int(const char *value, int32_t *out) {
+    if (!value || !*value) return false;
+    char *end;
+    errno = 0;
+    long v = strtol(value, &end, 10);
+    if (end == value || !only_space(end) || errno == ERANGE) return false;
+    if (v < INT32_MIN || v > INT32_MAX) return false;
+    *out = (int32_t)v;
+    return true;
+}
+
+bool hp_ini_get_float(const char *value, float *out) {
+    if (!value || !*value) return false;
+    char *end;
+    float v = strtof(value, &end);
+    if (end == value || !only_space(end) || !isfinite(v)) return false;
+    *out = v;
+    return true;
+}
+
+bool hp_ini_get_bool(const char *value, bool *out) {
+    static const char *const yes[] = { "1", "true", "on", "yes" };
+    static const char *const no[]  = { "0", "false", "off", "no" };
+    if (!value) return false;
+    for (int i = 0; i < 4; i++) {
+        if (!strcasecmp(value, yes[i])) { *out = true;  return true; }
+        if (!strcasecmp(value, no[i]))  { *out = false; return true; }
+    }
+    return false;
+}
+
+bool hp_ini_get_color(const char *value, uint32_t *out) {
+    if (!value || !*value) return false;
+    if (strchr(value, ',')) {
+        int r, g, b, n = 0;
+        if (sscanf(value, "%d , %d , %d %n", &r, &g, &b, &n) != 3 || value[n]) return false;
+        if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) return false;
+        *out = (uint32_t)r << 16 | (uint32_t)g << 8 | (uint32_t)b;
+        return true;
+    }
+    const char *p = value;
+    if (*p == '#') p++;
+    else if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) p += 2;
+    for (int i = 0; i < 6; i++) if (!isxdigit((unsigned char)p[i])) return false;
+    if (!only_space(p + 6)) return false;
+    *out = (uint32_t)strtoul(p, NULL, 16) & 0xFFFFFFu;
     return true;
 }

@@ -59,6 +59,9 @@ hp_settings_t *hp_settings(void);
 
 /* Shared by the file parser, the menu and the USB protocol. */
 bool   hp_settings_set(const char *key, const char *value);
+
+/* True if key names a setting, whatever its value. */
+bool   hp_settings_is_key(const char *key);
 size_t hp_settings_serialize(char *buf, size_t buf_size);
 
 #ifdef __cplusplus
