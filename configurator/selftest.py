@@ -404,12 +404,30 @@ def test_wheel_presets_match_firmware():
     check("wheel presets: arrow_h reads as timeline", p.wheel_func == "timeline", p.wheel_func)
 
 
+def test_versions_agree():
+    """The firmware, the Python package and the page all name one version:
+    the page's is typed into index.html, and was once missed."""
+    import re
+    import hp
+    board = open(os.path.join(REPO, "firmware", "src", "board.h")).read()
+    fw = re.search(r'#define\s+HP_FW_VERSION\s+"([^"]+)"', board)
+    fw = fw.group(1) if fw else None
+    page = open(os.path.join(REPO, "configurator", "hp", "webui", "index.html")).read()
+    shown = set(re.findall(r"HapticPad v(\d+\.\d+\.\d+)</title>", page) +
+                re.findall(r'brand-version">v(\d+\.\d+\.\d+)<', page))
+    check("version: firmware matches hp.__version__", fw == hp.__version__,
+          "%s vs %s" % (fw, hp.__version__))
+    check("version: index.html matches hp.__version__", shown == {hp.__version__},
+          "page shows %s" % sorted(shown))
+
+
 def main():
     test_profile_roundtrip()
     test_starter_set()
     test_led_overrides()
     test_step_parsing()
     test_wheel_presets_match_firmware()
+    test_versions_agree()
     test_icons()
     test_preview()
     test_small_font()
