@@ -463,7 +463,7 @@ static void handle_command(char *line) {
         snprintf(action, sizeof action, "%s%s%s", arg1, rest ? " " : "", rest ? rest : "");
         hp_step_t step;
         if (!hp_action_parse(action, &step)) { reply_err("cannot parse '%s'", action); return; }
-        hp_macro_run_step(&step);
+        if (!hp_macro_run_step(&step)) { reply_err("busy: the previous TEST is still being sent"); return; }
         char canonical[96];
         hp_action_format(&step, canonical, sizeof canonical);
         reply_ok("sent %s", canonical);

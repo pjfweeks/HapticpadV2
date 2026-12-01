@@ -26,7 +26,9 @@ void hp_macro_init(void);
 bool hp_macro_start(int button);
 
 /* Runs a single ad-hoc step - used by the wheel and by the configurator's
- * "test this action" button. */
+ * "test this action" button.  Returns false only when the step is refused
+ * because the previous one is still being sent; an accepted step that does
+ * not fit the queue yet is finished by later hp_macro_task() calls. */
 bool hp_macro_run_step(const hp_step_t *step);
 
 void hp_macro_task(void);

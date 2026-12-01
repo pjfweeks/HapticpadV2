@@ -20,6 +20,7 @@ static bool     s_active;
 /* A single step submitted directly rather than from a profile button. */
 static hp_step_t s_adhoc;
 static bool      s_adhoc_pending;
+static uint16_t  s_adhoc_text_pos;  /* how far a long TEXT step has got */
 
 void hp_macro_init(void) {
     s_button = -1;
@@ -37,6 +38,7 @@ void hp_macro_abort(void) {
     }
     s_active = false;
     s_adhoc_pending = false;
+    s_adhoc_text_pos = 0;
     s_button = -1;
     s_step = 0;
     s_text_pos = 0;
@@ -71,9 +73,13 @@ bool hp_macro_run_step(const hp_step_t *step) {
     if (s_adhoc_pending) return false;      /* previous one still stuck */
 
     s_adhoc = *step;
+    s_adhoc_text_pos = 0;
     s_adhoc_pending = true;
     hp_macro_task();
-    return !s_adhoc_pending;                /* false means the queue was full */
+    /* Accepted: anything the queue could not take yet is sent by later calls
+     * to hp_macro_task().  Returning false here made the wheel retry a click
+     * whose text was already on its way, so the text was typed twice. */
+    return true;
 }
 
 /* Emits one step.  Text steps are emitted a chunk at a time and report how
@@ -121,8 +127,10 @@ static bool emit_step(const hp_step_t *step, uint16_t *text_pos) {
 
 void hp_macro_task(void) {
     if (s_adhoc_pending) {
-        uint16_t pos = 0;
-        if (emit_step(&s_adhoc, &pos)) {
+        /* The position must survive between calls: a TEXT step longer than
+         * the queue's headroom is emitted over several passes, and starting
+         * each pass from 0 re-sends the first character forever. */
+        if (emit_step(&s_adhoc, &s_adhoc_text_pos)) {
             if (s_adhoc.delay_ms) hp_hid_delay(s_adhoc.delay_ms);
             s_adhoc_pending = false;
         }
