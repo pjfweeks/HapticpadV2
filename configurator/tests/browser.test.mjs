@@ -231,6 +231,52 @@ test("the page as plain files, in a real browser", {skip}, async (t) => {
     await page.evaluate("api = __realApi; state.profile = null; state.sel = null");
   });
 
+  await t.test("the demo pad: offered, opened, tried and left", async () => {
+    const until = async (expr, what) => {
+      for (let i = 0; i < 100; i++) {
+        if (await page.evaluate(expr)) return;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      assert.fail("timed out waiting for " + what);
+    };
+    assert.equal(await page.evaluate("!!document.querySelector('#panel [data-act=demo]')"), true);
+    assert.equal(await page.evaluate("$('demo-bar').hidden"), true);
+
+    await page.evaluate("ACTIONS.demo()");
+    await until("state.connected && !state.loading && !!state.profile", "the demo pad's profile");
+    assert.equal(await page.evaluate("state.device"), "demo");
+    assert.equal(await page.evaluate("$('demo-bar').hidden"), false);
+    assert.equal(await page.evaluate("$('conn-button').textContent.trim()"), "Demo pad");
+    // It opens on the profile the starter config.txt names.
+    const last = /last_profile=(.*)/.exec(readFileSync(join(REPO, "sd-card", "config.txt"), "utf8"))[1].trim();
+    assert.equal(await page.evaluate("state.activeFile"), last);
+    assert.ok(await page.evaluate("state.profiles.length") > 5);
+
+    // Try it shows what a pad would send, and sends nothing.
+    await page.evaluate(`(() => {
+      state.sel = {kind: "key", i: 0};
+      state.profile.buttons[0].steps = [{action: "CTRL+C", delay: 0}, {action: "TEXT:hello", delay: 0}];
+      tryKey(0);
+    })()`);
+    await until("state.demoSent.length === 2", "Try it on the demo pad");
+    assert.deepEqual(await page.evaluate("state.demoSent"), ["CTRL+C", "TEXT:hello"]);
+    assert.equal(await page.evaluate("[...document.querySelectorAll('#demo-sent .demo-chip')].map(c => c.textContent).join('|')"),
+      "Ctrl + C|hello");
+    await until("/^A real pad would send/.test($('toast').textContent)", "the demo's Try it message");
+
+    // The tools that need the hardware are not offered.
+    await page.evaluate("state.drawerTab = 'tools'; renderDrawer()");
+    const tools = await page.evaluate("$('drawer-body').innerHTML");
+    assert.doesNotMatch(tools, /data-act="(bootsel|kitty|reboot)"/);
+    assert.match(tools, /data-act="backup"/);
+
+    // Leaving it does not stop a real pad connecting.
+    await page.evaluate("ACTIONS.disconnect()");
+    await until("!state.connected", "leaving the demo");
+    assert.equal(await page.evaluate("$('demo-bar').hidden"), true);
+    assert.equal(await page.evaluate("state.manualOff"), false);
+  });
+
   await t.test("no errors on the page", async () => {
     assert.deepEqual(await page.evaluate("window.__errs"), []);
   });

@@ -460,6 +460,22 @@ def test_versions_agree():
           "%s vs firmware %s" % (hp.__version__, fw))
     check("version: index.html matches hp.__version__", shown == {hp.__version__},
           "page shows %s" % sorted(shown))
+    demo = open(os.path.join(REPO, "configurator", "hp", "webui", "demo.js")).read()
+    pretends = re.search(r'DEMO_FIRMWARE\s*=\s*"([^"]+)"', demo)
+    check("version: the demo pad pretends to be the firmware in board.h",
+          pretends is not None and pretends.group(1) == fw,
+          "demo.js says %s, board.h %s" % (pretends and pretends.group(1), fw))
+
+
+def test_demo_starter():
+    """The page's demo pad starts with sd-card/, packed into starter.json."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
+    import make_starter
+    with open(make_starter.OUT, encoding="ascii") as f:
+        current = f.read()
+    check("demo pad: starter.json is sd-card/ as it is now",
+          current == make_starter.starter_json(),
+          "run python3 tests/make_starter.py")
 
 
 def main():
@@ -469,6 +485,7 @@ def main():
     test_step_parsing()
     test_wheel_presets_match_firmware()
     test_versions_agree()
+    test_demo_starter()
     test_icons()
     test_preview()
     test_small_font()
