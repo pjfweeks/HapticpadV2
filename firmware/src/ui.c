@@ -148,8 +148,8 @@ static void menu_adjust(menu_id_t id, int delta) {
             break;
         }
         case MI_DETENTS:
-            /* One click at a time over the whole range SET and the
-             * configurator allow; steps of 2 from 2 to 100 turned an odd
+            /* One click at a time over the whole range SET allows (and the
+             * configurator, since its sliders went to 1-200); steps of 2 from 2 to 100 turned an odd
              * value into an even one and pulled 150 down to 100. */
             cfg->haptic_detents = (uint16_t)clamp_int(cfg->haptic_detents + delta, 1, 200);
             break;

@@ -105,7 +105,7 @@ Beyond the three bugs that motivated the rewrite — dropped macros, broken zoom
 
 - macros of up to 8 steps, with media keys, typed text, held modifiers and
   mouse actions
-- six wheel feel modes and twelve function presets, per profile
+- three wheel feel modes and ten function presets, per profile
 - a settings menu on the device, and a configurator that edits profiles,
   macros and icons over USB with a live preview of the pad's screen
 - a screensaver that parks the motor

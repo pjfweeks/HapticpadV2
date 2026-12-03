@@ -44,6 +44,10 @@ A configurator-only release: the pad's firmware stays at 2.1.1.
   way to set a wait was to fill in the following step first. An empty step
   now stays until its x is clicked; it is not written to the pad.
 
+- **The configurator's clicks-per-turn sliders cover 1–200,** as the pad
+  does. They stopped at 2–100, so a pad or profile set to 150 showed 100,
+  and touching the slider wrote 100.
+
 - **Labels stop at 10 characters in the configurator.** The pad's key cell
   fits 10; an 11th made the pad show 9 and two dots.
 
@@ -245,7 +249,8 @@ A configurator-only release: the pad's firmware stays at 2.1.1.
   always read as the start of its delay, so `CTRL+,` (VS Code's settings,
   Cmd+, on a Mac), as the configurator records it, lost its comma. A comma
   now starts the delay only when a number follows it, as the configurator
-  already read it.
+  already read it. Spaces around a step and its delay are dropped, and a
+  delay is read as a decimal number (`010` was 8).
 
 - **The configurator's Try waits for long text.** Trying a key whose long
   `TEXT:` is followed by another step stopped with `ERR busy`; it now waits

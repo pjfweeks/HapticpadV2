@@ -2,9 +2,11 @@ name: configurator
 
 on:
   push:
-    paths: ['configurator/**', 'sd-card/**', 'assets/**', '.github/workflows/configurator.yml']
+    # firmware/src too: selftest.py checks the configurator against the
+    # firmware's presets, version and font.
+    paths: ['configurator/**', 'sd-card/**', 'assets/**', 'firmware/src/**', '.github/workflows/configurator.yml']
   pull_request:
-    paths: ['configurator/**', 'sd-card/**', 'assets/**']
+    paths: ['configurator/**', 'sd-card/**', 'assets/**', 'firmware/src/**', '.github/workflows/configurator.yml']
   workflow_dispatch:
 
 jobs:

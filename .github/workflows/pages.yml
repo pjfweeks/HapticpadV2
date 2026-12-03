@@ -40,7 +40,12 @@ jobs:
           gh release view --repo "$GITHUB_REPOSITORY" --json tagName,url,assets \
             --jq '{version: (.tagName | ltrimstr("v")), notes: .url,
                    uf2: ([.assets[] | select(.name | endswith(".uf2")) | .url][0])}' \
-            > site/latest.json || echo '{}' > site/latest.json
+            > site/latest.json || {
+              # A release must name itself; elsewhere an empty file just
+              # switches the page's firmware check off.
+              if [ "$GITHUB_EVENT_NAME" = release ]; then exit 1; fi
+              echo '{}' > site/latest.json
+            }
           cat site/latest.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

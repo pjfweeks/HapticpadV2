@@ -61,9 +61,10 @@ the two in step, or the preview stops matching the device.
 
 ## Anything touching the profile format
 
-Three parsers have to agree: `firmware/src/profile.c`, `hp/profiles.py`, and
-the documentation in [docs/profile-format.md](docs/profile-format.md). Update
-all three, and keep the old spellings accepted so existing cards keep working.
+Four have to agree: `firmware/src/profile.c`, the configurator's
+`hp/profiles.py` and `hp/webui/profiles.js` (held together by
+`configurator/tests/fixtures/expected.json`), and the documentation in
+[docs/profile-format.md](docs/profile-format.md). Update all four, and keep the old spellings accepted so existing cards keep working.
 
 ## Licence
 

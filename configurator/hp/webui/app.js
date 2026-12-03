@@ -1769,7 +1769,7 @@ function wheelPanel() {
     ? '<div class="stack" style="gap:18px;margin-top:18px">' +
       '<label style="display:block"><span class="row" style="min-height:0;margin-bottom:6px"><span style="font-weight:500">Clicks per turn</span>' +
       '<span class="hint" id="detents-out">' + effectiveDetents() + "</span></span>" +
-      '<input type="range" min="2" max="100" step="1" value="' + effectiveDetents() + '" data-field="detents">' +
+      '<input type="range" min="1" max="200" step="1" value="' + effectiveDetents() + '" data-field="detents">' +
       '<span class="ends"><span>Few, chunky</span><span>Many, fine</span></span></label>' +
       '<div><div class="row" style="min-height:0;margin-bottom:6px"><span style="font-weight:500">Click strength</span>' +
       '<span class="hint" style="display:flex;align-items:center;gap:8px">Pad default ' +
@@ -1942,7 +1942,7 @@ function renderDrawer() {
     wheel: ["Wheel",
       '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Clicks per turn</span>' +
       '<span class="hint" id="out-detents">' + (parseInt(s.haptic_detents, 10) || 24) + "</span></span>" +
-      slider("haptic_detents", 2, 100, 1, parseInt(s.haptic_detents, 10) || 24, "out-detents") + "</label>" +
+      slider("haptic_detents", 1, 200, 1, parseInt(s.haptic_detents, 10) || 24, "out-detents") + "</label>" +
       '<label style="display:block;margin-bottom:12px"><span class="row" style="min-height:0;margin-bottom:6px"><span>Click strength</span></span>' +
       slider("haptic_strength", 0.2, 5, 0.1, parseFloat(s.haptic_strength) || 1) +
       '<span class="ends"><span>Gentle</span><span>Firm</span></span></label>' +
