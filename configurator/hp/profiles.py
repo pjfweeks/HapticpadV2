@@ -75,7 +75,15 @@ class Step(object):
         self.action = action
         self.delay = int(delay or 0)
 
+    def is_text(self):
+        return self.action.strip().upper().startswith("TEXT:")
+
     def text(self):
+        # The pad never splits a TEXT step at a comma, so "TEXT:hi,100" would
+        # type "hi,100".  A typed text's wait is written as a WAIT step of
+        # its own instead, and parse_steps() folds it back in.
+        if self.is_text():
+            return "%s;WAIT,%d" % (self.action, self.delay) if self.delay else self.action
         return "%s,%d" % (self.action, self.delay) if self.delay else self.action
 
     def __repr__(self):
@@ -137,7 +145,11 @@ class Profile(object):
 
 
 def parse_steps(text):
-    """Splits "CTRL+P,500;ENTER" the way the firmware's parse_steps() does."""
+    """Splits "CTRL+P,500;ENTER" the way the firmware's parse_steps() does.
+
+    Every step is kept, however many there are: the pad runs the first
+    MAX_STEPS it accepts, and skips ones it refuses without counting them,
+    so which those are is for the pad to decide, not for a save to cut."""
     steps = []
     for segment in text.split(";"):
         segment = segment.strip()
@@ -151,9 +163,12 @@ def parse_steps(text):
             if sep and re.match(r"^\s*\d+\s*$", tail):
                 segment, delay = head.strip(), int(tail)
 
-        steps.append(Step(segment, delay))
-        if len(steps) >= MAX_STEPS:
-            break
+        # A WAIT after typed text is how that text's own wait is written.
+        if (delay and segment.upper() in ("WAIT", "DELAY") and steps
+                and steps[-1].is_text() and not steps[-1].delay):
+            steps[-1].delay = delay
+        else:
+            steps.append(Step(segment, delay))
     return steps
 
 

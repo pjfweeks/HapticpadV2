@@ -104,8 +104,9 @@ capitals are typed as capitals.
 ### Steps
 
 `btnN_action` is up to 8 steps separated by `;`, each `action,delay_ms` where
-the delay is a pause **after** the action, before the next step. Steps past
-the eighth are ignored.
+the delay is a pause **after** the action, before the next step. A step the
+pad can't read is skipped and doesn't count; the pad runs the first 8 it
+accepts and ignores the rest. The configurator keeps every step when it saves.
 
 ```ini
 btn1_action=CTRL+P,500;ENTER
@@ -115,7 +116,9 @@ btn3_action=TEXT:lorenzo@example.com
 
 A `TEXT:` step takes no delay and cannot contain `;`: everything after
 `TEXT:` up to the next `;` is typed, commas included. Spaces around a step
-are dropped, so a `TEXT:` cannot end with a space. Elsewhere the last comma
+are dropped, so a `TEXT:` cannot end with a space. To pause after typed
+text, follow it with a `WAIT` step, as the configurator does:
+`TEXT:lorenzo@example.com;WAIT,100;ENTER`. The `WAIT` is one of the 8 steps. Elsewhere the last comma
 starts the delay only when a number follows it, so the comma key works in a
 combination: `CTRL+,` is Ctrl and comma, and `CTRL+,,100` is the same with a
 100 ms delay.

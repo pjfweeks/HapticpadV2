@@ -1,8 +1,34 @@
 # Changelog
 
-## Unreleased
+## 2.1.2
+
+A configurator-only release: the pad's firmware stays at 2.1.1.
 
 ### Fixed
+
+- **A wait after typed text is no longer typed.** The pad never splits a
+  `TEXT:` step at a comma, so a text step's wait was saved as part of the
+  text: "type my email, then Enter" typed `me@x.com,100`. Adding a step
+  after typed text gave it a 100 ms wait, so this happened in ordinary use.
+  A typed text's wait is now saved as a `WAIT` step of its own
+  (`TEXT:me@x.com;WAIT,100;ENTER`) and read back as the text's wait. Adding
+  a step after typed text no longer gives it one, and a wait set by hand
+  counts as one of the key's 8 steps, as it does on the pad.
+
+- **A semicolon can't be put into typed text.** The pad reads `;` as the
+  start of the next step, so text with one was split in two. The Types box
+  now refuses it, and text over 63 characters, and keeps what it had.
+
+- **Try it runs a key as the pad does.** It sent every step: ones past the
+  pad's eight, and ones the pad can't read and skips, such as an empty
+  `TEXT:`. It now sends only the first eight steps the pad accepts, and
+  says what it left out.
+
+- **Steps past the eighth are kept.** Both configurators stopped reading a
+  key at 8 steps, counting ones the pad skips, so saving a hand-written key
+  could drop steps the pad runs. Every step is now kept for the pad to
+  choose from, and the key's panel says when the pad runs only the first 8
+  or skips steps it can't read.
 
 - **The configurator reads `wheel_func=arrow_h` and `scroll_x`.** The pad
   accepts them as other names for `timeline` and `scroll_h`; the

@@ -119,6 +119,42 @@ def test_step_parsing():
         got = [(s.action, s.delay) for s in steps]
         check("steps: %s" % text, got == expected, "got %r" % (got,))
 
+    # A typed text's wait is a WAIT step of its own in the file: the pad
+    # never splits TEXT at a comma, so "TEXT:x,100" types "x,100".
+    def pad_split(text):
+        """The segments the firmware's parse_steps() reads, as (action, delay)."""
+        out = []
+        for seg in text.split(";"):
+            seg = seg.strip()
+            if not seg:
+                continue
+            delay = 0
+            if not seg.upper().startswith("TEXT:"):
+                head, sep, tail = seg.rpartition(",")
+                if sep and tail.strip().isdigit():
+                    seg, delay = head.strip(), int(tail)
+            out.append((seg, delay))
+        return out
+
+    button = profiles.Button()
+    button.steps = [profiles.Step("TEXT:me@x.com, thanks", 100), profiles.Step("ENTER", 0)]
+    written = button.action_text()
+    check("a wait after typed text is written as a WAIT step",
+          written == "TEXT:me@x.com, thanks;WAIT,100;ENTER", "wrote %r" % written)
+    check("...which the pad types without the wait",
+          pad_split(written) == [("TEXT:me@x.com, thanks", 0), ("WAIT", 100), ("ENTER", 0)],
+          "pad reads %r" % (pad_split(written),))
+    check("...and reads back as the text's own wait",
+          [(s.action, s.delay) for s in profiles.parse_steps(written)] ==
+          [("TEXT:me@x.com, thanks", 100), ("ENTER", 0)])
+
+    # The pad skips a step it can't read without counting it, then runs the
+    # first eight it accepts: a save keeps every step for it to choose from.
+    long_key = "NOPE;A;B;C;D;E;F;G;H"
+    button.set_action_text(long_key)
+    check("a key with more than %d steps keeps them all" % profiles.MAX_STEPS,
+          button.action_text() == long_key, "wrote %r" % button.action_text())
+
 
 def test_icons():
     sources = sorted(glob.glob(os.path.join(REPO, "assets", "icons-png", "*.png")))
@@ -415,8 +451,13 @@ def test_versions_agree():
     page = open(os.path.join(REPO, "configurator", "hp", "webui", "index.html")).read()
     shown = set(re.findall(r"HapticPad v(\d+\.\d+\.\d+)</title>", page) +
                 re.findall(r'brand-version">v(\d+\.\d+\.\d+)<', page))
-    check("version: firmware matches hp.__version__", fw == hp.__version__,
-          "%s vs %s" % (fw, hp.__version__))
+    # A configurator-only release (2.1.2, or 2.2.0, for the 2.1.1 firmware)
+    # moves ahead of the firmware, never behind it.  Page and pad agree on
+    # the protocol through PING's proto=, not through these numbers.
+    split = lambda v: tuple(int(x) for x in v.split("."))
+    check("version: hp.__version__ is the firmware's, or later",
+          fw is not None and split(hp.__version__) >= split(fw),
+          "%s vs firmware %s" % (hp.__version__, fw))
     check("version: index.html matches hp.__version__", shown == {hp.__version__},
           "page shows %s" % sorted(shown))
 
