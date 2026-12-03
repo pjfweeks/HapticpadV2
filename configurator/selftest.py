@@ -451,12 +451,12 @@ def test_versions_agree():
     page = open(os.path.join(REPO, "configurator", "hp", "webui", "index.html")).read()
     shown = set(re.findall(r"HapticPad v(\d+\.\d+\.\d+)</title>", page) +
                 re.findall(r'brand-version">v(\d+\.\d+\.\d+)<', page))
-    # A configurator-only release (2.1.2 for the 2.1.1 firmware) moves ahead
-    # of the firmware within the same minor version, never behind it.
+    # A configurator-only release (2.1.2, or 2.2.0, for the 2.1.1 firmware)
+    # moves ahead of the firmware, never behind it.  Page and pad agree on
+    # the protocol through PING's proto=, not through these numbers.
     split = lambda v: tuple(int(x) for x in v.split("."))
-    check("version: hp.__version__ is the firmware's, or a later patch of it",
-          fw is not None and split(hp.__version__)[:2] == split(fw)[:2]
-          and split(hp.__version__) >= split(fw),
+    check("version: hp.__version__ is the firmware's, or later",
+          fw is not None and split(hp.__version__) >= split(fw),
           "%s vs firmware %s" % (hp.__version__, fw))
     check("version: index.html matches hp.__version__", shown == {hp.__version__},
           "page shows %s" % sorted(shown))
