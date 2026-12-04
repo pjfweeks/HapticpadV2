@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.2.0
+
+A configurator-only release: the pad's firmware stays at 2.1.1.
 
 ### Added
 
