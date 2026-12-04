@@ -73,7 +73,8 @@ boot copies the card into flash. See [docs/storage.md](docs/storage.md).
 **3. Open the configurator:** **https://pjfweeks.github.io/HapticpadV2/** in
 Chrome or Edge. Click **Connect your HapticPad** and pick the pad; nothing to
 install, and later visits connect by themselves. It also tells you when newer
-firmware is out.
+firmware is out. No pad yet? **Try the demo** shows the configurator with a
+pretend one, in any browser.
 
 For Firefox or Safari, or to work offline, run the same configurator locally
 instead. It needs only the Python that ships with macOS:

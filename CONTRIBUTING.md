@@ -59,6 +59,12 @@ run without them: a stock macOS Python is the target.
 The font in `hp/font5x7.py` is generated from `firmware/src/font5x7.h` — keep
 the two in step, or the preview stops matching the device.
 
+The page's demo pad, `hp/webui/demo.js`, answers the serial protocol the way
+`firmware/src/cdc_protocol.c` does, with the settings of `settings.c`. A
+change to a command's reply, a setting or its range belongs in both, and in
+`configurator/tests/demo.test.mjs`. After changing `sd-card/`, run
+`python3 configurator/tests/make_starter.py`.
+
 ## Anything touching the profile format
 
 Four have to agree: `firmware/src/profile.c`, the configurator's

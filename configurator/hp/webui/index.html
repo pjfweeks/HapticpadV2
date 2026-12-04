@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HapticPad v2.1.2</title>
+<title>HapticPad v2.2.0</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="https://github.com/pjfweeks/HapticpadV2" target="_blank" rel="noopener noreferrer" title="HapticPad on GitHub (opens in a new tab)">
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
-      HapticPad <span class="brand-version">v2.1.2</span>
+      HapticPad <span class="brand-version">v2.2.0</span>
     </a>
 
     <div id="save-status" class="hint save-status" aria-live="polite"><span class="dot"></span><span class="text"></span></div>
@@ -27,6 +27,15 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9 M17 7h3 M4 17h3 M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
     </button>
   </header>
+
+  <div id="demo-bar" class="demo-bar" role="note" hidden>
+    <span class="demo-tag">Demo</span>
+    <div class="demo-body">
+      <span>A pretend pad with the starter profiles. Nothing here reaches a real HapticPad, and its changes last until you reload the page.</span>
+      <div id="demo-sent" class="demo-sent" aria-live="polite"></div>
+    </div>
+    <button class="btn small" data-act="disconnect">Leave the demo</button>
+  </div>
 
   <main class="layout">
     <section class="stage" aria-label="Your pad">

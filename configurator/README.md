@@ -12,6 +12,10 @@ The easiest way: open **https://pjfweeks.github.io/HapticpadV2/** in Chrome
 or Edge and click **Connect your HapticPad**. Nothing to install; see
 [The browser version](#the-browser-version).
 
+No pad yet? Click **Try the demo**, or open
+https://pjfweeks.github.io/HapticpadV2/?demo, in any browser: see
+[The demo pad](#the-demo-pad).
+
 Or run it locally, for Firefox, Safari or working offline:
 
 ```bash
@@ -191,6 +195,27 @@ python3 -m http.server 8766 --bind 127.0.0.1 -d hp/webui
 
 `serial-test.html` in the same folder exercises the serial protocol alone.
 
+### The demo pad
+
+**Try the demo** connects the page to a pretend pad, so anyone can see how
+the configurator works before they have one. It needs no Web Serial, so it
+works in Firefox and Safari too, and `?demo` on the page's address opens it
+straight away. Only the page served as plain files offers it, not
+`hapticpad.py`.
+
+The pretend pad is `hp/webui/demo.js`. It answers the pad's serial protocol
+from files held in memory, so the rest of the page, `local.js` included, runs
+just as it does with a real pad. It starts with the starter set, as a pad does
+after `FACTORY YES`: `hp/webui/starter.json` is `sd-card/` packed by
+`tests/make_starter.py`, and `selftest.py` fails until it is re-run after a
+change to `sd-card/`. Its changes last until the page is reloaded.
+
+It has no motor, screen or keyboard, so Try it shows what a pad would send in
+the demo bar instead of typing it. The chime preview, Restart, Kitty mode and
+Firmware update mode are not offered, and `IMPORT` and `EXPORT` answer
+`no SD card`. Its `TEST` takes any action: the page checks actions before it
+sends them, so only the raw command box can send one a pad would refuse.
+
 The published copy at https://pjfweeks.github.io/HapticpadV2/ is deployed by
 `.github/workflows/pages.yml` on every push to `main` that changes `hp/webui/`,
 and on every release, provided the `github-pages` environment allows `v*` tags
@@ -268,5 +293,6 @@ command list is at the top of `../firmware/src/cdc_protocol.h`.
 | `hp/webui/gif.js`, `song.js`, `kitty.js`, `backup.js` | ports of `gif.py`, `song.py`, `kitty.py`, `backup.py` |
 | `hp/webui/cat.gif`, `cat.rtttl` | Kitty mode's animation and tune, served to both versions |
 | `hp/webui/serial-test.html` | a page that exercises `serial.js` against a pad |
+| `hp/webui/demo.js`, `starter.json` | the demo pad, and the starter set it starts with (`tests/make_starter.py` makes it) |
 | `tests/` | Node tests for the browser version |
 | `tests/fixtures/` | recorded results both versions are tested against; `tests/make_fixtures.py` re-records them |

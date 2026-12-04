@@ -7,6 +7,9 @@
  * app.js uses this when the page was not served by hapticpad.py (see api()
  * there).  One difference shows: the first time, a person must pick the pad
  * in the browser's chooser, which only a click may open - choose() below.
+ *
+ * Connecting to the device "demo" reaches the pretend pad in demo.js
+ * instead, which needs no Web Serial: the demo works in any browser.
  */
 
 import {webSerialSupported, grantedPads, choosePad, connectWebSerial, ProtocolError, toBase64, fromBase64} from "./serial.js";
@@ -17,6 +20,8 @@ import * as backup from "./backup.js";
 import * as kitty from "./kitty.js";
 
 const ICON_DIRS = ["/profiles/icons", "/icons"];
+/* The device id of the pretend pad in demo.js; the same in app.js. */
+const DEMO_DEVICE = "demo";
 const ORDER_FILE = "/profiles/order.cfg";
 
 /* The profile order file, as webserver.py's order_file_text(). */
@@ -65,12 +70,19 @@ export class LocalBackend {
 
   async _connect(device) {
     await this._disconnect();
-    const port = this.ports[Number(String(device).replace("usb:", ""))];
-    if (!port) throw new ApiError("that pad is not available any more");
-    const conn = await connectWebSerial(port, {
+    let conn = null;
+    const hooks = {
       onLog: (line) => { this.logs.push(line); if (this.logs.length > 2000) this.logs.splice(0, 1000); },
       onClose: () => { if (this.conn === conn) { this.conn = null; this.device = null; this.greeting = ""; } },
-    });
+    };
+    if (device === DEMO_DEVICE) {
+      // The pretend pad (demo.js), loaded only when asked for.
+      conn = await (await import("./demo.js")).connectDemo(hooks);
+    } else {
+      const port = this.ports[Number(String(device).replace("usb:", ""))];
+      if (!port) throw new ApiError("that pad is not available any more");
+      conn = await connectWebSerial(port, hooks);
+    }
     try {
       this.greeting = await conn.link.ping();          // fails loudly if it is not our pad
     } catch (err) {

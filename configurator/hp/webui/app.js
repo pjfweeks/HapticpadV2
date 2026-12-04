@@ -16,6 +16,10 @@ const TOKEN = window.HP_TOKEN;
  * page was served as plain files (GitHub Pages, or any static server): it
  * then runs its backend itself, over Web Serial (local.js). */
 const LOCAL = !TOKEN || TOKEN === "__" + "TOKEN__";
+/* The pretend pad in demo.js: a device local.js connects to like any other.
+ * Only the page served as plain files offers it. */
+const DEMO = "demo";
+const inDemo = () => state.connected && state.device === DEMO;
 let localBackend = null;
 async function backend() {
   if (!localBackend) localBackend = new (await import("./local.js")).LocalBackend();
@@ -137,6 +141,8 @@ const state = {
   manualOff: false,          // the user pressed Disconnect: stop reconnecting
   failedPorts: {},           // port -> time of the last failed attempt
   device: "",
+  lastDevice: "",            // the device before this one: a different pad drops the cache
+  demoSent: [],              // what the demo pad's last Try it would have sent
   greeting: "",
   ports: [],
   settings: {},
@@ -736,7 +742,15 @@ async function onConnected(device, greeting) {
   state.connected = true;
   state.device = device;
   state.greeting = greeting || "";
-  checkFirmware();
+  if (device !== state.lastDevice) {
+    // Another pad (or the demo's): nothing read from the last one applies.
+    state.cache = {};
+    state.names = {};
+    state.lastDevice = device;
+  }
+  state.demoSent = [];
+  // The demo pad is always the firmware this page was made with.
+  if (device !== DEMO) checkFirmware();
   appendLog("connected to " + device + " - " + state.greeting);
   state.loading = true;
   renderAll();
@@ -772,10 +786,19 @@ function onDisconnected(message) {
 
 async function disconnect() {
   await flushSave();
-  state.manualOff = true;
+  const demo = inDemo();
+  // Leaving the demo is not turning a pad off: a real one may connect.
+  state.manualOff = !demo;
   await guarded(() => api("/api/disconnect", {}));
   onDisconnected();
-  say("Disconnected. Choose a port to connect again.");
+  say(demo ? "Left the demo. Its changes are kept until you reload the page."
+    : "Disconnected. Choose a port to connect again.");
+}
+
+async function startDemo() {
+  closeMenus();
+  state.manualOff = false;
+  if (await connect(DEMO, false)) say("This is the demo pad. Change anything: nothing reaches a real HapticPad.");
 }
 
 /* Drains the device log, which doubles as the check that the pad is still
@@ -1268,6 +1291,17 @@ function endBriefTips() {
   $("device").classList.remove("coach", "brief");
 }
 
+/* Sends one action from Try it.  The demo pad sends nothing anywhere, so
+ * what it would have sent is shown in the demo bar instead. */
+async function sendTest(action) {
+  const sent = await guarded(() => api("/api/test", {action}));
+  if (sent && inDemo()) {
+    state.demoSent.push(action);
+    renderDemoBar();
+  }
+  return sent;
+}
+
 async function tryKey(index) {
   const max = (state.vocab && state.vocab.max_steps) || 8;
   const {run, refused, cut} = padRuns(state.profile.buttons[index].steps, max);
@@ -1280,13 +1314,14 @@ async function tryKey(index) {
   // RELEASE leaves the key stuck on this computer.  Only the steps the pad
   // itself runs are sent: the first eight it accepts.
   let holding = false;
-  const letGo = () => (holding ? guarded(() => api("/api/test", {action: "RELEASE"})) : true);
+  const letGo = () => (holding ? sendTest("RELEASE") : true);
+  state.demoSent = [];
   for (const step of run) {
     const action = step.action;
     if (/^HOLD:/i.test(action)) holding = true;
     else if (/^RELEASE/i.test(action)) holding = false;
     if (!/^(WAIT|DELAY)$/i.test(action)) {
-      if (!(await guarded(() => api("/api/test", {action})))) { await letGo(); return; }
+      if (!(await sendTest(action))) { await letGo(); return; }
     }
     if (step.delay) await sleep(step.delay);
   }
@@ -1295,7 +1330,7 @@ async function tryKey(index) {
   const notes = [];
   if (refused) notes.push("skipped " + refused + (refused === 1 ? " step" : " steps") + " the pad can't read");
   if (cut) notes.push("left out " + cut + (cut === 1 ? " step" : " steps") + " past the pad's " + max);
-  say("Sent " + (sent.length ? sent.join(", then ") : "a wait") + " to your computer" +
+  say((inDemo() ? "A real pad would send " : "Sent ") + (sent.length ? sent.join(", then ") : "a wait") + " to your computer" +
       (notes.length ? "; " + notes.join(" and ") + ", as the pad does" : ""));
 }
 
@@ -1304,7 +1339,8 @@ async function tryWheel(dir) {
   const preset = presetFor(p.wheel_func);
   const action = dir === "cw" ? (p.wheel_cw || preset.cw) : (p.wheel_ccw || preset.ccw);
   if (!action) return;
-  if (await guarded(() => api("/api/test", {action}))) say("Sent " + describe(action));
+  state.demoSent = [];
+  if (await sendTest(action)) say((inDemo() ? "A real pad would send " : "Sent ") + describe(action));
 }
 
 function presetFor(name) {
@@ -1355,13 +1391,22 @@ function renderConn() {
   const button = $("conn-button");
   const dot = button.querySelector(".dot");
   const text = button.querySelector(".text");
-  dot.className = "dot" + (state.connected ? " ok" : state.connecting ? " busy" : "");
-  text.textContent = state.connected ? "HapticPad connected"
+  dot.className = "dot" + (state.connected ? (inDemo() ? " demo" : " ok") : state.connecting ? " busy" : "");
+  text.textContent = inDemo() ? "Demo pad" : state.connected ? "HapticPad connected"
     : state.connecting ? "Connecting…" : (state.manualOff ? "Not connected" : "Looking for your pad…");
 
+  renderDemoBar();
   const menu = $("conn-menu");
   if (menu.classList.contains("hidden")) return;
-  if (state.connected) {
+  const demoButton = LOCAL ? '<button class="btn quiet" data-act="demo">No pad? Try the demo</button>' : "";
+  if (inDemo()) {
+    menu.innerHTML =
+      '<div style="padding:8px 8px 4px;font-weight:600">The demo pad</div>' +
+      '<div class="hint" style="padding:0 8px 8px">A pretend pad with the starter profiles. Nothing here reaches a real HapticPad, ' +
+      "and its changes last until you reload the page.</div>" +
+      (state.webSerial === false ? "" : '<button class="btn" data-act="choose-pad">Connect your HapticPad</button>') +
+      '<button class="btn quiet" data-act="disconnect">Leave the demo</button>';
+  } else if (state.connected) {
     menu.innerHTML =
       '<div style="padding:8px 8px 4px;font-weight:600">Connected automatically</div>' +
       '<div class="hint" style="padding:0 8px 8px">' + esc(state.greeting) + " on <code>" + esc(state.device) + "</code></div>" +
@@ -1372,7 +1417,8 @@ function renderConn() {
       (state.webSerial === false
         ? '<div class="hint" style="padding:0 8px 8px">This browser cannot reach a USB pad. Open this page in Chrome or Edge.</div>'
         : '<div class="hint" style="padding:0 8px 8px">Plug the pad in with a USB cable, then choose it once. After that it connects by itself.</div>' +
-          '<button class="btn" data-act="choose-pad">Connect your HapticPad</button>');
+          '<button class="btn" data-act="choose-pad">Connect your HapticPad</button>') +
+      demoButton;
   } else {
     const ports = state.ports.length
       ? state.ports.map((p) =>
@@ -1385,6 +1431,21 @@ function renderConn() {
       '<div class="hint" style="padding:0 8px 8px">Plug the pad in with a USB cable. It connects by itself when it is found.</div>' +
       '<div class="port-list">' + ports + "</div>";
   }
+}
+
+/* The strip under the top bar while the demo pad is connected: what it is,
+ * and what Try it would have sent to the computer. */
+function renderDemoBar() {
+  const bar = $("demo-bar");
+  bar.hidden = !inDemo();
+  if (bar.hidden) return;
+  const sent = state.demoSent;
+  $("demo-sent").innerHTML = sent.length
+    ? '<span class="hint">Try it would send:</span> ' + sent.map((a) =>
+        /^TEXT:/i.test(a)
+          ? '<span class="demo-chip text" title="Typed text">' + esc(a.slice(5)) + "</span>"
+          : '<span class="demo-chip">' + esc(describe(a)) + "</span>").join('<span class="hint">then</span>')
+    : '<span class="hint">Press <b>Try it</b> on a key to see what the pad would send to your computer.</span>';
 }
 
 function renderHeader() {
@@ -1587,9 +1648,12 @@ function renderPanel() {
     html = '<div class="empty"><div class="title">' + (state.connecting ? "Connecting…" : "Plug in your HapticPad") + "</div>" +
       (LOCAL
         ? (state.webSerial === false
-            ? '<p class="hint">This browser cannot reach a USB pad. Open this page in Chrome or Edge.</p></div>'
+            ? '<p class="hint">This browser cannot reach a USB pad. Open this page in Chrome or Edge.</p>'
             : '<p class="hint">Plug it in with a USB cable, then choose it once. After that it connects by itself.</p>' +
-              '<button class="btn" data-act="choose-pad">Connect your HapticPad</button></div>')
+              '<button class="btn" data-act="choose-pad">Connect your HapticPad</button>') +
+          '<p class="hint demo-offer">No pad? The demo is a pretend one with the starter profiles, ' +
+          "so you can see how everything works first.</p>" +
+          '<button class="btn quiet" data-act="demo">Try the demo</button></div>'
         : '<p class="hint">It connects by itself as soon as it is found. Nothing to choose.</p>' +
           '<button class="btn quiet" data-act="open-conn">Choose a port yourself</button></div>');
   } else if (state.loading) {
@@ -1898,7 +1962,8 @@ function soundSection(s) {
     '<div class="row"><label for="boot-chime">Startup chime</label><span style="display:flex;gap:8px">' +
     '<select class="field" id="boot-chime" style="width:130px" data-setting="boot_chime">' +
     BOOT_CHIMES.map(([, label], i) => '<option value="' + (i + 1) + '"' + (i + 1 === chime ? " selected" : "") + ">" + label + "</option>").join("") +
-    '</select><button class="btn" data-act="play-chime">Play</button></span></div>' +
+    '</select><button class="btn" data-act="play-chime"' + (inDemo() ? ' disabled title="The demo pad has no motor to play it"' : "") +
+    ">Play</button></span></div>" +
     '<p class="hint" style="margin:6px 0 0">Played by the wheel\'s motor when the pad starts. ' +
     "Above about 90% the case may start to rattle.</p></div>";
 }
@@ -1961,13 +2026,15 @@ function renderDrawer() {
       '<button class="btn" data-act="backup">Back up the pad</button>' +
       '<button class="btn" data-act="restore">Restore from a backup…</button>' +
       '<input type="file" id="restore-file" accept=".zip,application/zip" hidden>' +
-      '<button class="btn" data-act="reboot">Restart the pad</button>' +
+      (inDemo() ? "" : '<button class="btn" data-act="reboot">Restart the pad</button>') +
       '<button class="btn" data-act="open-diag">Live diagnostics and log</button>' +
       '<label class="row"><span>Device log detail</span><select class="field" style="width:150px" data-setting="log_level">' +
       ["error", "warn", "info", "debug"].map((l) => '<option value="' + l + '"' + (l === level ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
       '<button class="btn" data-act="show-tips"' + (state.tipsDismissed ? "" : " disabled") + ">Show the tips again</button>" +
-      '<button class="btn kitty" data-act="kitty">Kitty mode</button>' +
-      '<button class="btn danger" data-act="bootsel">Firmware update mode</button>' +
+      (inDemo()
+        ? '<p class="hint" style="margin:4px 0 0">Restarting, Kitty mode and firmware updates need a real pad.</p>'
+        : '<button class="btn kitty" data-act="kitty">Kitty mode</button>' +
+          '<button class="btn danger" data-act="bootsel">Firmware update mode</button>') +
       '<p class="hint" style="margin:4px 0 0">' + esc(state.greeting) + " · <code>" + esc(state.device) + "</code></p></div>"],
   };
   if (!tabs.sound[1]) delete tabs.sound;         // firmware without sounds
@@ -2052,6 +2119,7 @@ const ACTIONS = {
   "new-create": () => createFromDialog(),
   "connect": (el) => { closeMenus(); connect(el.dataset.port, false); },
   "disconnect": () => { closeMenus(); disconnect(); },
+  "demo": () => startDemo(),
   "open-conn": () => { toggleMenu("conn-menu", "conn-button", true); renderConn(); },
   "choose-pad": async () => {
     // The browser's chooser: only a click may open it.
@@ -2062,6 +2130,11 @@ const ACTIONS = {
     } catch (err) {
       if (err.name !== "NotFoundError") say("Couldn't open the pad: " + err.message, true);   // NotFoundError = cancelled
       return;
+    }
+    if (inDemo()) {
+      // A real pad ends the demo; its edits go to the demo pad first.
+      await flushSave();
+      onDisconnected();
     }
     state.manualOff = false;
     await connect(device, false);
@@ -2584,6 +2657,8 @@ async function init() {
   schedulePreview(0);
   state.vocab = await api("/api/vocabulary");
   loadLibrary();
+  // A link to the page with ?demo opens the demo pad, for people without one.
+  if (LOCAL && new URLSearchParams(location.search).has("demo")) await startDemo();
   poll();
 }
 

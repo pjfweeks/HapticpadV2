@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.0
+
+A configurator-only release: the pad's firmware stays at 2.1.1.
+
+### Added
+
+- **A demo pad in the web configurator.** **Try the demo**, or `?demo` on
+  the page's address, connects the page to a pretend pad with the starter
+  profiles, so the configurator can be tried without a HapticPad, in any
+  browser. Everything can be changed; nothing reaches a real pad, and the
+  changes last until the page is reloaded. Try it shows what a pad would
+  send instead of typing it. Connecting a real pad ends the demo.
+
 ## 2.1.2
 
 A configurator-only release: the pad's firmware stays at 2.1.1.

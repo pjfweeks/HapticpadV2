@@ -247,6 +247,28 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; height:
 .dot.ok { background: var(--ok); }
 .dot.busy { background: var(--warn); }
 .dot.bad { background: var(--danger); }
+.dot.demo { background: var(--accent); }
+
+/* --- the demo pad --------------------------------------------------- */
+
+.demo-bar {
+  display: flex; align-items: center; gap: 14px; padding: 10px 24px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-bottom: 1px solid var(--border);
+}
+.demo-bar[hidden] { display: none; }
+.demo-tag {
+  flex: none; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  color: #fff; background: var(--accent); padding: 3px 8px; border-radius: 6px;
+}
+.demo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.demo-body > .btn { flex: none; }
+.demo-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 26px; }
+.demo-chip {
+  display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--surface);
+  border: 1px solid var(--border); font-size: 13px;
+}
+.demo-chip.text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; }
+.demo-offer { margin-top: 18px; }
 .conn { position: relative; }
 .pill {
   height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border);
